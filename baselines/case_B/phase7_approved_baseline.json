@@ -1,0 +1,172 @@
+{
+  "schema_version": "1.0",
+  "case_id": "case_B",
+  "created_at_utc": "2026-07-18T20:47:20.470489+00:00",
+  "address": "127-129 Warner Ave, Jersey City, NJ",
+  "governing_document_id": "jackson_hill_rdp",
+  "governing_document_title": "Jackson Hill Redevelopment Plan",
+  "zone_name": "Zone 1 - Neighborhood Mixed Use",
+  "minimum_overall_confidence": "medium",
+  "required_topics": [
+    "building_coverage",
+    "permitted_uses",
+    "zonescope"
+  ],
+  "findings": [
+    {
+      "topic": "building_coverage",
+      "status": "not_found",
+      "minimum_confidence": "low",
+      "values": [],
+      "citation_chunk_ids": []
+    },
+    {
+      "topic": "permitted_uses",
+      "status": "found",
+      "minimum_confidence": "high",
+      "values": [
+        {
+          "name": "Principal permitted use",
+          "value": "a) Residential above the ground floor (see VIII.B for exception)",
+          "unit": null,
+          "qualifier": "subject to the requirements of section VIII"
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "b) Residential within ground floor areas greater than 35 feet from the following rights-of-way:\ni) Monticello Avenue\nii) MLK Drive\niii) Communipaw Avenue\niv) Ocean Avenue",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "c) Retail Sales of Goods and Services",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "d) Financial Services.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "e) Offices.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "f) Professional Offices.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "g) Restaurants: category one and two.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "h) Cafes.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "i) Medical Offices above the ground floor level, except for Block 22601 where ground\nfloor medical office uses shall be permitted.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "j) Child and Adult Day Care Centers above the ground floor level.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "k) Art galleries.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "l) Theaters.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "m) Artist studio workspaces.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "n) Community facilities/centers.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "o) Business incubators.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "p) Health clubs/gyms.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "q) Any combination of the above.",
+          "unit": null,
+          "qualifier": null
+        }
+      ],
+      "citation_chunk_ids": [
+        "jackson_hill_rdp:0009"
+      ]
+    },
+    {
+      "topic": "zonescope",
+      "status": "found",
+      "minimum_confidence": "high",
+      "values": [
+        {
+          "name": "zone name",
+          "value": "ZONE 1: Neighborhood Mixed Use",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "zone purpose",
+          "value": "1) The purpose of this zone is to continue the existing pattern of main street type\ncommercial buildings and ground floor retail uses throughout the corridor, while\nproviding for new construction and increased housing and employment opportunity on\nlarger lot sizes.",
+          "unit": null,
+          "qualifier": null
+        }
+      ],
+      "citation_chunk_ids": [
+        "jackson_hill_rdp:0008",
+        "jackson_hill_rdp:0009"
+      ]
+    }
+  ],
+  "allowed_unresolved_topics": [
+    "building_coverage"
+  ],
+  "quality": {
+    "must_pass": true,
+    "maximum_error_count": 0,
+    "maximum_warning_count": 3,
+    "allowed_warning_check_ids": [
+      "answer_warning_1",
+      "answer_warning_2",
+      "building_coverage_not_found"
+    ]
+  }
+}
