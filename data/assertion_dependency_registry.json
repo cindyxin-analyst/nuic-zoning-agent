@@ -1,0 +1,35 @@
+{
+  "schema_version": "phase13d.1-1",
+  "assertion_types": {
+    "maximum_building_height": {
+      "rule_categories": ["bulk_height"],
+      "required_sections": ["district_bulk_section"],
+      "definition_dependencies": []
+    },
+    "maximum_stories": {
+      "rule_categories": ["bulk_height"],
+      "required_sections": ["district_bulk_section"],
+      "definition_dependencies": []
+    },
+    "permitted_principal_use": {
+      "rule_categories": ["permitted_uses"],
+      "required_sections": ["district_use_section"],
+      "definition_dependencies": ["referenced_use_terms"]
+    },
+    "restaurant_use_permission": {
+      "rule_categories": ["permitted_uses", "restaurant_regulation"],
+      "required_sections": ["district_use_section", "definitions"],
+      "definition_dependencies": [
+        "restaurant",
+        "restaurant_category_one",
+        "restaurant_category_two",
+        "restaurant_category_three"
+      ]
+    },
+    "parking_requirement": {
+      "rule_categories": ["parking"],
+      "required_sections": ["parking_section"],
+      "definition_dependencies": ["parking_space", "dwelling_unit"]
+    }
+  }
+}

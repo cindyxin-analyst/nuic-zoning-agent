@@ -1,0 +1,277 @@
+{
+  "registry_version": "1.1.0",
+  "documents": {
+    "jersey_city_ldo": {
+      "known_section_ids": [
+        "CH345ZO_ARTIGEPR_S345-3INPR",
+        "CH345ZO_ARTIGEPR_S345-4PRUS",
+        "CH345ZO_ARTIGEPR_S345-6DE",
+        "CH345ZO_ARTVZODEST_S345-34ZODI",
+        "CH345ZO_ARTVZODEST_S345-38REAR",
+        "CH345ZO_ARTVZODEST_S345-39VAWA",
+        "CH345ZO_ARTVZODEST_S345-41NEHODI",
+        "CH345ZO_ARTVZODEST_S345-42MUITATHODIFOSTLE",
+        "CH345ZO_ARTVZODEST_S345-43MUITMSEDI",
+        "CH345ZO_ARTVZODEST_S345-44MUITHISEDI",
+        "CH345ZO_ARTVZODEST_S345-46NECODI1FISTLE",
+        "CH345ZO_ARTVZODEST_S345-47HCHICODI",
+        "CH345ZO_ARTVZODEST_S345-58HHIDI",
+        "CH345ZO_ARTVZODEST_S345-59OVDI",
+        "CH345ZO_ARTVZODEST_S345-59.5ROREOVZO",
+        "CH345ZO_ARTVZODEST_S345-59.6HIDIOV",
+        "CH345ZO_ARTVZODEST_S345-60SUZO",
+        "CH345ZO_ARTVZODEST_S345-62REDEST",
+        "CH345ZO_ARTVZODEST_S345-63NSIDEST",
+        "CH345ZO_ARTVZODEST_S345-66LA",
+        "CH345ZO_ARTVZODEST_S345-67FEWA",
+        "CH345ZO_ARTVZODEST_S345-68SI",
+        "CH345ZO_ARTVZODEST_S345-70OREPALOBIPA",
+        "CH345ZO_ARTVZODEST_S345-71HIDEST"
+      ],
+      "context_aliases": {
+        "r1": "r-1",
+        "r 1": "r-1",
+        "r2": "r-2",
+        "r 2": "r-2",
+        "r3": "r-3",
+        "r 3": "r-3",
+        "r4": "r-4",
+        "r 4": "r-4",
+        "nc1": "nc-1",
+        "nc 1": "nc-1",
+        "neighborhood commercial 1": "nc-1",
+        "highway commercial": "hc",
+        "historic": "h",
+        "historic district": "h",
+        "restaurant overlay zone": "restaurant overlay",
+        "hamilton park": "historic district overlay",
+        "hamilton park historic district": "historic district overlay",
+        "harsimus cove": "historic district overlay",
+        "harsimus cove historic district": "historic district overlay",
+        "van vorst park": "historic district overlay",
+        "van vorst park historic district": "historic district overlay"
+      },
+      "context_bindings": {
+        "r-1": {
+          "general_sections": ["CH345ZO_ARTIGEPR_S345-6DE", "CH345ZO_ARTVZODEST_S345-60SUZO"],
+          "fallback_sections": ["CH345ZO_ARTVZODEST_S345-41NEHODI"],
+          "section_roles": {
+            "CH345ZO_ARTVZODEST_S345-41NEHODI": "controlling_district_rule",
+            "CH345ZO_ARTIGEPR_S345-6DE": "general_definition",
+            "CH345ZO_ARTVZODEST_S345-60SUZO": "general_supplement"
+          },
+          "question_scopes": {
+            "permitted_uses": ["CH345ZO_ARTVZODEST_S345-41NEHODI"],
+            "principal_permitted_uses": ["CH345ZO_ARTVZODEST_S345-41NEHODI"],
+            "conditional_uses": ["CH345ZO_ARTVZODEST_S345-41NEHODI"],
+            "maximum_height": ["CH345ZO_ARTVZODEST_S345-41NEHODI"],
+            "building_height": ["CH345ZO_ARTVZODEST_S345-41NEHODI"],
+            "maximum_stories": ["CH345ZO_ARTVZODEST_S345-41NEHODI"],
+            "building_coverage": ["CH345ZO_ARTVZODEST_S345-41NEHODI"],
+            "setbacks": ["CH345ZO_ARTVZODEST_S345-41NEHODI"],
+            "lot_size_thresholds": ["CH345ZO_ARTVZODEST_S345-41NEHODI"],
+            "frontage": ["CH345ZO_ARTVZODEST_S345-41NEHODI"],
+            "parking": ["CH345ZO_ARTVZODEST_S345-41NEHODI", "CH345ZO_ARTVZODEST_S345-70OREPALOBIPA"],
+            "loading": ["CH345ZO_ARTVZODEST_S345-70OREPALOBIPA"],
+            "definitions": ["CH345ZO_ARTIGEPR_S345-6DE"],
+            "accessory_uses": ["CH345ZO_ARTVZODEST_S345-41NEHODI", "CH345ZO_ARTVZODEST_S345-60SUZO"],
+            "accessory_structures": ["CH345ZO_ARTVZODEST_S345-41NEHODI", "CH345ZO_ARTVZODEST_S345-60SUZO", "CH345ZO_ARTVZODEST_S345-67FEWA"],
+            "nonconforming": ["CH345ZO_ARTIGEPR_S345-3INPR", "CH345ZO_ARTVZODEST_S345-41NEHODI"],
+            "procedures": ["CH345ZO_ARTVZODEST_S345-39VAWA"],
+            "variance": ["CH345ZO_ARTVZODEST_S345-39VAWA"],
+            "nonconforming_use": ["CH345ZO_ARTVZODEST_S345-60SUZO"],
+            "nonconforming_structure": ["CH345ZO_ARTVZODEST_S345-60SUZO", "CH345ZO_ARTVZODEST_S345-68SI"],
+            "nonconforming_lot": ["CH345ZO_ARTVZODEST_S345-60SUZO"],
+            "zoning_permit": [],
+            "site_plan_review": ["CH345ZO_ARTVZODEST_S345-38REAR"],
+            "conditional_use_approval": ["CH345ZO_ARTVZODEST_S345-41NEHODI"]
+          }
+        },
+        "r-2": {
+          "general_sections": ["CH345ZO_ARTIGEPR_S345-6DE", "CH345ZO_ARTVZODEST_S345-60SUZO"],
+          "fallback_sections": ["CH345ZO_ARTVZODEST_S345-42MUITATHODIFOSTLE"],
+          "section_roles": {"CH345ZO_ARTVZODEST_S345-42MUITATHODIFOSTLE": "controlling_district_rule"},
+          "question_scopes": {
+            "permitted_uses": ["CH345ZO_ARTVZODEST_S345-42MUITATHODIFOSTLE"],
+            "principal_permitted_uses": ["CH345ZO_ARTVZODEST_S345-42MUITATHODIFOSTLE"],
+            "conditional_uses": ["CH345ZO_ARTVZODEST_S345-42MUITATHODIFOSTLE"],
+            "maximum_height": ["CH345ZO_ARTVZODEST_S345-42MUITATHODIFOSTLE"],
+            "building_height": ["CH345ZO_ARTVZODEST_S345-42MUITATHODIFOSTLE"],
+            "maximum_stories": ["CH345ZO_ARTVZODEST_S345-42MUITATHODIFOSTLE"],
+            "building_coverage": ["CH345ZO_ARTVZODEST_S345-42MUITATHODIFOSTLE"],
+            "setbacks": ["CH345ZO_ARTVZODEST_S345-42MUITATHODIFOSTLE"],
+            "parking": ["CH345ZO_ARTVZODEST_S345-42MUITATHODIFOSTLE", "CH345ZO_ARTVZODEST_S345-70OREPALOBIPA"],
+            "definitions": ["CH345ZO_ARTIGEPR_S345-6DE"],
+            "accessory_structures": ["CH345ZO_ARTVZODEST_S345-42MUITATHODIFOSTLE", "CH345ZO_ARTVZODEST_S345-60SUZO", "CH345ZO_ARTVZODEST_S345-67FEWA"],
+            "procedures": ["CH345ZO_ARTVZODEST_S345-39VAWA"],
+            "variance": ["CH345ZO_ARTVZODEST_S345-39VAWA"],
+            "nonconforming_use": ["CH345ZO_ARTVZODEST_S345-60SUZO"],
+            "nonconforming_structure": ["CH345ZO_ARTVZODEST_S345-60SUZO", "CH345ZO_ARTVZODEST_S345-68SI"],
+            "nonconforming_lot": ["CH345ZO_ARTVZODEST_S345-60SUZO"],
+            "zoning_permit": [],
+            "site_plan_review": ["CH345ZO_ARTVZODEST_S345-38REAR"],
+            "conditional_use_approval": ["CH345ZO_ARTVZODEST_S345-42MUITATHODIFOSTLE"]
+          }
+        },
+        "r-3": {
+          "general_sections": ["CH345ZO_ARTIGEPR_S345-6DE", "CH345ZO_ARTVZODEST_S345-60SUZO"],
+          "fallback_sections": ["CH345ZO_ARTVZODEST_S345-43MUITMSEDI"],
+          "section_roles": {"CH345ZO_ARTVZODEST_S345-43MUITMSEDI": "controlling_district_rule"},
+          "question_scopes": {
+            "permitted_uses": ["CH345ZO_ARTVZODEST_S345-43MUITMSEDI"],
+            "principal_permitted_uses": ["CH345ZO_ARTVZODEST_S345-43MUITMSEDI"],
+            "conditional_uses": ["CH345ZO_ARTVZODEST_S345-43MUITMSEDI"],
+            "maximum_height": ["CH345ZO_ARTVZODEST_S345-43MUITMSEDI"],
+            "building_height": ["CH345ZO_ARTVZODEST_S345-43MUITMSEDI"],
+            "maximum_stories": ["CH345ZO_ARTVZODEST_S345-43MUITMSEDI"],
+            "building_coverage": ["CH345ZO_ARTVZODEST_S345-43MUITMSEDI"],
+            "setbacks": ["CH345ZO_ARTVZODEST_S345-43MUITMSEDI"],
+            "parking": ["CH345ZO_ARTVZODEST_S345-43MUITMSEDI", "CH345ZO_ARTVZODEST_S345-70OREPALOBIPA"],
+            "definitions": ["CH345ZO_ARTIGEPR_S345-6DE"],
+            "accessory_structures": ["CH345ZO_ARTVZODEST_S345-43MUITMSEDI", "CH345ZO_ARTVZODEST_S345-60SUZO", "CH345ZO_ARTVZODEST_S345-67FEWA"],
+            "procedures": ["CH345ZO_ARTVZODEST_S345-39VAWA"],
+            "variance": ["CH345ZO_ARTVZODEST_S345-39VAWA"],
+            "nonconforming_use": ["CH345ZO_ARTVZODEST_S345-60SUZO"],
+            "nonconforming_structure": ["CH345ZO_ARTVZODEST_S345-60SUZO", "CH345ZO_ARTVZODEST_S345-68SI"],
+            "nonconforming_lot": ["CH345ZO_ARTVZODEST_S345-60SUZO"],
+            "zoning_permit": [],
+            "site_plan_review": ["CH345ZO_ARTVZODEST_S345-38REAR"],
+            "conditional_use_approval": ["CH345ZO_ARTVZODEST_S345-43MUITMSEDI"]
+          }
+        },
+        "r-4": {
+          "general_sections": ["CH345ZO_ARTIGEPR_S345-6DE", "CH345ZO_ARTVZODEST_S345-60SUZO"],
+          "fallback_sections": ["CH345ZO_ARTVZODEST_S345-44MUITHISEDI"],
+          "section_roles": {"CH345ZO_ARTVZODEST_S345-44MUITHISEDI": "controlling_district_rule"},
+          "question_scopes": {
+            "permitted_uses": ["CH345ZO_ARTVZODEST_S345-44MUITHISEDI"],
+            "principal_permitted_uses": ["CH345ZO_ARTVZODEST_S345-44MUITHISEDI"],
+            "conditional_uses": ["CH345ZO_ARTVZODEST_S345-44MUITHISEDI"],
+            "maximum_height": ["CH345ZO_ARTVZODEST_S345-44MUITHISEDI"],
+            "building_height": ["CH345ZO_ARTVZODEST_S345-44MUITHISEDI"],
+            "maximum_stories": ["CH345ZO_ARTVZODEST_S345-44MUITHISEDI"],
+            "building_coverage": ["CH345ZO_ARTVZODEST_S345-44MUITHISEDI"],
+            "setbacks": ["CH345ZO_ARTVZODEST_S345-44MUITHISEDI"],
+            "parking": ["CH345ZO_ARTVZODEST_S345-44MUITHISEDI", "CH345ZO_ARTVZODEST_S345-70OREPALOBIPA"],
+            "definitions": ["CH345ZO_ARTIGEPR_S345-6DE"],
+            "accessory_structures": ["CH345ZO_ARTVZODEST_S345-44MUITHISEDI", "CH345ZO_ARTVZODEST_S345-60SUZO", "CH345ZO_ARTVZODEST_S345-67FEWA"],
+            "procedures": ["CH345ZO_ARTVZODEST_S345-39VAWA"],
+            "variance": ["CH345ZO_ARTVZODEST_S345-39VAWA"],
+            "nonconforming_use": ["CH345ZO_ARTVZODEST_S345-60SUZO"],
+            "nonconforming_structure": ["CH345ZO_ARTVZODEST_S345-60SUZO", "CH345ZO_ARTVZODEST_S345-68SI"],
+            "nonconforming_lot": ["CH345ZO_ARTVZODEST_S345-60SUZO"],
+            "zoning_permit": [],
+            "site_plan_review": ["CH345ZO_ARTVZODEST_S345-38REAR"],
+            "conditional_use_approval": ["CH345ZO_ARTVZODEST_S345-44MUITHISEDI"]
+          }
+        },
+        "nc-1": {
+          "general_sections": ["CH345ZO_ARTIGEPR_S345-6DE", "CH345ZO_ARTVZODEST_S345-60SUZO"],
+          "fallback_sections": ["CH345ZO_ARTVZODEST_S345-46NECODI1FISTLE"],
+          "section_roles": {"CH345ZO_ARTVZODEST_S345-46NECODI1FISTLE": "controlling_district_rule"},
+          "question_scopes": {
+            "permitted_uses": ["CH345ZO_ARTVZODEST_S345-46NECODI1FISTLE"],
+            "principal_permitted_uses": ["CH345ZO_ARTVZODEST_S345-46NECODI1FISTLE"],
+            "conditional_uses": ["CH345ZO_ARTVZODEST_S345-46NECODI1FISTLE"],
+            "maximum_height": ["CH345ZO_ARTVZODEST_S345-46NECODI1FISTLE"],
+            "building_height": ["CH345ZO_ARTVZODEST_S345-46NECODI1FISTLE"],
+            "maximum_stories": ["CH345ZO_ARTVZODEST_S345-46NECODI1FISTLE"],
+            "building_coverage": ["CH345ZO_ARTVZODEST_S345-46NECODI1FISTLE"],
+            "setbacks": ["CH345ZO_ARTVZODEST_S345-46NECODI1FISTLE"],
+            "parking": ["CH345ZO_ARTVZODEST_S345-46NECODI1FISTLE", "CH345ZO_ARTVZODEST_S345-70OREPALOBIPA"],
+            "definitions": ["CH345ZO_ARTIGEPR_S345-6DE"],
+            "accessory_structures": ["CH345ZO_ARTVZODEST_S345-46NECODI1FISTLE", "CH345ZO_ARTVZODEST_S345-60SUZO", "CH345ZO_ARTVZODEST_S345-63NSIDEST"],
+            "procedures": ["CH345ZO_ARTVZODEST_S345-39VAWA"],
+            "variance": ["CH345ZO_ARTVZODEST_S345-39VAWA"],
+            "nonconforming_use": ["CH345ZO_ARTVZODEST_S345-60SUZO"],
+            "nonconforming_structure": ["CH345ZO_ARTVZODEST_S345-60SUZO", "CH345ZO_ARTVZODEST_S345-68SI"],
+            "nonconforming_lot": ["CH345ZO_ARTVZODEST_S345-60SUZO"],
+            "zoning_permit": [],
+            "site_plan_review": ["CH345ZO_ARTVZODEST_S345-38REAR"],
+            "conditional_use_approval": ["CH345ZO_ARTVZODEST_S345-46NECODI1FISTLE"]
+          }
+        },
+        "hc": {
+          "general_sections": ["CH345ZO_ARTIGEPR_S345-6DE", "CH345ZO_ARTVZODEST_S345-60SUZO"],
+          "fallback_sections": ["CH345ZO_ARTVZODEST_S345-47HCHICODI"],
+          "section_roles": {"CH345ZO_ARTVZODEST_S345-47HCHICODI": "controlling_district_rule"},
+          "question_scopes": {
+            "permitted_uses": ["CH345ZO_ARTVZODEST_S345-47HCHICODI"],
+            "principal_permitted_uses": ["CH345ZO_ARTVZODEST_S345-47HCHICODI"],
+            "conditional_uses": ["CH345ZO_ARTVZODEST_S345-47HCHICODI"],
+            "maximum_height": ["CH345ZO_ARTVZODEST_S345-47HCHICODI"],
+            "building_height": ["CH345ZO_ARTVZODEST_S345-47HCHICODI"],
+            "maximum_stories": ["CH345ZO_ARTVZODEST_S345-47HCHICODI"],
+            "building_coverage": ["CH345ZO_ARTVZODEST_S345-47HCHICODI"],
+            "setbacks": ["CH345ZO_ARTVZODEST_S345-47HCHICODI"],
+            "parking": ["CH345ZO_ARTVZODEST_S345-47HCHICODI", "CH345ZO_ARTVZODEST_S345-70OREPALOBIPA"],
+            "definitions": ["CH345ZO_ARTIGEPR_S345-6DE"],
+            "accessory_structures": ["CH345ZO_ARTVZODEST_S345-47HCHICODI", "CH345ZO_ARTVZODEST_S345-60SUZO", "CH345ZO_ARTVZODEST_S345-63NSIDEST"],
+            "procedures": ["CH345ZO_ARTVZODEST_S345-39VAWA"],
+            "variance": ["CH345ZO_ARTVZODEST_S345-39VAWA"],
+            "nonconforming_use": ["CH345ZO_ARTVZODEST_S345-60SUZO"],
+            "nonconforming_structure": ["CH345ZO_ARTVZODEST_S345-60SUZO", "CH345ZO_ARTVZODEST_S345-68SI"],
+            "nonconforming_lot": ["CH345ZO_ARTVZODEST_S345-60SUZO"],
+            "zoning_permit": [],
+            "site_plan_review": ["CH345ZO_ARTVZODEST_S345-38REAR"],
+            "conditional_use_approval": ["CH345ZO_ARTVZODEST_S345-47HCHICODI"]
+          }
+        },
+        "h": {
+          "general_sections": ["CH345ZO_ARTIGEPR_S345-6DE", "CH345ZO_ARTVZODEST_S345-58HHIDI", "CH345ZO_ARTVZODEST_S345-59.6HIDIOV"],
+          "fallback_sections": ["CH345ZO_ARTVZODEST_S345-58HHIDI"],
+          "question_scopes": {
+            "historic_requirements": ["CH345ZO_ARTVZODEST_S345-58HHIDI", "CH345ZO_ARTVZODEST_S345-59.6HIDIOV", "CH345ZO_ARTVZODEST_S345-71HIDEST"],
+            "procedures": ["CH345ZO_ARTVZODEST_S345-39VAWA"],
+            "definitions": ["CH345ZO_ARTIGEPR_S345-6DE"]
+          }
+        },
+        "restaurant overlay": {
+          "general_sections": ["CH345ZO_ARTVZODEST_S345-59OVDI"],
+          "fallback_sections": ["CH345ZO_ARTVZODEST_S345-59.5ROREOVZO"],
+          "question_scopes": {"permitted_uses": ["CH345ZO_ARTVZODEST_S345-59.5ROREOVZO"], "overlay_requirements": ["CH345ZO_ARTVZODEST_S345-59.5ROREOVZO"]}
+        },
+        "historic district overlay": {
+          "general_sections": ["CH345ZO_ARTVZODEST_S345-58HHIDI", "CH345ZO_ARTVZODEST_S345-59.6HIDIOV"],
+          "fallback_sections": ["CH345ZO_ARTVZODEST_S345-71HIDEST"],
+          "question_scopes": {"design_standards": ["CH345ZO_ARTVZODEST_S345-71HIDEST"], "historic_requirements": ["CH345ZO_ARTVZODEST_S345-59.6HIDIOV", "CH345ZO_ARTVZODEST_S345-71HIDEST"]}
+        }
+      }
+    },
+    "journal_square_2060_rdp": {
+      "known_section_ids": [
+        "journal_square_2060_rdp:section:36f1d0f7fa662f65",
+        "journal_square_2060_rdp:section:7d8e20f5ccd48354",
+        "journal_square_2060_rdp:section:ea1102a960db7a0c",
+        "journal_square_2060_rdp:section:24872afe09f0c0d8",
+        "journal_square_2060_rdp:section:512d91fa8c4e471a",
+        "journal_square_2060_rdp:section:683f93870b8cab16",
+        "journal_square_2060_rdp:section:7aef5fb1e5fffd22",
+        "journal_square_2060_rdp:section:b8db6939d12898c6",
+        "journal_square_2060_rdp:section:c822f6ee883adcf2"
+      ],
+      "context_aliases": {
+        "commercial center": "zone 3 - commercial center",
+        "zone 3: commercial center": "zone 3 - commercial center",
+        "zone 3 — commercial center": "zone 3 - commercial center"
+      },
+      "context_bindings": {
+        "zone 3 - commercial center": {
+          "general_sections": ["journal_square_2060_rdp:section:ea1102a960db7a0c"],
+          "fallback_sections": ["journal_square_2060_rdp:section:b8db6939d12898c6"],
+          "question_scopes": {
+            "permitted_uses": ["journal_square_2060_rdp:section:7aef5fb1e5fffd22", "journal_square_2060_rdp:section:c822f6ee883adcf2", "journal_square_2060_rdp:section:683f93870b8cab16"],
+            "maximum_height": ["journal_square_2060_rdp:section:512d91fa8c4e471a"],
+            "maximum_stories": ["journal_square_2060_rdp:section:512d91fa8c4e471a"],
+            "building_coverage": ["journal_square_2060_rdp:section:512d91fa8c4e471a"],
+            "setbacks": ["journal_square_2060_rdp:section:24872afe09f0c0d8"],
+            "lot_size_thresholds": ["journal_square_2060_rdp:section:24872afe09f0c0d8"],
+            "frontage": ["journal_square_2060_rdp:section:24872afe09f0c0d8"],
+            "parking": ["journal_square_2060_rdp:section:7d8e20f5ccd48354"],
+            "definitions": ["journal_square_2060_rdp:section:36f1d0f7fa662f65"]
+          }
+        }
+      }
+    }
+  }
+}

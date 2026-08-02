@@ -1,0 +1,24 @@
+{
+  "cases": [
+    "simple_by_right_residential_renovation",
+    "new_by_right_residential_construction",
+    "conditional_use_garage_conversion",
+    "rdp_deviation_board_review",
+    "variance_zoning_board",
+    "major_unit_increase_jcmua",
+    "change_of_use",
+    "mixed_use",
+    "historic_property",
+    "flood_njdep",
+    "contaminated_site",
+    "townhouse_subdivision",
+    "missing_survey",
+    "missing_construction_type",
+    "utility_source_unavailable",
+    "code_source_unavailable",
+    "partial_agency_results",
+    "dependency_ordering",
+    "precedent_not_controlling",
+    "by_right_not_permit_free"
+  ]
+}

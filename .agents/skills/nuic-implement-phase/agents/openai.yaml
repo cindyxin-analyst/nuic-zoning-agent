@@ -1,0 +1,6 @@
+interface:
+  display_name: "NUIC Implement Phase"
+  short_description: "Implement a bounded NUIC project phase"
+  default_prompt: "Implement the explicitly requested NUIC phase and stop after acceptance."
+policy:
+  allow_implicit_invocation: false

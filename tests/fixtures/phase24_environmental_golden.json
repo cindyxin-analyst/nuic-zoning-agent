@@ -1,0 +1,20 @@
+{
+  "cases": [
+    "fema_full_intersection",
+    "fema_partial_intersection",
+    "fema_outside",
+    "fema_unavailable",
+    "njdep_flood_hazard",
+    "njdep_wetlands",
+    "contaminated_nearby",
+    "contaminated_intersection",
+    "local_historic_only",
+    "state_or_national_outside_local",
+    "mixed_source_status",
+    "invalid_geometry",
+    "zoning_unchanged",
+    "last_valid_cache"
+  ],
+  "calculation_crs": "EPSG:3424",
+  "disclaimer": "GIS-derived screening only. A boundary and topographic survey may be required."
+}

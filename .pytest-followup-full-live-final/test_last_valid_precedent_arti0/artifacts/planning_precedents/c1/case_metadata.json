@@ -1,0 +1,30 @@
+{
+  "case_id": "c1",
+  "case_number": "P1",
+  "address": "1 Main St",
+  "block": "1",
+  "lots": [
+    "2"
+  ],
+  "board_type": "Planning Board",
+  "source_ids": [
+    "jersey_city_planning_board_applications"
+  ],
+  "documents": [
+    {
+      "document_id": "r1",
+      "title": "Final Resolution",
+      "official_metadata_final": true,
+      "adoption_date": "2025-01-01",
+      "decision_language": "Approved",
+      "case_number": "P1",
+      "address": "1 Main St",
+      "block": "1",
+      "lots": [
+        "2"
+      ],
+      "board_type": "Planning Board",
+      "size_bytes": 100
+    }
+  ]
+}

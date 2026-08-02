@@ -1,0 +1,13 @@
+{
+  "run_id": "ed2a8408-6bcc-4a5b-8480-b16b6f0245e9",
+  "case_id": "c1",
+  "source_id": [
+    "jersey_city_planning_board_applications"
+  ],
+  "documents_discovered": 1,
+  "documents_loaded": 1,
+  "bytes_loaded": 100,
+  "documents_failed": 0,
+  "validation_status": "Validated",
+  "index_status": "indexed"
+}

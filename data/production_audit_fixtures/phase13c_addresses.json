@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "query_timestamp": "2026-07-21T14:49:13Z",
+  "official_sources": {
+    "zoning": "https://services2.arcgis.com/UXbywc7dSkfgdPp4/arcgis/rest/services/Zoning_Districts/FeatureServer/0",
+    "historic": "https://services2.arcgis.com/UXbywc7dSkfgdPp4/arcgis/rest/services/Historic_Districts/FeatureServer/1"
+  },
+  "cases": {
+    "r1": {
+      "input_address": "285 Liberty Ave, Jersey City, NJ",
+      "normalized_address": "285 Liberty Ave, Jersey City, New Jersey, 07307",
+      "latitude": 40.747083789086,
+      "longitude": -74.059117377763,
+      "block": "3304",
+      "lot": "46",
+      "base_zone": "R-1",
+      "zone_feature_id": 242,
+      "zone_source_field": "ZONE",
+      "zone_source_value": "R-1",
+      "section_link": "https://library.municode.com/nj/jersey_city/codes/code_of_ordinances?nodeId=CH345ZO_ARTVZODEST_S345-41NEHODI"
+    },
+    "r3": {
+      "input_address": "158 Glenwood Ave, Jersey City, NJ",
+      "normalized_address": "158 Glenwood Ave, Jersey City, New Jersey, 07306",
+      "latitude": 40.729061062787,
+      "longitude": -74.074010427144,
+      "block": "13204",
+      "lot": "65",
+      "base_zone": "R-3",
+      "zone_feature_id": 53,
+      "zone_source_field": "ZONE",
+      "zone_source_value": "R-3",
+      "section_link": "https://library.municode.com/nj/jersey_city/codes/code_of_ordinances?nodeId=CH345ZO_ARTVZODEST_S345-43MUITMSEDI"
+    },
+    "historic": {
+      "input_address": "14 W Hamilton Pl, Jersey City, NJ",
+      "normalized_address": "14 W Hamilton Pl, Jersey City, New Jersey, 07302",
+      "latitude": 40.727385939438,
+      "longitude": -74.046306812226,
+      "block": "10009",
+      "lot": "12",
+      "base_zone": "H",
+      "historic_district": "Hamilton Park Historic District",
+      "historic_feature_id": 1,
+      "historic_source_field": "Name",
+      "historic_source_value": "Hamilton Park Historic District",
+      "section_link": "https://library.municode.com/nj/jersey_city/codes/code_of_ordinances?nodeId=CH345ZO_ARTVZODEST_S345-59.6HIDIOV"
+    }
+  }
+}

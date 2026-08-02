@@ -1,0 +1,61 @@
+{
+  "address": "127-129 Warner Ave, Jersey City, NJ",
+  "passed": true,
+  "requires_review": true,
+  "error_count": 0,
+  "warning_count": 3,
+  "info_count": 3,
+  "evaluated_topics": [
+    "building_coverage",
+    "permitted_uses",
+    "zonescope"
+  ],
+  "unresolved_topics": [
+    "building_coverage"
+  ],
+  "checks": [
+    {
+      "check_id": "grounding",
+      "severity": "info",
+      "passed": true,
+      "message": "Address, requested topics, citation metadata, and supporting-text grounding all passed.",
+      "topic": null
+    },
+    {
+      "check_id": "zonescope_found",
+      "severity": "info",
+      "passed": true,
+      "message": "The topic was answered with grounded evidence.",
+      "topic": "zonescope"
+    },
+    {
+      "check_id": "permitted_uses_found",
+      "severity": "info",
+      "passed": true,
+      "message": "The topic was answered with grounded evidence.",
+      "topic": "permitted_uses"
+    },
+    {
+      "check_id": "building_coverage_not_found",
+      "severity": "warning",
+      "passed": false,
+      "message": "The supplied evidence did not establish an answer for this requested topic.",
+      "topic": "building_coverage"
+    },
+    {
+      "check_id": "answer_warning_1",
+      "severity": "warning",
+      "passed": false,
+      "message": "Permitted uses are qualified by 'Section VIII' in the cited source; the authoritative excerpts provided do not include the full Section VIII text, which may contain additional requirements or exceptions.",
+      "topic": null
+    },
+    {
+      "check_id": "answer_warning_2",
+      "severity": "warning",
+      "passed": false,
+      "message": "This response relies only on the supplied authoritative chunks; other plan sections or amendments (not provided here) may further modify these rules.",
+      "topic": null
+    }
+  ],
+  "summary": "Phase 7 quality gate passed, but manual review is required for unresolved, low-confidence, or incomplete findings."
+}

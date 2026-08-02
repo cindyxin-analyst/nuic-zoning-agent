@@ -1,0 +1,6 @@
+interface:
+  display_name: "NUIC Approval Roadmap"
+  short_description: "Build a source-backed preliminary approval roadmap"
+  default_prompt: "Build the approval roadmap for the validated property scenario."
+policy:
+  allow_implicit_invocation: true

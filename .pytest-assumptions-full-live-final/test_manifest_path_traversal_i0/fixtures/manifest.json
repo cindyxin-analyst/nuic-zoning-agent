@@ -1,0 +1,7 @@
+{
+      "documents": [{
+        "fixture_id":"bad","document_id":"bad","document_version":"pending",
+        "official_source_url":"https://data.jerseycitynj.gov/","local_filename":"../bad.pdf",
+        "source_type":"native_pdf"
+      }]
+    }

@@ -1,0 +1,10 @@
+skill_id: approval-roadmap
+version: 1.0.0
+status: active
+allow_implicit_invocation: true
+implementation_binding: approval_roadmap
+depends_on:
+  - zoning-feasibility
+required_capabilities:
+  - approval_path
+  - assertion_validation

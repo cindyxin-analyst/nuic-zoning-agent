@@ -1,0 +1,144 @@
+{
+  "schema_version": "1.0",
+  "case_id": "case_B",
+  "run_id": "93bf16311faf4c42bb4733cd478d51e9",
+  "evaluated_at_utc": "2026-07-19T00:08:23.539310+00:00",
+  "accepted": true,
+  "requires_review": true,
+  "review_acknowledged": true,
+  "error_count": 0,
+  "warning_count": 4,
+  "info_count": 0,
+  "quality_warning_check_ids": [
+    "answer_warning_1",
+    "answer_warning_2",
+    "building_coverage_not_found"
+  ],
+  "regression_review_change_ids": [
+    "permitted_uses_text_values_changed",
+    "zonescope_citations_changed"
+  ],
+  "checks": [
+    {
+      "check_id": "pipeline_status",
+      "severity": "error",
+      "passed": true,
+      "message": "Pipeline status is completed or completed_with_review."
+    },
+    {
+      "check_id": "strict_citation_validation",
+      "severity": "error",
+      "passed": true,
+      "message": "Strict citation validation was enabled."
+    },
+    {
+      "check_id": "quality_gate",
+      "severity": "error",
+      "passed": true,
+      "message": "Deterministic quality gate passed."
+    },
+    {
+      "check_id": "regression_gate",
+      "severity": "error",
+      "passed": true,
+      "message": "Approved-baseline regression gate passed."
+    },
+    {
+      "check_id": "latest_answer_consistency",
+      "severity": "error",
+      "passed": true,
+      "message": "Standalone structured answer matches pipeline_result.json."
+    },
+    {
+      "check_id": "latest_quality_consistency",
+      "severity": "error",
+      "passed": true,
+      "message": "Standalone quality report matches pipeline_result.json."
+    },
+    {
+      "check_id": "latest_regression_consistency",
+      "severity": "error",
+      "passed": true,
+      "message": "Standalone regression report matches pipeline_result.json."
+    },
+    {
+      "check_id": "case_id_consistency",
+      "severity": "error",
+      "passed": true,
+      "message": "Case IDs agree across baseline, regression, and pipeline result."
+    },
+    {
+      "check_id": "address_consistency",
+      "severity": "error",
+      "passed": true,
+      "message": "Property address agrees across all Phase 7 artifacts."
+    },
+    {
+      "check_id": "topic_coverage_consistency",
+      "severity": "error",
+      "passed": true,
+      "message": "Requested, answered, evaluated, and approved topics agree."
+    },
+    {
+      "check_id": "evidence_fingerprint",
+      "severity": "error",
+      "passed": true,
+      "message": "Evidence-package SHA-256 matches the current package."
+    },
+    {
+      "check_id": "baseline_fingerprint",
+      "severity": "error",
+      "passed": true,
+      "message": "Approved-baseline SHA-256 matches the current baseline."
+    },
+    {
+      "check_id": "fingerprint_format",
+      "severity": "error",
+      "passed": true,
+      "message": "All required SHA-256 fingerprints are present and valid."
+    },
+    {
+      "check_id": "llm_observability",
+      "severity": "error",
+      "passed": true,
+      "message": "OpenAI model, IDs, status, SDK version, and latency are recorded."
+    },
+    {
+      "check_id": "token_usage_consistency",
+      "severity": "error",
+      "passed": true,
+      "message": "Token usage is complete and internally consistent."
+    },
+    {
+      "check_id": "immutable_run_archive",
+      "severity": "error",
+      "passed": true,
+      "message": "Immutable archived pipeline result matches the latest result."
+    },
+    {
+      "check_id": "quality_review_conditions",
+      "severity": "warning",
+      "passed": false,
+      "message": "Quality warnings remain and require explicit acknowledgment: answer_warning_1, answer_warning_2, building_coverage_not_found"
+    },
+    {
+      "check_id": "regression_review_conditions",
+      "severity": "warning",
+      "passed": false,
+      "message": "Regression review-only changes require explicit acknowledgment: permitted_uses_text_values_changed, zonescope_citations_changed"
+    },
+    {
+      "check_id": "input_token_budget",
+      "severity": "warning",
+      "passed": false,
+      "message": "Input-token usage exceeds the configured review threshold: 30104 > 25000."
+    },
+    {
+      "check_id": "pipeline_latency",
+      "severity": "warning",
+      "passed": false,
+      "message": "Pipeline duration exceeds the configured review threshold: 32752 ms > 30000 ms."
+    }
+  ],
+  "summary": "Phase 7 is accepted with explicitly acknowledged review and performance conditions."
+}

@@ -1,0 +1,14 @@
+skill_id: zoning-feasibility
+version: 1.0.0
+status: active
+allow_implicit_invocation: true
+implementation_binding: zoning_feasibility
+depends_on: []
+required_capabilities:
+  - property_resolution
+  - parcel_lookup
+  - zoning_lookup
+  - document_resolution
+  - rule_extraction
+  - assertion_validation
+  - deterministic_calculation

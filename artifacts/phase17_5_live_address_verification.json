@@ -1,0 +1,444 @@
+{
+  "status": "passed",
+  "sequential_scope_isolation": true,
+  "cases": [
+    {
+      "label": "Jackson Hill",
+      "address": "127-129 Warner Ave, Jersey City, NJ",
+      "normalized_address": "129 Warner Ave, Jersey City, New Jersey, 07305",
+      "block": null,
+      "lot": null,
+      "base_zone": "Jackson Hill",
+      "redevelopment_plan": "Jackson Hill",
+      "subdistrict": "Neighborhood Mixed Use",
+      "historic_district": null,
+      "overlays": [],
+      "questions": [
+        {
+          "question": "What is the maximum height?",
+          "answer_status": "answered",
+          "applicable_document_ids": [
+            "jackson_hill_rdp",
+            "jersey_city_ldo"
+          ],
+          "retrieved_document_ids": [
+            "jackson_hill_rdp"
+          ],
+          "rejected_document_ids": [],
+          "final_source_document_ids": [
+            "jackson_hill_rdp"
+          ],
+          "evidence_status": "valid",
+          "source_locators": [
+            {
+              "document_id": "jackson_hill_rdp",
+              "page": 12,
+              "section": "jackson_hill_rdp:section:a0af4d01d88506f4"
+            }
+          ]
+        },
+        {
+          "question": "What are the setbacks?",
+          "answer_status": "answered",
+          "applicable_document_ids": [
+            "jackson_hill_rdp",
+            "jersey_city_ldo"
+          ],
+          "retrieved_document_ids": [
+            "jackson_hill_rdp"
+          ],
+          "rejected_document_ids": [],
+          "final_source_document_ids": [
+            "jackson_hill_rdp"
+          ],
+          "evidence_status": "valid",
+          "source_locators": [
+            {
+              "document_id": "jackson_hill_rdp",
+              "page": 12,
+              "section": "jackson_hill_rdp:section:a0af4d01d88506f4"
+            }
+          ]
+        },
+        {
+          "question": "What is the maximum lot coverage?",
+          "answer_status": "insufficient_evidence",
+          "applicable_document_ids": [
+            "jackson_hill_rdp",
+            "jersey_city_ldo"
+          ],
+          "retrieved_document_ids": [
+            "jackson_hill_rdp"
+          ],
+          "rejected_document_ids": [],
+          "final_source_document_ids": [],
+          "evidence_status": "valid",
+          "source_locators": []
+        },
+        {
+          "question": "What can I build here?",
+          "answer_status": "partially_answered",
+          "applicable_document_ids": [
+            "jackson_hill_rdp",
+            "jersey_city_ldo"
+          ],
+          "retrieved_document_ids": [
+            "jackson_hill_rdp"
+          ],
+          "rejected_document_ids": [],
+          "final_source_document_ids": [
+            "jackson_hill_rdp"
+          ],
+          "evidence_status": "valid",
+          "source_locators": [
+            {
+              "document_id": "jackson_hill_rdp",
+              "page": 10,
+              "section": "jackson_hill_rdp:section:7003c7936b1a2fb2"
+            },
+            {
+              "document_id": "jackson_hill_rdp",
+              "page": 13,
+              "section": "jackson_hill_rdp:section:4f112ce86f4f43b9"
+            },
+            {
+              "document_id": "jackson_hill_rdp",
+              "page": 12,
+              "section": "jackson_hill_rdp:section:a0af4d01d88506f4"
+            },
+            {
+              "document_id": "jackson_hill_rdp",
+              "page": 4,
+              "section": "jackson_hill_rdp:section:420128b2718257b4"
+            },
+            {
+              "document_id": "jackson_hill_rdp",
+              "page": 5,
+              "section": "jackson_hill_rdp:section:420128b2718257b4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Journal Square",
+      "address": "2859 Kennedy Blvd, Jersey City, NJ",
+      "normalized_address": "2859 John F Kennedy Blvd, Jersey City, New Jersey, 07306",
+      "block": null,
+      "lot": null,
+      "base_zone": "Journal Square 2060",
+      "redevelopment_plan": "Journal Square 2060",
+      "subdistrict": "Zone 3 - Commercial Center",
+      "historic_district": null,
+      "overlays": [],
+      "questions": [
+        {
+          "question": "What is the maximum height?",
+          "answer_status": "answered",
+          "applicable_document_ids": [
+            "journal_square_2060_rdp",
+            "jersey_city_ldo"
+          ],
+          "retrieved_document_ids": [
+            "journal_square_2060_rdp"
+          ],
+          "rejected_document_ids": [],
+          "final_source_document_ids": [
+            "journal_square_2060_rdp"
+          ],
+          "evidence_status": "valid",
+          "source_locators": [
+            {
+              "document_id": "journal_square_2060_rdp",
+              "page": 54,
+              "section": "journal_square_2060_rdp:section:512d91fa8c4e471a"
+            }
+          ]
+        },
+        {
+          "question": "What are the setbacks?",
+          "answer_status": "insufficient_evidence",
+          "applicable_document_ids": [
+            "journal_square_2060_rdp",
+            "jersey_city_ldo"
+          ],
+          "retrieved_document_ids": [
+            "journal_square_2060_rdp"
+          ],
+          "rejected_document_ids": [],
+          "final_source_document_ids": [],
+          "evidence_status": "valid",
+          "source_locators": []
+        },
+        {
+          "question": "What is the maximum lot coverage?",
+          "answer_status": "insufficient_evidence",
+          "applicable_document_ids": [
+            "journal_square_2060_rdp",
+            "jersey_city_ldo"
+          ],
+          "retrieved_document_ids": [
+            "journal_square_2060_rdp"
+          ],
+          "rejected_document_ids": [],
+          "final_source_document_ids": [],
+          "evidence_status": "valid",
+          "source_locators": []
+        },
+        {
+          "question": "What can I build here?",
+          "answer_status": "partially_answered",
+          "applicable_document_ids": [
+            "journal_square_2060_rdp",
+            "jersey_city_ldo"
+          ],
+          "retrieved_document_ids": [
+            "journal_square_2060_rdp"
+          ],
+          "rejected_document_ids": [],
+          "final_source_document_ids": [
+            "journal_square_2060_rdp"
+          ],
+          "evidence_status": "valid",
+          "source_locators": [
+            {
+              "document_id": "journal_square_2060_rdp",
+              "page": 54,
+              "section": "journal_square_2060_rdp:section:512d91fa8c4e471a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "R-1",
+      "address": "285 Liberty Ave, Jersey City, NJ",
+      "normalized_address": "285 Liberty Ave, Jersey City, New Jersey, 07307",
+      "block": null,
+      "lot": null,
+      "base_zone": "R-1",
+      "redevelopment_plan": null,
+      "subdistrict": null,
+      "historic_district": null,
+      "overlays": [],
+      "questions": [
+        {
+          "question": "What is the maximum height?",
+          "answer_status": "partially_answered",
+          "applicable_document_ids": [
+            "jersey_city_ldo"
+          ],
+          "retrieved_document_ids": [
+            "jersey_city_ldo"
+          ],
+          "rejected_document_ids": [],
+          "final_source_document_ids": [
+            "jersey_city_ldo"
+          ],
+          "evidence_status": "valid",
+          "source_locators": [
+            {
+              "document_id": "jersey_city_ldo",
+              "page": null,
+              "section": "CH345ZO_ARTVZODEST_S345-41NEHODI"
+            },
+            {
+              "document_id": "jersey_city_ldo",
+              "page": null,
+              "section": "CH345ZO_ARTVZODEST_S345-60SUZO"
+            }
+          ]
+        },
+        {
+          "question": "What are the setbacks?",
+          "answer_status": "unsupported_question",
+          "applicable_document_ids": [
+            "jersey_city_ldo"
+          ],
+          "retrieved_document_ids": [],
+          "rejected_document_ids": [],
+          "final_source_document_ids": [],
+          "evidence_status": "valid",
+          "source_locators": []
+        },
+        {
+          "question": "What is the maximum lot coverage?",
+          "answer_status": "unsupported_question",
+          "applicable_document_ids": [
+            "jersey_city_ldo"
+          ],
+          "retrieved_document_ids": [],
+          "rejected_document_ids": [],
+          "final_source_document_ids": [],
+          "evidence_status": "valid",
+          "source_locators": []
+        },
+        {
+          "question": "What can I build here?",
+          "answer_status": "partially_answered",
+          "applicable_document_ids": [
+            "jersey_city_ldo"
+          ],
+          "retrieved_document_ids": [
+            "jersey_city_ldo"
+          ],
+          "rejected_document_ids": [],
+          "final_source_document_ids": [
+            "jersey_city_ldo"
+          ],
+          "evidence_status": "valid",
+          "source_locators": [
+            {
+              "document_id": "jersey_city_ldo",
+              "page": null,
+              "section": "CH345ZO_ARTVZODEST_S345-41NEHODI"
+            },
+            {
+              "document_id": "jersey_city_ldo",
+              "page": null,
+              "section": "CH345ZO_ARTVZODEST_S345-60SUZO"
+            },
+            {
+              "document_id": "jersey_city_ldo",
+              "page": null,
+              "section": "CH345ZO_ARTIGEPR_S345-6DE"
+            },
+            {
+              "document_id": "jersey_city_ldo",
+              "page": null,
+              "section": "CH345ZO_ARTVZODEST_S345-70OREPALOBIPA"
+            },
+            {
+              "document_id": "jersey_city_ldo",
+              "page": null,
+              "section": "CH345ZO_ARTVZODEST_S345-67FEWA"
+            },
+            {
+              "document_id": "jersey_city_ldo",
+              "page": null,
+              "section": "CH345ZO_ARTVZODEST_S345-39VAWA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Jackson Hill repeat",
+      "address": "127-129 Warner Ave, Jersey City, NJ",
+      "normalized_address": "129 Warner Ave, Jersey City, New Jersey, 07305",
+      "block": null,
+      "lot": null,
+      "base_zone": "Jackson Hill",
+      "redevelopment_plan": "Jackson Hill",
+      "subdistrict": "Neighborhood Mixed Use",
+      "historic_district": null,
+      "overlays": [],
+      "questions": [
+        {
+          "question": "What is the maximum height?",
+          "answer_status": "answered",
+          "applicable_document_ids": [
+            "jackson_hill_rdp",
+            "jersey_city_ldo"
+          ],
+          "retrieved_document_ids": [
+            "jackson_hill_rdp"
+          ],
+          "rejected_document_ids": [],
+          "final_source_document_ids": [
+            "jackson_hill_rdp"
+          ],
+          "evidence_status": "valid",
+          "source_locators": [
+            {
+              "document_id": "jackson_hill_rdp",
+              "page": 12,
+              "section": "jackson_hill_rdp:section:a0af4d01d88506f4"
+            }
+          ]
+        },
+        {
+          "question": "What are the setbacks?",
+          "answer_status": "answered",
+          "applicable_document_ids": [
+            "jackson_hill_rdp",
+            "jersey_city_ldo"
+          ],
+          "retrieved_document_ids": [
+            "jackson_hill_rdp"
+          ],
+          "rejected_document_ids": [],
+          "final_source_document_ids": [
+            "jackson_hill_rdp"
+          ],
+          "evidence_status": "valid",
+          "source_locators": [
+            {
+              "document_id": "jackson_hill_rdp",
+              "page": 12,
+              "section": "jackson_hill_rdp:section:a0af4d01d88506f4"
+            }
+          ]
+        },
+        {
+          "question": "What is the maximum lot coverage?",
+          "answer_status": "insufficient_evidence",
+          "applicable_document_ids": [
+            "jackson_hill_rdp",
+            "jersey_city_ldo"
+          ],
+          "retrieved_document_ids": [
+            "jackson_hill_rdp"
+          ],
+          "rejected_document_ids": [],
+          "final_source_document_ids": [],
+          "evidence_status": "valid",
+          "source_locators": []
+        },
+        {
+          "question": "What can I build here?",
+          "answer_status": "partially_answered",
+          "applicable_document_ids": [
+            "jackson_hill_rdp",
+            "jersey_city_ldo"
+          ],
+          "retrieved_document_ids": [
+            "jackson_hill_rdp"
+          ],
+          "rejected_document_ids": [],
+          "final_source_document_ids": [
+            "jackson_hill_rdp"
+          ],
+          "evidence_status": "valid",
+          "source_locators": [
+            {
+              "document_id": "jackson_hill_rdp",
+              "page": 10,
+              "section": "jackson_hill_rdp:section:7003c7936b1a2fb2"
+            },
+            {
+              "document_id": "jackson_hill_rdp",
+              "page": 13,
+              "section": "jackson_hill_rdp:section:4f112ce86f4f43b9"
+            },
+            {
+              "document_id": "jackson_hill_rdp",
+              "page": 12,
+              "section": "jackson_hill_rdp:section:a0af4d01d88506f4"
+            },
+            {
+              "document_id": "jackson_hill_rdp",
+              "page": 4,
+              "section": "jackson_hill_rdp:section:420128b2718257b4"
+            },
+            {
+              "document_id": "jackson_hill_rdp",
+              "page": 5,
+              "section": "jackson_hill_rdp:section:420128b2718257b4"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

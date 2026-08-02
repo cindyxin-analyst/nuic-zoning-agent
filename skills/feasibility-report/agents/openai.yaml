@@ -1,0 +1,6 @@
+interface:
+  display_name: "NUIC Feasibility Report"
+  short_description: "Format validated analysis without adding claims"
+  default_prompt: "Format the current validated analysis as a feasibility report."
+policy:
+  allow_implicit_invocation: false

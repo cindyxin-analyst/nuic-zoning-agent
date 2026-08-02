@@ -1,0 +1,91 @@
+{
+  "schema_version": "phase14-1",
+  "document_id": "jersey_city_ldo",
+  "official_layer": "https://services2.arcgis.com/UXbywc7dSkfgdPp4/arcgis/rest/services/Zoning_Districts/FeatureServer/0",
+  "districts": {
+    "R-1": {
+      "canonical_zone_code": "R-1",
+      "official_name": "Neighborhood Housing",
+      "gis_values": ["R-1"],
+      "aliases": ["R1", "R-1", "Neighborhood Housing", "Neighborhood Housing District"],
+      "ordinance_section_ids": ["CH345ZO_ARTVZODEST_S345-41NEHODI"],
+      "district_type": "residential",
+      "active_status": "active",
+      "production_status": "ready",
+      "production_fixture_id": "r1",
+      "source_locators": ["Zoning_Districts FID 242 and §345-41"]
+    },
+    "R-2": {
+      "canonical_zone_code": "R-2",
+      "official_name": "Multi-Unit Attached Housing",
+      "gis_values": ["R-2"],
+      "aliases": ["R2", "R-2", "Multi-Unit Attached Housing"],
+      "ordinance_section_ids": ["CH345ZO_ARTVZODEST_S345-42MUITATHODIFOSTLE"],
+      "district_type": "residential",
+      "active_status": "active",
+      "production_status": "ready",
+      "production_fixture_id": "r2",
+      "source_locators": ["Zoning_Districts FID 18 and §345-42"]
+    },
+    "R-3": {
+      "canonical_zone_code": "R-3",
+      "official_name": "Multi-Unit Mid-Rise",
+      "gis_values": ["R-3"],
+      "aliases": ["R3", "R-3", "Multi-Unit Mid-Rise"],
+      "ordinance_section_ids": ["CH345ZO_ARTVZODEST_S345-43MUITMSEDI"],
+      "district_type": "residential",
+      "active_status": "active",
+      "production_status": "ready",
+      "production_fixture_id": "r3",
+      "source_locators": ["Zoning_Districts FID 53 and §345-43"]
+    },
+    "R-4": {
+      "canonical_zone_code": "R-4",
+      "official_name": "Multi-Unit High-Rise",
+      "gis_values": ["R-4"],
+      "aliases": ["R4", "R-4", "Multi-Unit High-Rise"],
+      "ordinance_section_ids": ["CH345ZO_ARTVZODEST_S345-44MUITHISEDI"],
+      "district_type": "residential",
+      "active_status": "active",
+      "production_status": "ready",
+      "production_fixture_id": "r4",
+      "source_locators": ["Zoning_Districts FID 2 and §345-44"]
+    },
+    "NC-1": {
+      "canonical_zone_code": "NC-1",
+      "official_name": "Neighborhood Commercial 1",
+      "gis_values": ["NC-1"],
+      "aliases": ["NC1", "NC-1", "Neighborhood Commercial 1"],
+      "ordinance_section_ids": ["CH345ZO_ARTVZODEST_S345-46NECODI1FISTLE"],
+      "district_type": "commercial",
+      "active_status": "active",
+      "production_status": "ready",
+      "production_fixture_id": "nc1",
+      "source_locators": ["Zoning_Districts FID 16 and §345-46"]
+    },
+    "HC": {
+      "canonical_zone_code": "HC",
+      "official_name": "Highway Commercial",
+      "gis_values": ["HC"],
+      "aliases": ["HC", "Highway Commercial"],
+      "ordinance_section_ids": ["CH345ZO_ARTVZODEST_S345-47HCHICODI"],
+      "district_type": "commercial",
+      "active_status": "active",
+      "production_status": "ready",
+      "production_fixture_id": "hc",
+      "source_locators": ["Zoning_Districts FID 21 and §345-47"]
+    },
+    "H": {
+      "canonical_zone_code": "H",
+      "official_name": "Historic District",
+      "gis_values": ["H"],
+      "aliases": ["H", "Historic District"],
+      "ordinance_section_ids": ["CH345ZO_ARTVZODEST_S345-58HHIDI"],
+      "district_type": "historic_base_zone",
+      "active_status": "active",
+      "production_status": "partial",
+      "production_fixture_id": "historic",
+      "source_locators": ["Zoning_Districts FID 75 and §345-58"]
+    }
+  }
+}

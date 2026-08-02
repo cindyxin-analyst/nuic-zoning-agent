@@ -1,0 +1,95 @@
+{
+  "schema_version": "phase14-1",
+  "query_timestamp": "2026-07-21T16:30:00Z",
+  "official_sources": {
+    "zoning": "https://services2.arcgis.com/UXbywc7dSkfgdPp4/arcgis/rest/services/Zoning_Districts/FeatureServer/0",
+    "geocoder": "https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates"
+  },
+  "cases": {
+    "r1": {
+      "input_address": "285 Liberty Ave, Jersey City, NJ",
+      "normalized_address": "285 Liberty Ave, Jersey City, New Jersey, 07307",
+      "latitude": 40.747083789086,
+      "longitude": -74.059117377763,
+      "base_zone": "R-1",
+      "zone_feature_id": 242,
+      "zone_source_field": "ZONE",
+      "zone_source_value": "R-1",
+      "official_name": "Neighborhood Housing",
+      "section_id": "CH345ZO_ARTVZODEST_S345-41NEHODI"
+    },
+    "r2": {
+      "input_address": "157 Jefferson Ave, Jersey City, NJ",
+      "normalized_address": "157 Jefferson Ave, Jersey City, New Jersey, 07306",
+      "latitude": 40.739018009388,
+      "longitude": -74.055968212921,
+      "base_zone": "R-2",
+      "zone_feature_id": 18,
+      "zone_source_field": "ZONE",
+      "zone_source_value": "R-2",
+      "official_name": "Multi-Unit Attached Housing",
+      "section_id": "CH345ZO_ARTVZODEST_S345-42MUITATHODIFOSTLE"
+    },
+    "r3": {
+      "input_address": "158 Glenwood Ave, Jersey City, NJ",
+      "normalized_address": "158 Glenwood Ave, Jersey City, New Jersey, 07306",
+      "latitude": 40.729061062787,
+      "longitude": -74.074010427144,
+      "base_zone": "R-3",
+      "zone_feature_id": 53,
+      "zone_source_field": "ZONE",
+      "zone_source_value": "R-3",
+      "official_name": "Multi-Unit Mid-Rise",
+      "section_id": "CH345ZO_ARTVZODEST_S345-43MUITMSEDI"
+    },
+    "r4": {
+      "input_address": "1 Grandview Ter, Jersey City, NJ",
+      "normalized_address": "Grandview Terrace",
+      "latitude": 40.7379988,
+      "longitude": -74.0617689,
+      "base_zone": "R-4",
+      "zone_feature_id": 2,
+      "zone_source_field": "ZONE",
+      "zone_source_value": "R-4",
+      "official_name": "Multi-Unit High-Rise",
+      "section_id": "CH345ZO_ARTVZODEST_S345-44MUITHISEDI"
+    },
+    "nc1": {
+      "input_address": "388 Central Ave, Jersey City, NJ",
+      "normalized_address": "388 Central Ave, Jersey City, New Jersey, 07307",
+      "latitude": 40.748020424856,
+      "longitude": -74.047642803773,
+      "base_zone": "NC-1",
+      "zone_feature_id": 16,
+      "zone_source_field": "ZONE",
+      "zone_source_value": "NC-1",
+      "official_name": "Neighborhood Commercial 1",
+      "section_id": "CH345ZO_ARTVZODEST_S345-46NECODI1FISTLE"
+    },
+    "hc": {
+      "input_address": "487 Tonnele Ave, Jersey City, NJ",
+      "normalized_address": "487 Tonnele Ave, Jersey City, New Jersey, 07307",
+      "latitude": 40.748016233904,
+      "longitude": -74.061979965336,
+      "base_zone": "HC",
+      "zone_feature_id": 21,
+      "zone_source_field": "ZONE",
+      "zone_source_value": "HC",
+      "official_name": "Highway Commercial",
+      "section_id": "CH345ZO_ARTVZODEST_S345-47HCHICODI"
+    },
+    "historic": {
+      "input_address": "14 W Hamilton Pl, Jersey City, NJ",
+      "normalized_address": "14 W Hamilton Pl, Jersey City, New Jersey, 07302",
+      "latitude": 40.727385939438,
+      "longitude": -74.046306812226,
+      "base_zone": "H",
+      "historic_district": "Hamilton Park Historic District",
+      "zone_feature_id": 75,
+      "zone_source_field": "ZONE",
+      "zone_source_value": "H",
+      "official_name": "Historic District",
+      "section_id": "CH345ZO_ARTVZODEST_S345-58HHIDI"
+    }
+  }
+}

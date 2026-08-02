@@ -1,0 +1,1024 @@
+[
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0001",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "PROPERTY?",
+    "section_id": "jersey_city_residential_property_guide:section:24f967be25220c58",
+    "section_path": [
+      "PROPERTY?"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 1,
+    "page_start": 1,
+    "page_end": 1,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "City of Jersey City\nDepartment of Housing, Economic Development & Commerce\nDivision of City Planning"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0002",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "MY RESIDENTIAL PROPERTY?",
+    "section_id": "jersey_city_residential_property_guide:section:2c1a723f460d695d",
+    "section_path": [
+      "MY RESIDENTIAL PROPERTY?"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 2,
+    "page_start": 2,
+    "page_end": 3,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "The Jersey City Master Plan has the principle to ensure the Jersey City’s available housing is\nbalanced and meets the needs of all current and future city residents. This has led to changes in the\nCity’s Land Development Ordinance. As a property owner, you may now be able to add an\nadditional dwelling unit or more. This document will provide you with a better understanding of how\nyou can add one or more dwelling units to your property.\nA good place to start in this document is at the Housing Guide Flow Chart . With this chart, you can\nunderstand what options you have to increase the number of units on a property. Also included in\nthis document are FAQs concerning different methods to increase housing in the city including\nDensity, the Affordable Housing Overlay, Accessory Dwelling Units, Attached/Ground Floor Garage\nto Dwelling Unit Conversions, Historically Significant Building, and Townhouse Lot Subdivision.\n2\nI.\nHousing Guide Flow Chart\nII.\nDensity Reference Table\nIII.\nAffordable Housing Overlay\nIV.\nAccessory Dwelling Units\nV.\nAttached/Ground Floor Garage to Dwelling Unit Conversion\nVI.\nHistorically Significant Building\nVII.\nTownhouse Lot Subdivision\nVIII.\nNeed More Information?\nIX.\nGlossary\n3"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0003",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "HOUSING GUIDE FLOW CHART",
+    "section_id": "jersey_city_residential_property_guide:section:b4df054ee82abdb4",
+    "section_path": [
+      "HOUSING GUIDE FLOW CHART"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 4,
+    "page_start": 4,
+    "page_end": 4,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "4"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0004",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "DENSITY REFERENCE TABLE",
+    "section_id": "jersey_city_residential_property_guide:section:b4c3b6539685a9eb",
+    "section_path": [
+      "DENSITY REFERENCE TABLE"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 5,
+    "page_start": 5,
+    "page_end": 5,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line",
+      "table"
+    ],
+    "tables": [
+      [
+        [
+          "",
+          "Zone",
+          "Density*",
+          "Lot Size (Square Feet)",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "",
+          null,
+          null,
+          "1,800",
+          "2,000",
+          "2,400",
+          "2,500",
+          "2,560",
+          "3,000",
+          "4,000",
+          "5,000"
+        ],
+        [
+          "Max. Dwelling Units",
+          "R-1",
+          "42 du/ac",
+          "2 du",
+          "2 du",
+          "2 du",
+          "2 du",
+          "3 du",
+          "3 du",
+          "4 du",
+          "5 du"
+        ],
+        [
+          null,
+          "R-2",
+          "55 du/ac",
+          "2 du",
+          "3 du",
+          "3 du",
+          "3 du",
+          "3 du",
+          "4 du",
+          "5 du",
+          "6 du"
+        ],
+        [
+          null,
+          "R-3",
+          "4 dwelling units",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          "RH-1",
+          "2 dwelling units",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          "RH-2",
+          "42 du/ac",
+          "2 du",
+          "2 du",
+          "2 du",
+          "2 du",
+          "3 du",
+          "3 du",
+          "4 du",
+          "5 du"
+        ],
+        [
+          null,
+          "RC-1",
+          "65 du/ac",
+          "3 du",
+          "3 du",
+          "4 du",
+          "4 du",
+          "4 du",
+          "5 du",
+          "6 du",
+          "8 du"
+        ],
+        [
+          null,
+          "RC-2",
+          "75 du/ac",
+          "3 du",
+          "3 du",
+          "4 du",
+          "4 du",
+          "4 du",
+          "5 du",
+          "7 du",
+          "9 du"
+        ],
+        [
+          null,
+          "RC-3",
+          "80 du/ac",
+          "3 du",
+          "4 du",
+          "4 du",
+          "5 du",
+          "5 du",
+          "6 du",
+          "7 du",
+          "9 du"
+        ]
+      ]
+    ],
+    "text": "The number of dwelling units permitted depends on what zone the property is located in and the lot\nsize of the property. Check what zone the property is located in by using the Jersey City Interactive\nZoning Map . Once you know what zone your property is located in, use the table below to help\ndetermine what is permitted for your property. One notable change to the City’s Land Development\nOrdinance is that if your property is located in\nRH-2 or R-1 and your lot is greater than 2,560 square feet, you are allowed to have up to three\ndwelling units.\nIf a third unit is not permitted through the density standards, there are still other options to consider\nsuch as using the Affordable Housing Overlay. Using the Housing Guide Flow Chart will help you\nunderstand what options you have.\n| Zone | Density* | Lot Size (Square Feet) |  |  |  |  |  |  | \n |  |  | 1,800 | 2,000 | 2,400 | 2,500 | 2,560 | 3,000 | 4,000 | 5,000\nMax. Dwelling Units | R-1 | 42 du/ac | 2 du | 2 du | 2 du | 2 du | 3 du | 3 du | 4 du | 5 du\n | R-2 | 55 du/ac | 2 du | 3 du | 3 du | 3 du | 3 du | 4 du | 5 du | 6 du\n | R-3 | 4 dwelling units |  |  |  |  |  |  |  | \n | RH-1 | 2 dwelling units |  |  |  |  |  |  |  | \n | RH-2 | 42 du/ac | 2 du | 2 du | 2 du | 2 du | 3 du | 3 du | 4 du | 5 du\n | RC-1 | 65 du/ac | 3 du | 3 du | 4 du | 4 du | 4 du | 5 du | 6 du | 8 du\n | RC-2 | 75 du/ac | 3 du | 3 du | 4 du | 4 du | 4 du | 5 du | 7 du | 9 du\n | RC-3 | 80 du/ac | 3 du | 4 du | 4 du | 5 du | 5 du | 6 du | 7 du | 9 du\nLot Size (Square Feet)\nZone Density*\n1,800 2,000 2,400 2,500 2,560 3,000 4,000 5,000"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0005",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "R-1",
+    "section_id": "jersey_city_residential_property_guide:section:8df2421a20827382",
+    "section_path": [
+      "R-1"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 5,
+    "page_start": 5,
+    "page_end": 5,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "42 du/ac\n2 du\n2 du\n2 du\n2 du\n3 du\n3 du\n4 du\n5 du"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0006",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "R-2",
+    "section_id": "jersey_city_residential_property_guide:section:f5eaaaab5552286e",
+    "section_path": [
+      "R-2"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 5,
+    "page_start": 5,
+    "page_end": 5,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "55 du/ac\n2 du\n3 du\n3 du\n3 du\n3 du\n4 du\n5 du\n6 du\nMax. Dwelling Units"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0007",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "R-3",
+    "section_id": "jersey_city_residential_property_guide:section:4fb8c46084c46505",
+    "section_path": [
+      "R-3"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 5,
+    "page_start": 5,
+    "page_end": 5,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "4 dwelling units"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0008",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "RH-1",
+    "section_id": "jersey_city_residential_property_guide:section:e3a9c387313c783f",
+    "section_path": [
+      "RH-1"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 5,
+    "page_start": 5,
+    "page_end": 5,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "2 dwelling units\nRH-2 42 du/ac\n2 du\n2 du\n2 du\n2 du\n3 du\n3 du\n4 du\n5 du"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0009",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "RC-1",
+    "section_id": "jersey_city_residential_property_guide:section:7bb71379e32de354",
+    "section_path": [
+      "RC-1"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 5,
+    "page_start": 5,
+    "page_end": 5,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "65 du/ac\n3 du\n3 du\n4 du\n4 du\n4 du\n5 du\n6 du\n8 du"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0010",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "RC-2",
+    "section_id": "jersey_city_residential_property_guide:section:d3ea0d98869c04c9",
+    "section_path": [
+      "RC-2"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 5,
+    "page_start": 5,
+    "page_end": 5,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "75 du/ac\n3 du\n3 du\n4 du\n4 du\n4 du\n5 du\n7 du\n9 du"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0011",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "RC-3",
+    "section_id": "jersey_city_residential_property_guide:section:5652add79c45dc16",
+    "section_path": [
+      "RC-3"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 5,
+    "page_start": 5,
+    "page_end": 5,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "80 du/ac\n3 du\n4 du\n4 du\n5 du\n5 du\n6 du\n7 du\n9 du\n* Density is calculated as Dwelling Units per Acre. DU/AC is shorthand.\n5"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0012",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "AFFORDABLE HOUSING OVERLAY",
+    "section_id": "jersey_city_residential_property_guide:section:7be2e70f7eed231e",
+    "section_path": [
+      "AFFORDABLE HOUSING OVERLAY"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 6,
+    "page_start": 6,
+    "page_end": 7,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "The Affordable Housing\nOverlay (AHO) incentivizes and\nhas the potential to increase\naffordable housing throughout\nthe city.\nA.\nWhat is the Affordable Housing Overlay (AHO)?\nThe AHO is a voluntary incentive to create more affordable housing in Jersey City. By electing\nto participate you are not constrained by maximum density or maximum unit requirement on\nyour property. Instead, you may build as many units in your principal structure as permitted\nunder building code. You will be required to provide onsite affordable housing and/or a\ncontribution to the Affordable Housing Trust Fund.\nB.\nWhere can you use the AHO?\nThe AHO applies to all zones, districts, or redevelopment plans where residential is a\npermitted use. In the RH-1 and RH-2 zones, the AHO requires a conditional use approval from\nthe Planning Board. In this case, you may need to retain the services of a land use attorney\nand design professional to appear before a local land use board. Legal notice, as prescribed\nby law, will be required as well. Check what zone the property is located in by using the\nJersey City Interactive Zoning Map .\nC.\nWhat is the benefit of the AHO?\nIf the conditions of the AHO are satisfied, a developer can…\n1. Build a multi-unit residential building where it is not listed as a permitted principal use.\n2. Change the density standard so that the density is defined by the “building envelope”.\nD.\nWhat are the requirements for using the AHO?\n1. Any minimum and maximum setbacks, height, building coverage, and lot coverage\nstandards of a zone or district still apply.\n2. A percentage of the units, either 10% or 15% depending on where the property is\nlocated, are required to be affordable and in accordance with Chapter 187 and 188 of the\nJersey City Municipal Code. See more information in the question below.\n3. All applicants using the AHO will need to have an Affordable Housing Agreement with\nthe Division of Affordable Housing. Communicating with the Division of Affordable\nHousing must be done prior to applying for building permits. For more information, you\ncan visit the Division of Affordable Housing website .\n4. If your property is located in RH-1, additional standards are required:\ni. Structures must be designed to comply with the design standards of RH-1.\nii. Any restoration or renovation is strongly encouraged to be completed under the\nguidance of the Secretary of the Interior’s Guidelines for the Treatment of Historic\nProperties when undertaking any exterior work.\niii. Any new construction must be designed in context of any surrounding historic\nresources, following the predominant setbacks, height, and lot siting.\n6\n5. If your property is located in RH-2, additional standards are required:\ni. Any restoration or renovation in strongly encouraged to be completed under the\nguidance of the Secretary of the Interior’s Guidelines for the Treatment of Historic\nProperties when undertaking any exterior work.\nii. Any new construction must be designed in context of any surrounding historic\nresources, following the predominant setbacks, height, and lot siting.\nE.\nWhat is the “affordable housing set-aside”?\nThe “affordable housing set-aside” is the number of on-site units required to be affordable.\nThe number changes according to the following:\n1. If the development is in a Low, Moderate, or Middle Income Census Tract, a minimum of\n10% of the residential units are required to be affordable. Check what income census\ntract the property is located in by using the Inclusionary Zoning – Tier Map .\n2. If the development is in an Upper Income Census Tract, a minimum of 15% of the\nresidential units are required to be affordable. Check what income census tract the\nproperty is located in by using the Inclusionary Zoning – Tier Map .\n3. If the development is funded through low-income housing tax credits and/or tax-exempt\nbond financing from the State, 20% of the residential units should be affordable.\n4. When calculating the affordable housing set-aside, the following formula can be used: [#\nof units] x [% set-aside] = [# rounded to nearest 10th]. When the fraction is less than 0.5,\nthe developer shall provide a payment which will be the fraction multiplied by"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0013",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "AFFORDABLE HOUSING OVERLAY",
+    "section_id": "jersey_city_residential_property_guide:section:7be2e70f7eed231e",
+    "section_path": [
+      "AFFORDABLE HOUSING OVERLAY"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 7,
+    "page_start": 7,
+    "page_end": 7,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "bond financing from the State, 20% of the residential units should be affordable.\n4. When calculating the affordable housing set-aside, the following formula can be used: [#\nof units] x [% set-aside] = [# rounded to nearest 10th]. When the fraction is less than 0.5,\nthe developer shall provide a payment which will be the fraction multiplied by\n$180,000.00. When the fraction is more than 0.5, the developer shall round up to the\nnearest whole number. Example Calculations:\ni. 14 total units X 10% set-aside = 1.4\n0.4 X $180,000 = $72,000 contribution required; and\n1.0 = 1 on-site affordable units required\nii. 23 total units X 15% set-aside = 3.45, which rounds to 4\n4.0 = 4 on-site affordable units required\nNo contribution is required\nF.\nCan I use the AHO to construct a 3 rd or 4 th unit even though I do not have the permitted\ndensity?\nYes, this is one of the reasons why the AHO was created. In most instances the R-1 is in the\n10% affordable housing set-aside tier and a 3 rd or 4 th unit will result in a payment instead of an\nonsite requirement.  Use the below formula to determine the payment required. Example\nCalculations:\ni. 3 total units X 10% set-aside = 0.3\n0.3 X $180,000 = $54,000 contribution required; and\nNo on-site affordable units required\nii. 4 total units X 10% set-aside = 0.4\n0.4 X $180,000 = $72,000 contribution required; and\nNo on-site affordable units required\nWhere can I find the AHO in the City’s Land Development Ordinance?\nG.\nThe AHO can be found in §345-59.7 of the City’s Land Development Ordinance .\n7"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0014",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "ACCESSORY DWELLING UNITS",
+    "section_id": "jersey_city_residential_property_guide:section:95e352196feff1f6",
+    "section_path": [
+      "ACCESSORY DWELLING UNITS"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 8,
+    "page_start": 8,
+    "page_end": 8,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line",
+      "table"
+    ],
+    "tables": [
+      [
+        [
+          "",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "Standards for ADUs By Zone",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "",
+          "",
+          "Side",
+          "Rear",
+          "",
+          "",
+          "Maximum",
+          ""
+        ],
+        [
+          null,
+          "Maximum",
+          "Yard",
+          "Yard",
+          "Number of ADUs",
+          "Maximum Lot",
+          "Building",
+          null
+        ],
+        [
+          "Zone",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "Parking"
+        ],
+        [
+          null,
+          "Height",
+          "Setback",
+          "Setback",
+          "Permitted",
+          "Coverage",
+          "Coverage",
+          null
+        ],
+        [
+          "",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          ""
+        ],
+        [
+          null,
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          null
+        ],
+        [
+          "R-1",
+          "18 feet or\n2 stories",
+          "2 feet",
+          "2 feet\n(per\nbuilding\ncode)",
+          "1 ADU is\npermitted in\naddition to the\nunits in the\nprincipal\nstructure (main\nhouse)",
+          "Maximum\nlot coverage\npermitted shall\nincrease\nby an additional\n5%",
+          "N/A",
+          "ADUs are\nexempt from\nparking\nrequirements"
+        ],
+        [
+          null,
+          null,
+          "Corner lots, cap lots,\nand through lots: 2\nfeet minimum front-\nline setback",
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "R-2",
+          "18 feet or\n2 stories",
+          "3 feet",
+          "3 feet",
+          "1 ADU is\npermitted in\naddition to the\nunits in the\nprincipal\nstructure (main\nhouse)",
+          "80%",
+          "N/A",
+          "Follow R-2\nminimum\nparking\nrequirements"
+        ]
+      ]
+    ],
+    "text": "An ADU stands for an accessory\ndwelling unit . An ADU is a\nsmaller, independent dwelling\nunit that is detached from the\nprincipal structure (main house)\non a lot.\nA. Can I build an Accessory Dwelling Unit (ADU) on my property?\nCheck what zone the property is located in by using the Jersey City Interactive Zoning Map . If the\nproperty is in the RH-1, RH-2, R-1, or R-2 zone, an ADU is allowed.\nB. I already have two units (or the maximum units) in my principal structure (main house), can\nI still build an ADU?\nYes, 1 ADU is permitted in addition to the unit(s) in the principal structure (main house).\nC. Do they have to be detached from the principal structure (main house)?\nYes, all ADUs in Jersey City must be detached from the principal structure (main house).\nD. Is there a limit on the square footage of an ADU?\nThere is no limit on square footage of an ADU. There are, however, other requirements which do\napply and may limit the size of an ADU. See the table below.\n|  |  |  |  |  |  | \nStandards for ADUs By Zone |  |  |  |  |  |  | \n |  |  |  |  |  |  | \n |  | Side | Rear |  |  | Maximum | \n | Maximum | Yard | Yard | Number of ADUs | Maximum Lot | Building | \nZone |  |  |  |  |  |  | Parking\n | Height | Setback | Setback | Permitted | Coverage | Coverage | \n |  |  |  |  |  |  | \n |  |  |  |  |  |  | \nR-1 | 18 feet or\n2 stories | 2 feet | 2 feet\n(per\nbuilding\ncode) | 1 ADU is\npermitted in\naddition to the\nunits in the\nprincipal\nstructure (main\nhouse) | Maximum\nlot coverage\npermitted shall\nincrease\nby an additional\n5% | N/A | ADUs are\nexempt from\nparking\nrequirements\n |  | Corner lots, cap lots,\nand through lots: 2\nfeet minimum front-\nline setback |  |  |  |  | \nR-2 | 18 feet or\n2 stories | 3 feet | 3 feet | 1 ADU is\npermitted in\naddition to the\nunits in the\nprincipal\nstructure (main\nhouse) | 80% | N/A | Follow R-2\nminimum\nparking\nrequirements\nStandards for ADUs By  Zone\nSide\nRear\nMaximum"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0015",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "Zone Maximum",
+    "section_id": "jersey_city_residential_property_guide:section:c00dc687351b59d1",
+    "section_path": [
+      "Zone Maximum"
+    ],
+    "zone_scope": "Zone Maximum",
+    "zone_scope_key": "zone:maximum",
+    "page": 8,
+    "page_start": 8,
+    "page_end": 8,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "Yard\nYard\nNumber of ADUs\nMaximum Lot\nBuilding\nParking\nHeight\nSetback\nSetback\nPermitted\nCoverage\nCoverage\n2 feet\n1 ADU is\n(per\nMaximum\n2 feet\npermitted in\nbuilding\nlot coverage\nADUs are\naddition to the\ncode)\n18 feet or\npermitted shall\nexempt from"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0016",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "R-1",
+    "section_id": "jersey_city_residential_property_guide:section:8df2421a20827382",
+    "section_path": [
+      "R-1"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 8,
+    "page_start": 8,
+    "page_end": 8,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "units in the\nN/A\n2 stories\nincrease\nparking\nCorner lots, cap lots,\nprincipal\nby an additional\nrequirements\nand through lots: 2\nstructure (main\n5%\nfeet minimum front-\nhouse)\nline setback\n1 ADU is\npermitted in\nFollow R-2\naddition to the\n18 feet or\nminimum"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0017",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "R-2",
+    "section_id": "jersey_city_residential_property_guide:section:f5eaaaab5552286e",
+    "section_path": [
+      "R-2"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 8,
+    "page_start": 8,
+    "page_end": 9,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line",
+      "table"
+    ],
+    "tables": [
+      [
+        [
+          "",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "Standards for ADUs By Zone",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "",
+          "",
+          "Side",
+          "Rear",
+          "",
+          "",
+          "Maximum",
+          ""
+        ],
+        [
+          null,
+          "Maximum",
+          "Yard",
+          "Yard",
+          "Number of ADUs",
+          "Maximum Lot",
+          "Building",
+          null
+        ],
+        [
+          "Zone",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "Parking"
+        ],
+        [
+          null,
+          "Height",
+          "Setback",
+          "Setback",
+          "Permitted",
+          "Coverage",
+          "Coverage",
+          null
+        ],
+        [
+          "",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          ""
+        ],
+        [
+          null,
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          null
+        ],
+        [
+          "RH-1",
+          "18 feet",
+          "2 feet",
+          "None",
+          "1 ADU is\npermitted in\naddition to the\nunits in the\nprincipal\nstructure (main\nhouse)",
+          "75%",
+          "55%",
+          "ADUs are\nexempt from\nparking\nrequirements"
+        ],
+        [
+          "RH-2",
+          "18 feet or\n2 stories",
+          "2 feet",
+          "None",
+          "1 ADU is\npermitted in\naddition to the\nunits in the\nprincipal\nstructure (main\nhouse)",
+          "75%",
+          "N/A",
+          "ADUs are\nexempt from\nparking\nrequirements"
+        ]
+      ]
+    ],
+    "text": "3 feet\n3 feet\n80%\nN/A\nunits in the\n2 stories\nparking\nprincipal\nrequirements\nstructure (main\nhouse)\n8\n|  |  |  |  |  |  | \nStandards for ADUs By Zone |  |  |  |  |  |  | \n |  |  |  |  |  |  | \n |  | Side | Rear |  |  | Maximum | \n | Maximum | Yard | Yard | Number of ADUs | Maximum Lot | Building | \nZone |  |  |  |  |  |  | Parking\n | Height | Setback | Setback | Permitted | Coverage | Coverage | \n |  |  |  |  |  |  | \n |  |  |  |  |  |  | \nRH-1 | 18 feet | 2 feet | None | 1 ADU is\npermitted in\naddition to the\nunits in the\nprincipal\nstructure (main\nhouse) | 75% | 55% | ADUs are\nexempt from\nparking\nrequirements\nRH-2 | 18 feet or\n2 stories | 2 feet | None | 1 ADU is\npermitted in\naddition to the\nunits in the\nprincipal\nstructure (main\nhouse) | 75% | N/A | ADUs are\nexempt from\nparking\nrequirements\nStandards for ADUs By  Zone\nSide\nRear\nMaximum"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0018",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "Zone Maximum",
+    "section_id": "jersey_city_residential_property_guide:section:c00dc687351b59d1",
+    "section_path": [
+      "Zone Maximum"
+    ],
+    "zone_scope": "Zone Maximum",
+    "zone_scope_key": "zone:maximum",
+    "page": 9,
+    "page_start": 9,
+    "page_end": 9,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "Yard\nYard\nNumber of ADUs\nMaximum Lot\nBuilding\nParking\nHeight\nSetback\nSetback\nPermitted\nCoverage\nCoverage\n1 ADU is\npermitted in\nADUs are\naddition to the\nexempt from"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0019",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "RH-1",
+    "section_id": "jersey_city_residential_property_guide:section:e3a9c387313c783f",
+    "section_path": [
+      "RH-1"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 9,
+    "page_start": 9,
+    "page_end": 9,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "18 feet\n2 feet\nNone\nunits in the\n75%\n55%\nparking\nprincipal\nrequirements\nstructure (main\nhouse)\n1 ADU is\npermitted in\nADUs are\naddition to the\n18 feet or\nexempt from"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0020",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "RH-2",
+    "section_id": "jersey_city_residential_property_guide:section:f25be2f8bba0d89e",
+    "section_path": [
+      "RH-2"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 9,
+    "page_start": 9,
+    "page_end": 9,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "2 feet\nNone\nunits in the\n75%\nN/A\n2 stories\nparking\nprincipal\nrequirements\nstructure (main\nhouse)\nE. Is there a height limit on an ADU?\nYes, there is an 18 foot limit on the height of an ADU. There are also additional side yard setback,\nrear yard setback, and lot coverage requirements shown in the table above.\nF. How many feet needs to be in between the ADU and the principal structure?\nThe distance between an ADU and a principal structure (main house) on the same lot need to\nmeet the minimum requirements for fire, health and safety regulations of any City and/or State\nregulations. Refer to the 2021 International Building Code New Jersey Edition for more\ninformation.\nG. What is safe egress?\nSafe egress means that there is a way to leave a building safely. Every dwelling unit, including\nADUs, must have a safe and unobstructed mean of egress from every floor at ground level and\nabove leading to safe and open space at ground level that meet the Uniform Construction Code\nrequirements.\nH. Do ADUs require additional parking spaces?\nADUs are exempt from parking requirements.\nI.\nCan I convert my existing attached or ground floor garage into an ADU?\nNo. An ADU must be in a separate structure from the principal building. You may apply for a\nconditional use approval to the Planning Board for a garage to unit conversion. See\nAttached/Ground Floor Garage to Dwelling Unit Conversion .\n9"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0021",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "DWELLING UNIT CONVERSION",
+    "section_id": "jersey_city_residential_property_guide:section:4f167974a739fbd4",
+    "section_path": [
+      "DWELLING UNIT CONVERSION"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 10,
+    "page_start": 10,
+    "page_end": 10,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "In the R-1 zone, a garage\nattached or on the ground floor\nof the principal structure (main\nhome) can be converted into an\nadditional dwelling unit.\nA. Can I convert an attached/ground floor garage to a dwelling unit on my property?\nCheck what zone the property is located in by using the Jersey City Interactive Zoning Map . If the\nproperty is in the R-1 zone, you can convert your attached garage into a dwelling unit with a\nconditional use approval from the Planning Board, meaning there are requirements you must\nfulfill. See §345-41 G.1. in the City’s Land Development Ordinance for more information.\nB. I already have more than two units in my principal structure (main house), can I still convert\nmy garage into an additional dwelling unit?\nNo. The conversion of an attached/ground floor garage to dwelling unit increases the total\nnumber of dwelling units in the principal structure (main house) by one. A maximum of one\nadditional unit can be converted from a garage to a unit for a maximum of 3 units in the principal\nstructure (main house), regardless of the lot size.\nC. Would the new dwelling unit require additional parking space?\nNo. In fact, off-street parking is prohibited.\nD. What would happen to my existing curb cut or driveway?\nThe standard of the conditional use approval requires that you must remove the driveway and\ncurb-cut from your property and install a new curb along with a street tree. If your front yard is 3\nfeet deep or more, you will also need to install a knee wall planter(s) and landscaping.\nE. Does the whole garage need to be turned into a dwelling unit?\nNo, any portion of the garage not used as a dwelling unit may be used for storage, mechanical\nuse, refuse, or other ancillary uses. It cannot be used for off-street parking.\nF. Are there other requirements to convert a garage into a dwelling unit?\nApprovals for garage to unit conversion are conditional uses, meaning an application must go to\na hearing before a land use board. You may need to retain the services of a land use attorney\nand a design professional to appear. Legal notice, as prescribed by law, will be required as well.\nG. What is safe egress?\nSafe egress means that there is a way to leave a building safely. Every dwelling unit must have a\nsafe and unobstructed means of egress from every floor at ground level and above leading to\nsafe and open space at ground level that meet the Uniform Construction Code requirements.\nH. Can I convert my detached garage into a residential unit?\nYes, however converting a detached garage into a residential unit would be considered an ADU\ninstead. See the section on ADUs .\n10"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0022",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "HISTORICALLY SIGNIFICANT BUILDING",
+    "section_id": "jersey_city_residential_property_guide:section:4474cfc470e00134",
+    "section_path": [
+      "HISTORICALLY SIGNIFICANT BUILDING"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 11,
+    "page_start": 11,
+    "page_end": 11,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "If a historically significant\nbuilding is located in the R-1\nNeighborhood Housing District,\nthe building can be\nrehabilitated to increase the\ntotal amount of dwelling units\npermitted.\nA. What is a historically significant building?\nA historically significant building is a structure determined to be historically significant by the\nHistoric Preservation Office. The building possess significant historical, architectural, social\nand/or archaeological value, and would be denied a demolition permit.\nThe city has five local historic districts and fourteen local landmarks designated for protection,\nwhich can be seen on the Jersey City Local Historic Districts and Landmarks Map . Buildings that\nare listed in the Historic Preservation Element of the Jersey City Master Plan are also protected\nfrom demolition.\nHistoric Significance can be determined by contacting the Jersey City Historic Preservation\nCommission staff at jchpc@jcnj.org .\nB. How can you create a multi-unit residential building in a historically significant structure?\nA conditional use approval is required from the Planning Board or Zoning Board of Adjustment.\nThe entire building must be rehabilitated in compliance with the Secretary of Interior’s Standards\nand Guidelines for the Treatment of Historic Properties.\nC. How many units can a multi-unit residential historically significant building have?\nThe permitted density would increase to a maximum of 75 units per acre or 4 dwelling units in\nthe principal structure, whichever is greater.\nD. What conditions must be followed to create a multi-unit residential building in a\nhistorically significant structure?\n1. The existing structure is determined to be historically significant by the Historic Preservation\nOffice. Contact the Jersey City Historic Preservation Commission staff at jchpc@jcnj.org to\nknow if your property is historically significant.\n2. A report must be provided from a historic preservation specialist certifying the rehabilitation\nmeets the Secretary of Interior Standards for Rehabilitation.\n3. The density of the principal structure cannot exceed 75 units per acre or 4 dwelling units in\nthe principal structure, whichever is greater.\n4. The site must comply with the minimum parking ratio for residential uses in the R-1\nNeighborhood Housing District.\n5. Front yard additions are not permitted, unless supported by photographic evidence. The\nexisting front yard setback shall be considered compliant.\n11"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0023",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "SUBDIVISION",
+    "section_id": "jersey_city_residential_property_guide:section:18d016cd015484ab",
+    "section_path": [
+      "SUBDIVISION"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 12,
+    "page_start": 12,
+    "page_end": 12,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "In the R-1 Neighborhood Housing\nDistrict lots that are 5,000 square feet or\ngreater and 50 feet wide can be\nsubdivided into lots as small as 1,000\nsquare feet and 18-feet wide.\nA. What is a subdivision?\nA subdivision is the division of a lot, tract, or parcel of land into two or more lots, tracts, parcels or\nother divisions of land.\nB. Can I subdivide my property using the Townhouse Lot Subdivision?\nA lot can be subdivided using the Townhouse Lot Subdivision if the following conditions are met:\n1. The lot is in the R-1 Neighborhood Housing District.\n2. The lot is 5,000 square feet or greater, and at least 50 feet wide.\nIf the lot can be subdivided, the services of a surveyor will be necessary. Other professionals may\nbe needed to present your application to a local land use board.\nC. How can I subdivide my lot with the Townhouse Lot Subdivision?\nThe new lots need to have a minimum lot width of 18 feet and a minimum lot area of 1,000\nsquare feet. There are no minimum lot length standards. Each lot is permitted two (2) dwelling\nunits in the principal structure and potentially an additional one (1) unit in an ADU.\nD. What is the benefit of the Townhouse Lot Subdivision?\nWhen the lot is subdivided, the minimum front yard setback is 0 feet, and the minimum side yard\nsetback is 0 feet. Most ideal for corner lots that are at least 50x100 feet (see image above).\nE. What if a newly created interior lot doesn’t have access to the street?\nIf an interior lot doesn't have access to the street, a walking alley of 7 feet must be created next to\nthe new lots. If the same phenomenon occurs on the other side, a walking alley of 14 feet must\nbe created in between the new lots. See the image below for examples of the walking alley.\n12"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0024",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "NEED MORE INFORMATION?",
+    "section_id": "jersey_city_residential_property_guide:section:60f2a3f8358f23f2",
+    "section_path": [
+      "NEED MORE INFORMATION?"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 13,
+    "page_start": 13,
+    "page_end": 13,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "When embarking on a project to add dwelling unit(s) to your property, you may have more specific\nquestions that this document does not address. In this case, you can apply for a Zoning\nDetermination Letter and receive an official response to any questions you may have.\nRegarding applications and questions for the Division of City Planning you may email\ncity.planning@jcnj.org or call 201-547-5010.\n13"
+  },
+  {
+    "chunk_id": "jersey_city_residential_property_guide:0025",
+    "document_id": "jersey_city_residential_property_guide",
+    "document": "What Can I Do With My Residential Property?",
+    "document_type": "official_planning_guidance",
+    "section": "GLOSSARY",
+    "section_id": "jersey_city_residential_property_guide:section:6c2e0abed7d1ac7c",
+    "section_path": [
+      "GLOSSARY"
+    ],
+    "zone_scope": null,
+    "zone_scope_key": null,
+    "page": 14,
+    "page_start": 14,
+    "page_end": 15,
+    "effective_date": "2026-07-29",
+    "source": "official",
+    "source_page_url": null,
+    "download_url": null,
+    "pdf_sha256": "0963a61cb31997f77fef5504680d880c82393c741a773788f3a836ae72769610",
+    "content_kinds": [
+      "line"
+    ],
+    "tables": [],
+    "text": "Accessory Dwelling Unit (ADU)\nA single-unit dwelling in an accessory structure that is detached from the principal building or\nstructure and is in addition to the principal permitted use which is located on the same lot therewith.\nAffordable Housing Overlay (AHO)\nA voluntary incentive which allows as many units in a principal structure as is permitted under\nbuilding code in exchange for onsite affordable housing and/or a contribution to the Affordable\nHousing Trust Fund.\nAffordable Housing Set-Aside\nThe number of on-site units required to be affordable when using the Affordable Housing Overlay.\nAttached/Ground Floor Garage to Dwelling Unit Conversion\nA garage attached to or on the ground floor of a principal structure (main house) which is turned\ninto an additional dwelling unit.\nConditional Use\nA use permitted in a particular zoning district only upon showing that such use in a specified location\nwill comply with the conditions and standards for the location and operation of such use as\ncontained in the zoning ordinance and upon the issuance of an authorization therefore by the\nPlanning Board or the Zoning Board.\nDensity\nThe permitted number of dwelling units per gross area of land to be developed.\n14\nHistorically Significant Building\nA building possessing significant historical, architectural, social and/or archaeological value, and\ndetermined to be historically significant by the Historic Preservation Office.\nLand Development Ordinance\nChapter 345 of Jersey City’s Code of Ordinances specifying zoning standards.\nPrincipal Structure (Main House)\nA building in which the principal use of the lot is conducted.\nSafe Egress\nA way to leave a building safely.\nSubdivision\nA subdivision is the division of a lot, tract, or parcel of land into two or more lots, tracts, parcels, or\nother divisions of land.\nWalking Alley\nA street, primarily for pedestrian access, used to access properties that may not be next to the street.\nZoning\nMunicipal or local laws or regulations that govern how real property can and cannot be used in\ncertain geographic areas.\n15"
+  }
+]

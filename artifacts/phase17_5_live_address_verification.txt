@@ -1,0 +1,38 @@
+Status: passed
+Sequential isolation: True
+
+Jackson Hill
+Address: 129 Warner Ave, Jersey City, New Jersey, 07305
+Block/Lot: None/None
+Zoning: Jackson Hill
+- What is the maximum height? | answered | applicable=['jackson_hill_rdp', 'jersey_city_ldo'] | retrieved=['jackson_hill_rdp'] | sources=['jackson_hill_rdp']
+- What are the setbacks? | answered | applicable=['jackson_hill_rdp', 'jersey_city_ldo'] | retrieved=['jackson_hill_rdp'] | sources=['jackson_hill_rdp']
+- What is the maximum lot coverage? | insufficient_evidence | applicable=['jackson_hill_rdp', 'jersey_city_ldo'] | retrieved=['jackson_hill_rdp'] | sources=[]
+- What can I build here? | partially_answered | applicable=['jackson_hill_rdp', 'jersey_city_ldo'] | retrieved=['jackson_hill_rdp'] | sources=['jackson_hill_rdp']
+
+Journal Square
+Address: 2859 John F Kennedy Blvd, Jersey City, New Jersey, 07306
+Block/Lot: None/None
+Zoning: Journal Square 2060
+- What is the maximum height? | answered | applicable=['journal_square_2060_rdp', 'jersey_city_ldo'] | retrieved=['journal_square_2060_rdp'] | sources=['journal_square_2060_rdp']
+- What are the setbacks? | insufficient_evidence | applicable=['journal_square_2060_rdp', 'jersey_city_ldo'] | retrieved=['journal_square_2060_rdp'] | sources=[]
+- What is the maximum lot coverage? | insufficient_evidence | applicable=['journal_square_2060_rdp', 'jersey_city_ldo'] | retrieved=['journal_square_2060_rdp'] | sources=[]
+- What can I build here? | partially_answered | applicable=['journal_square_2060_rdp', 'jersey_city_ldo'] | retrieved=['journal_square_2060_rdp'] | sources=['journal_square_2060_rdp']
+
+R-1
+Address: 285 Liberty Ave, Jersey City, New Jersey, 07307
+Block/Lot: None/None
+Zoning: R-1
+- What is the maximum height? | partially_answered | applicable=['jersey_city_ldo'] | retrieved=['jersey_city_ldo'] | sources=['jersey_city_ldo']
+- What are the setbacks? | unsupported_question | applicable=['jersey_city_ldo'] | retrieved=[] | sources=[]
+- What is the maximum lot coverage? | unsupported_question | applicable=['jersey_city_ldo'] | retrieved=[] | sources=[]
+- What can I build here? | partially_answered | applicable=['jersey_city_ldo'] | retrieved=['jersey_city_ldo'] | sources=['jersey_city_ldo']
+
+Jackson Hill repeat
+Address: 129 Warner Ave, Jersey City, New Jersey, 07305
+Block/Lot: None/None
+Zoning: Jackson Hill
+- What is the maximum height? | answered | applicable=['jackson_hill_rdp', 'jersey_city_ldo'] | retrieved=['jackson_hill_rdp'] | sources=['jackson_hill_rdp']
+- What are the setbacks? | answered | applicable=['jackson_hill_rdp', 'jersey_city_ldo'] | retrieved=['jackson_hill_rdp'] | sources=['jackson_hill_rdp']
+- What is the maximum lot coverage? | insufficient_evidence | applicable=['jackson_hill_rdp', 'jersey_city_ldo'] | retrieved=['jackson_hill_rdp'] | sources=[]
+- What can I build here? | partially_answered | applicable=['jackson_hill_rdp', 'jersey_city_ldo'] | retrieved=['jackson_hill_rdp'] | sources=['jackson_hill_rdp']

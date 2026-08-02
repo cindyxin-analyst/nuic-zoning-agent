@@ -1,0 +1,84 @@
+{
+  "total_count": 55341,
+  "results": [
+    {
+      "geo_point_2d": {
+        "lon": -74.0718640939,
+        "lat": 40.7121497458
+      },
+      "geo_shape": {
+        "type": "Feature",
+        "geometry": {
+          "coordinates": [
+            [
+              [
+                -74.07170689883995,
+                40.712071098677846
+              ],
+              [
+                -74.07176814748442,
+                40.71200989632281
+              ],
+              [
+                -74.07207303772329,
+                40.712171547187936
+              ],
+              [
+                -74.07201532310359,
+                40.71223462433529
+              ],
+              [
+                -74.07196379306913,
+                40.71229094380612
+              ],
+              [
+                -74.07165221223694,
+                40.71212574470197
+              ],
+              [
+                -74.07170689883995,
+                40.712071098677846
+              ]
+            ]
+          ],
+          "type": "Polygon"
+        },
+        "properties": {}
+      },
+      "mun": "Jersey City",
+      "ssn": "0906",
+      "block": "19603",
+      "lot": "23",
+      "macres": null,
+      "qual": null,
+      "cacres": 0.12670987311,
+      "mapshtno": "196",
+      "imagefile": "http://gis.civilsolutions.biz/hostedfiles/jerseycity/taxmaps/0906_196.pdf",
+      "pcode": null,
+      "notes": null,
+      "mcode": "0",
+      "hblock": "1964",
+      "hlot": "11.99",
+      "oblock": "1964",
+      "olot": "11.99",
+      "datasource": null,
+      "sourcedate": null,
+      "x_uid": "0906_19603_23",
+      "status": null,
+      "exempt1": null,
+      "exempt2": null,
+      "other1": null,
+      "other2": null,
+      "other3": null,
+      "wo": null,
+      "uniqueid": "0906-196030000-000230000-00000",
+      "pams_pin": "0906_19603_23",
+      "hadd": "ARLINGTON AVE.",
+      "hnum": "313-315",
+      "shape_leng": 314.329853202,
+      "shape_area": 5519.48207281,
+      "linkingid": 30003.0,
+      "rvalue": null
+    }
+  ]
+}

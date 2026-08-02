@@ -1,0 +1,12 @@
+skill_id: feasibility-report
+version: 1.0.0
+status: active
+allow_implicit_invocation: false
+implementation_binding: feasibility_report
+depends_on:
+  - zoning-feasibility
+  - approval-roadmap
+  - development-scenario-analysis
+required_capabilities:
+  - report_composition
+  - output_validation

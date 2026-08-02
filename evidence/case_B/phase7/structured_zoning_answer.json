@@ -1,0 +1,187 @@
+{
+  "address": "127-129 Warner Ave, Jersey City, NJ",
+  "governing_document_id": "jackson_hill_rdp",
+  "governing_document_title": "Jackson Hill Redevelopment Plan",
+  "zone_name": "Zone 1 - Neighborhood Mixed Use",
+  "summary": "Applicable governing document: Jackson Hill Redevelopment Plan (Zone 1: Neighborhood Mixed Use). The plan defines the zone purpose and lists principal permitted uses (subject to Section VIII). The supplied evidence does not specify a maximum building coverage or lot coverage percentage.",
+  "findings": [
+    {
+      "topic": "zonescope",
+      "status": "found",
+      "conclusion": "The property is within Zone 1: Neighborhood Mixed Use. The purpose of this zone is to continue the existing pattern of main-street type commercial buildings and ground-floor retail uses while providing for new construction and increased housing and employment opportunity on larger lots.",
+      "values": [
+        {
+          "name": "zone_name",
+          "value": "ZONE 1: Neighborhood Mixed Use",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "zone_purpose",
+          "value": "The purpose of this zone is to continue the existing pattern of main street type commercial buildings and ground floor retail uses throughout the corridor, while providing for new construction and increased housing and employment opportunity on larger lot sizes.",
+          "unit": null,
+          "qualifier": null
+        }
+      ],
+      "conditions": [],
+      "citations": [
+        {
+          "chunk_id": "jackson_hill_rdp:0009",
+          "document_id": "jackson_hill_rdp",
+          "document_title": "Jackson Hill Redevelopment Plan",
+          "section_title": "ZONE 1: Neighborhood Mixed Use",
+          "page_number": 10,
+          "supporting_text": "1) The purpose of this zone is to continue the existing pattern of main street type\ncommercial buildings and ground floor retail uses throughout the corridor, while\nproviding for new construction and increased housing and employment opportunity on\nlarger lot sizes.\n2) Principal Permitted Uses, subject to the requirements of section VIII:\na) Residential above the ground floor (see VIII.B for exception)\nb) Residential within ground floor areas greater than 35 feet from the following rights-\nof-way:\ni) Monticello Avenue\nii) MLK Drive\niii) Communipaw Avenue\niv) Ocean Avenue\nc) Retail Sales of Goods and Services\nd) Financial Services.\ne) Offices.\nf) Professional Offices.\ng) Restaurants: category one and two.\nh) Cafes.\ni) Medical Offices above the ground floor level, except for Block 22601 where ground\nfloor medical office uses shall be permitted.\nj) Child and Adult Day Care Centers above the ground floor level.\nk) Art galleries.\nl) Theaters.\nm) Artist studio workspaces.\nn) Community facilities/centers.\n10\no) Business incubators.\np) Health clubs/gyms.\nq) Any combination of the above."
+        }
+      ],
+      "confidence": "high",
+      "notes": []
+    },
+    {
+      "topic": "permitted_uses",
+      "status": "found",
+      "conclusion": "The plan lists principal permitted uses in Zone 1 (subject to the requirements of Section VIII). Principal permitted uses include residential (with specific ground-floor limitations), retail sales, financial services, offices, restaurants (category one and two), cafes, medical offices (above ground floor except where explicitly permitted on ground floor for Block 22601), child and adult day care centers (above ground floor), art galleries, theaters, artist studio workspaces, community facilities/centers, business incubators, health clubs/gyms, and combinations of these uses.",
+      "values": [
+        {
+          "name": "Principal permitted use",
+          "value": "a) Residential above the ground floor (see VIII.B for exception)",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "b) Residential within ground floor areas greater than 35 feet from the following rights-of-way:\ni) Monticello Avenue\nii) MLK Drive\niii) Communipaw Avenue\niv) Ocean Avenue",
+          "unit": null,
+          "qualifier": "ground-floor residential allowed only greater than 35 feet from specified rights-of-way"
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "c) Retail Sales of Goods and Services",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "d) Financial Services.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "e) Offices.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "f) Professional Offices.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "g) Restaurants: category one and two.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "h) Cafes.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "i) Medical Offices above the ground floor level, except for Block 22601 where ground floor medical office uses shall be permitted.",
+          "unit": null,
+          "qualifier": "medical offices generally above ground floor; Block 22601 exception"
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "j) Child and Adult Day Care Centers above the ground floor level.",
+          "unit": null,
+          "qualifier": "above ground floor"
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "k) Art galleries.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "l) Theaters.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "m) Artist studio workspaces.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "n) Community facilities/centers.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "o) Business incubators.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "p) Health clubs/gyms.",
+          "unit": null,
+          "qualifier": null
+        },
+        {
+          "name": "Principal permitted use",
+          "value": "q) Any combination of the above.",
+          "unit": null,
+          "qualifier": null
+        }
+      ],
+      "conditions": [
+        "Principal permitted uses are \"subject to the requirements of section VIII\" (see cited source).",
+        "Several residential and medical use permissions include specific ground-floor location qualifications and block-specific exceptions (e.g., Block 22601)."
+      ],
+      "citations": [
+        {
+          "chunk_id": "jackson_hill_rdp:0009",
+          "document_id": "jackson_hill_rdp",
+          "document_title": "Jackson Hill Redevelopment Plan",
+          "section_title": "ZONE 1: Neighborhood Mixed Use",
+          "page_number": 10,
+          "supporting_text": "1) The purpose of this zone is to continue the existing pattern of main street type\ncommercial buildings and ground floor retail uses throughout the corridor, while\nproviding for new construction and increased housing and employment opportunity on\nlarger lot sizes.\n2) Principal Permitted Uses, subject to the requirements of section VIII:\na) Residential above the ground floor (see VIII.B for exception)\nb) Residential within ground floor areas greater than 35 feet from the following rights-\nof-way:\ni) Monticello Avenue\nii) MLK Drive\niii) Communipaw Avenue\niv) Ocean Avenue\nc) Retail Sales of Goods and Services\nd) Financial Services.\ne) Offices.\nf) Professional Offices.\ng) Restaurants: category one and two.\nh) Cafes.\ni) Medical Offices above the ground floor level, except for Block 22601 where ground\nfloor medical office uses shall be permitted.\nj) Child and Adult Day Care Centers above the ground floor level.\nk) Art galleries.\nl) Theaters.\nm) Artist studio workspaces.\nn) Community facilities/centers.\n10\no) Business incubators.\np) Health clubs/gyms.\nq) Any combination of the above."
+        }
+      ],
+      "confidence": "high",
+      "notes": [
+        "The listing in the plan is explicitly labelled \"Principal Permitted Uses\" and is qualified by Section VIII; the text of Section VIII beyond the quoted heading is not included among the authoritative citation excerpts provided here."
+      ]
+    },
+    {
+      "topic": "building_coverage",
+      "status": "not_found",
+      "conclusion": "Maximum building coverage (lot coverage / impervious coverage percentage or area) is not specified in the supplied authoritative chunks.",
+      "values": [],
+      "conditions": [],
+      "citations": [],
+      "confidence": "low",
+      "notes": []
+    }
+  ],
+  "missing_information": [
+    "Maximum building coverage (lot coverage / impervious coverage) for Zone 1: Not found in retrieved evidence.",
+    "Full text of Section VIII (referenced as qualification for permitted uses) was not provided among the authoritative chunks."
+  ],
+  "warnings": [
+    "Permitted uses are qualified by 'Section VIII' in the cited source; the authoritative excerpts provided do not include the full Section VIII text, which may contain additional requirements or exceptions.",
+    "This response relies only on the supplied authoritative chunks; other plan sections or amendments (not provided here) may further modify these rules."
+  ],
+  "overall_confidence": "medium"
+}

@@ -1,0 +1,12 @@
+{
+  "cases": [
+    "average_unit_size_650_to_750", "unit_mix_60_40", "add_ground_floor_retail",
+    "change_vacancy", "change_hard_cost", "multiple_financial_changes",
+    "change_of_use", "invalid_unit_mix", "verified_height_edit", "ambiguous_rent",
+    "compare_previous", "undo", "reset_baseline", "restore_version", "explain_noi",
+    "explain_units", "retail_changes_approval", "financial_change_no_gis",
+    "no_zoning_reload", "approval_dependent_hypothetical", "new_address",
+    "failure_preserves_state", "rerun_no_duplicate", "chat_panel_same_patch",
+    "source_lineage_unchanged"
+  ]
+}

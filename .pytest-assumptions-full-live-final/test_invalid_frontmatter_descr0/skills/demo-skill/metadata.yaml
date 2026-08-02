@@ -1,0 +1,7 @@
+skill_id: demo-skill
+version: 1.0.0
+status: active
+allow_implicit_invocation: true
+implementation_binding: demo
+depends_on: []
+required_capabilities: []

@@ -1,0 +1,200 @@
+{
+  "density_reference": {
+    "source_document_id": "jersey_city_residential_property_guide",
+    "authority_level": "official_administrative_guidance",
+    "valid_as_of": "2026-07-29",
+    "rule_status": "guidance_requires_currency_check",
+    "source_page": 5,
+    "source_section": "Density Reference Table",
+    "source_excerpt": "The number of dwelling units permitted depends on zone and lot size.",
+    "by_zone": {
+      "R-1": {
+        "1800": 2,
+        "2000": 2,
+        "2400": 2,
+        "2500": 2,
+        "2560": 3,
+        "3000": 3,
+        "4000": 4,
+        "5000": 5
+      },
+      "R-2": {
+        "1800": 2,
+        "2000": 3,
+        "2400": 3,
+        "2500": 3,
+        "2560": 3,
+        "3000": 4,
+        "4000": 5,
+        "5000": 6
+      },
+      "R-3": {
+        "fixed_units": 4
+      },
+      "RH-1": {
+        "fixed_units": 2
+      },
+      "RH-2": {
+        "1800": 2,
+        "2000": 2,
+        "2400": 2,
+        "2500": 2,
+        "2560": 3,
+        "3000": 3,
+        "4000": 4,
+        "5000": 5
+      },
+      "RC-1": {
+        "1800": 3,
+        "2000": 3,
+        "2400": 4,
+        "2500": 4,
+        "2560": 4,
+        "3000": 5,
+        "4000": 6,
+        "5000": 8
+      },
+      "RC-2": {
+        "1800": 3,
+        "2000": 3,
+        "2400": 4,
+        "2500": 4,
+        "2560": 4,
+        "3000": 5,
+        "4000": 7,
+        "5000": 9
+      },
+      "RC-3": {
+        "1800": 3,
+        "2000": 4,
+        "2400": 4,
+        "2500": 5,
+        "2560": 5,
+        "3000": 6,
+        "4000": 7,
+        "5000": 9
+      }
+    }
+  },
+  "aho": {
+    "source_document_id": "jersey_city_residential_property_guide",
+    "authority_level": "official_administrative_guidance",
+    "valid_as_of": "2026-07-29",
+    "rule_status": "guidance_requires_currency_check",
+    "source_page": 7,
+    "source_section": "Affordable Housing Overlay",
+    "source_excerpt": "10%, 15%, or 20% set-aside; fractional contribution uses $180,000.",
+    "applicability": "residential permitted use",
+    "conditional_zones": [
+      "RH-1",
+      "RH-2"
+    ],
+    "set_aside_rates": {
+      "low_moderate_middle_income": 0.1,
+      "upper_income": 0.15,
+      "tax_credit_or_bond": 0.2
+    },
+    "fractional_contribution_per_unit": 180000
+  },
+  "adu": {
+    "source_document_id": "jersey_city_residential_property_guide",
+    "authority_level": "official_administrative_guidance",
+    "valid_as_of": "2026-07-29",
+    "rule_status": "guidance_requires_currency_check",
+    "source_page": [
+      8,
+      9
+    ],
+    "source_section": "Standards for ADUs By Zone",
+    "source_excerpt": "ADUs are allowed in RH-1, RH-2, R-1, and R-2.",
+    "by_zone": {
+      "R-1": {
+        "max_height_ft": 18,
+        "max_stories": 2,
+        "side_setback_ft": 2,
+        "rear_setback_ft": 2,
+        "parking": "exempt"
+      },
+      "R-2": {
+        "max_height_ft": 18,
+        "max_stories": 2,
+        "side_setback_ft": 3,
+        "rear_setback_ft": 3,
+        "max_lot_coverage_pct": 80,
+        "parking": "R-2 minimum"
+      },
+      "RH-1": {
+        "max_height_ft": 18,
+        "side_setback_ft": 2,
+        "rear_setback_ft": 0,
+        "max_lot_coverage_pct": 75,
+        "max_building_coverage_pct": 55,
+        "parking": "exempt"
+      },
+      "RH-2": {
+        "max_height_ft": 18,
+        "max_stories": 2,
+        "side_setback_ft": 2,
+        "rear_setback_ft": 0,
+        "max_lot_coverage_pct": 75,
+        "parking": "exempt"
+      }
+    },
+    "detached_required": true,
+    "additional_adus": 1
+  },
+  "garage_conversion": {
+    "source_document_id": "jersey_city_residential_property_guide",
+    "authority_level": "official_administrative_guidance",
+    "valid_as_of": "2026-07-29",
+    "rule_status": "guidance_requires_currency_check",
+    "source_page": 10,
+    "source_section": "Attached/Ground Floor Garage Conversion",
+    "source_excerpt": "If the property is in R-1, conversion requires conditional use approval.",
+    "allowed_zones": [
+      "R-1"
+    ],
+    "conditional_use": true,
+    "maximum_principal_units": 3
+  },
+  "historic_rehabilitation": {
+    "source_document_id": "jersey_city_residential_property_guide",
+    "authority_level": "official_administrative_guidance",
+    "valid_as_of": "2026-07-29",
+    "rule_status": "guidance_requires_currency_check",
+    "source_page": 11,
+    "source_section": "Historically Significant Building",
+    "source_excerpt": "Historic significance must be determined by the Historic Preservation Office.",
+    "allowed_zones": [
+      "R-1"
+    ],
+    "agency_confirmation_required": true,
+    "density_du_ac": 75,
+    "minimum_units": 4
+  },
+  "townhouse_subdivision": {
+    "source_document_id": "jersey_city_residential_property_guide",
+    "authority_level": "official_administrative_guidance",
+    "valid_as_of": "2026-07-29",
+    "rule_status": "guidance_requires_currency_check",
+    "source_page": 12,
+    "source_section": "Townhouse Lot Subdivision",
+    "source_excerpt": "R-1 lots must be at least 5,000 square feet and 50 feet wide.",
+    "allowed_zones": [
+      "R-1"
+    ],
+    "minimum_parent_area_sqft": 5000,
+    "minimum_parent_width_ft": 50,
+    "minimum_new_lot_area_sqft": 1000,
+    "minimum_new_lot_width_ft": 18
+  },
+  "zoning_determination_letter": {
+    "source_document_id": "jersey_city_residential_property_guide",
+    "authority_level": "official_administrative_guidance",
+    "valid_as_of": "2026-07-29",
+    "rule_status": "guidance_requires_currency_check",
+    "source_page": 13,
+    "source_section": "Need More Information?",
+    "source_excerpt": "Apply for a Zoning Determination Letter for an official response."
+  }
+}

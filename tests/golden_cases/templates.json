@@ -1,0 +1,19 @@
+{
+  "schema_version": "golden-cases-v1",
+  "cases": [
+    {
+      "case_id": "draft-jh-zone1-max-stories",
+      "address": "human-reviewed official address required",
+      "question": "How many stories are allowed?",
+      "expected_documents": ["jackson_hill_rdp"],
+      "expected_zone": "Zone 1",
+      "expected_topics": ["max_stories", "max_height", "height_tiers"],
+      "expected_findings": [],
+      "expected_missing_topics": [],
+      "expected_status": "verified",
+      "group": "redevelopment_plan",
+      "human_reviewed": false,
+      "status": "draft"
+    }
+  ]
+}

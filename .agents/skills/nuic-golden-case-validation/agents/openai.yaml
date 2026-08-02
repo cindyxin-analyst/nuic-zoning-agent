@@ -1,0 +1,6 @@
+interface:
+  display_name: "NUIC Golden Case Validation"
+  short_description: "Validate source-backed NUIC end-to-end cases"
+  default_prompt: "Create or run a source-backed NUIC golden-case validation."
+policy:
+  allow_implicit_invocation: true

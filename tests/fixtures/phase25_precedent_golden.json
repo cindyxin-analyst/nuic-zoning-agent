@@ -1,0 +1,20 @@
+{
+  "cases": [
+    "approved_planning_board",
+    "approved_with_conditions",
+    "denied_zoning_board",
+    "staff_recommendation_no_resolution",
+    "draft_resolution_only",
+    "final_resolution_incremental",
+    "proposal_units_differ_from_approved",
+    "same_rdp_similar_lot",
+    "same_zone_different_use",
+    "nearby_variance_dependent",
+    "duplicate_two_sources",
+    "conflicting_block_lot",
+    "unverified_excluded",
+    "small_sample",
+    "source_outage_last_valid",
+    "zoning_rules_unchanged"
+  ]
+}

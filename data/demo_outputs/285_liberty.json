@@ -1,0 +1,49 @@
+{
+  "property": {
+    "address": "285 Liberty Ave, Jersey City, NJ",
+    "block": "3304",
+    "lot": "46",
+    "lot_area": "Approximately 3,949 SF (manual screening record)",
+    "lot_description": "39.49 × 100 ft",
+    "building_description": "Vacant land",
+    "owner": "285 LIBERTY AVE. JCNJ, LLC",
+    "confidence": "Medium–High"
+  },
+  "zoning": {
+    "base_zoning": "R-1 Neighborhood Housing District",
+    "redevelopment_plan": "None identified",
+    "internal_district": "Not applicable",
+    "plan_zone": "R-1",
+    "applicable_section": "R-1 bulk standards for lots of 3,200 SF or more",
+    "document_status": "Base-zoning framework resolved; site-specific setback branches remain open"
+  },
+  "development_potential": {
+    "max_stories": "3 stories",
+    "max_height": "35 ft",
+    "lot_coverage": "85% maximum screening standard",
+    "envelope_status": "Partial — exact horizontal envelope unresolved",
+    "permitted_use_summary": "Residential development is identified as a permitted principal use in the documented R-1 screening case.",
+    "preliminary_finding": "A partial three-story / 35-foot regulatory envelope is supported for screening, but exact footprint and GFA remain unresolved because front-yard and side-yard conditions depend on site context."
+  },
+  "opportunities": [
+    "Residential use is identified as a permitted principal use.",
+    "Maximum stories, height, rear-yard formula, and lot-coverage screening standards are documented.",
+    "No redevelopment-plan lookup is required for this base-zoning case."
+  ],
+  "constraints": [
+    "Exact front-yard setback depends on adjacent building-line conditions.",
+    "Applicable side-yard branch depends on building form and neighboring conditions.",
+    "Maximum lot coverage alone does not establish a final buildable footprint.",
+    "Survey and site-context review are required before relying on GFA."
+  ],
+  "source_evidence": {
+    "gis": [
+      "Jersey City parcel and zoning-map screening: Block 3304, Lot 46, R-1.",
+      "Parcel information panel recorded a 39.49 × 100 ft lot description and vacant-land building description."
+    ],
+    "documents": [
+      "Case A manual workflow validation: R-1 bulk-standard and preliminary feasibility findings.",
+      "Jersey City Land Development Ordinance / R-1 standards require final professional confirmation."
+    ]
+  }
+}

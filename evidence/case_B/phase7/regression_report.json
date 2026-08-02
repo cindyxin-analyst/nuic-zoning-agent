@@ -1,0 +1,91 @@
+{
+  "case_id": "case_B",
+  "passed": true,
+  "regression_count": 0,
+  "review_change_count": 2,
+  "improvement_count": 0,
+  "regressions": [],
+  "review_changes": [
+    {
+      "difference_id": "permitted_uses_text_values_changed",
+      "severity": "warning",
+      "message": "Grounded text/list values changed relative to the approved baseline. Because LLM list extraction and segmentation can vary between valid runs, this is a manual-review change rather than a blocking regression.",
+      "topic": "permitted_uses",
+      "baseline_value": {
+        "items": [
+          "any combination of the above",
+          "art galleries",
+          "artist studio workspaces",
+          "business incubators",
+          "cafes",
+          "child and adult day care centers above the ground floor level",
+          "communipaw avenue",
+          "community facilities centers",
+          "financial services",
+          "health clubs gyms",
+          "medical offices above the ground floor level except for block 22601 where ground floor medical office uses shall be permitted",
+          "mlk drive",
+          "monticello avenue",
+          "ocean avenue",
+          "offices",
+          "professional offices",
+          "residential above the ground floor see viii b for exception",
+          "residential within ground floor areas greater than 35 feet from the following rights of way",
+          "restaurants category one and two",
+          "retail sales of goods and services",
+          "theaters"
+        ],
+        "qualifiers": [
+          "subject to the requirements of section viii"
+        ],
+        "units": []
+      },
+      "current_value": {
+        "items": [
+          "any combination of the above",
+          "art galleries",
+          "artist studio workspaces",
+          "business incubators",
+          "cafes",
+          "child and adult day care centers above the ground floor level",
+          "communipaw avenue",
+          "community facilities centers",
+          "financial services",
+          "health clubs gyms",
+          "medical offices above the ground floor level except for block 22601 where ground floor medical office uses shall be permitted",
+          "mlk drive",
+          "monticello avenue",
+          "ocean avenue",
+          "offices",
+          "professional offices",
+          "residential above the ground floor see viii b for exception",
+          "residential within ground floor areas greater than 35 feet from the following rights of way",
+          "restaurants category one and two",
+          "retail sales of goods and services",
+          "theaters"
+        ],
+        "qualifiers": [
+          "above ground floor",
+          "ground floor residential allowed only greater than 35 feet from specified rights of way",
+          "medical offices generally above ground floor block 22601 exception"
+        ],
+        "units": []
+      }
+    },
+    {
+      "difference_id": "zonescope_citations_changed",
+      "severity": "warning",
+      "message": "Citation chunk IDs changed. This may be caused by retrieval or ingestion changes and requires review.",
+      "topic": "zonescope",
+      "baseline_value": [
+        "jackson_hill_rdp:0008",
+        "jackson_hill_rdp:0009"
+      ],
+      "current_value": [
+        "jackson_hill_rdp:0009"
+      ]
+    }
+  ],
+  "improvements": [],
+  "summary": "No blocking semantic regressions were detected, but one or more text-value, citation, topic-resolution, or retrieval changes require manual review."
+}

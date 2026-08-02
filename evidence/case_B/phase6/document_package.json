@@ -1,0 +1,78 @@
+{
+  "primary_document": {
+    "document_title": "Jackson Hill Redevelopment Plan",
+    "document_type": "redevelopment_plan",
+    "source_type": "official",
+    "publisher": "Jersey City Division of City Planning",
+    "document_url": "https://data.jerseycitynj.gov/explore/assets/jackson-hill-redevelopment-plan-original-adoption0/",
+    "download_url": "https://data.jerseycitynj.gov/api/explore/v2.1/catalog/datasets/jackson-hill-redevelopment-plan-original-adoption0/attachments/jackson_hill_redevelopment_plan_amd_2_20240612_pdf",
+    "portal_dataset_id": "jackson-hill-redevelopment-plan-original-adoption0",
+    "attachment_name": "Jackson Hill Redevelopment Plan Amd 2 20240612.pdf",
+    "local_path": "storage/raw_pdfs/jackson_hill_redevelopment_plan.pdf",
+    "ingestion_type": "pdf",
+    "ingestion_status": "ready",
+    "effective_date": null,
+    "version_label": "Amendment 2 - 2024-06-12",
+    "status": "active",
+    "legal_status": "adopted",
+    "last_verified": "2026-07-14",
+    "amendment_ids": [
+      "jackson_hill_p2023_0090"
+    ],
+    "notes": "Current official PDF attachment from the Jersey City Open Data portal. Verify the legal effective date and whether all later amendments are incorporated before production use.",
+    "document_id": "jackson_hill_rdp",
+    "applicable_sections": [
+      "Zone 1 - Neighborhood Mixed Use"
+    ],
+    "precedence_note": "The Jackson Hill Redevelopment Plan is the primary document. The Jersey City Land Development Ordinance is supplemental only where incorporated by the plan or where the plan is silent. An amendment must not be treated as controlling until its legal status is verified."
+  },
+  "supplemental_documents": [
+    {
+      "document_title": "Jersey City Land Development Ordinance - Chapter 345",
+      "document_type": "land_development_ordinance",
+      "source_type": "official",
+      "publisher": "City of Jersey City",
+      "document_url": "https://library.municode.com/nj/jersey_city/codes/code_of_ordinances",
+      "download_url": null,
+      "portal_dataset_id": null,
+      "attachment_name": null,
+      "local_path": null,
+      "ingestion_type": "html",
+      "ingestion_status": "pending",
+      "effective_date": null,
+      "version_label": "Current online code",
+      "status": "active",
+      "legal_status": "adopted",
+      "last_verified": "2026-07-14",
+      "amendment_ids": [],
+      "notes": "Current Chapter 345 is maintained as an online code. A separate HTML ingestion pipeline is required.",
+      "document_id": "jersey_city_ldo"
+    }
+  ],
+  "amendments": [
+    {
+      "document_title": "P2023-0090 Jackson Hill Redevelopment Plan Amendment",
+      "document_type": "redevelopment_plan_amendment",
+      "source_type": "official",
+      "publisher": "Jersey City Division of City Planning",
+      "document_url": "https://data.jerseycitynj.gov/explore/assets/p2023-0090-jackson-hill-redevelopment-plan-amendment-category-3-restaurants/",
+      "download_url": null,
+      "portal_dataset_id": "p2023-0090-jackson-hill-redevelopment-plan-amendment-category-3-restaurants",
+      "attachment_name": null,
+      "local_path": "storage/raw_pdfs/jackson_hill_p2023_0090.pdf",
+      "ingestion_type": "pdf",
+      "ingestion_status": "pending_verification",
+      "effective_date": null,
+      "version_label": "P2023-0090",
+      "status": "active",
+      "legal_status": "needs_verification",
+      "last_verified": "2026-07-14",
+      "parent_document_id": "jackson_hill_rdp",
+      "incorporated_into_primary": null,
+      "apply_separately": null,
+      "amendment_ids": [],
+      "notes": "Planning record found on the official portal. Adoption status, effective date, attachment selection, and incorporation into the current consolidated plan must be verified before treating it as controlling law.",
+      "document_id": "jackson_hill_p2023_0090"
+    }
+  ]
+}

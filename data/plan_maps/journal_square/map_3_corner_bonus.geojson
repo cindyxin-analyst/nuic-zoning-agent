@@ -1,0 +1,11 @@
+{
+  "type": "FeatureCollection",
+  "name": "map_3_corner_bonus",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "EPSG:3424"
+    }
+  },
+  "features": []
+}

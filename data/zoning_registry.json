@@ -1,0 +1,441 @@
+{
+  "registry_metadata": {
+    "registry_version": "1.0.0",
+    "jurisdiction": "Jersey City, New Jersey",
+    "last_verified": "2026-07-14",
+    "description": "Maps Phase 4 zoning results to controlling official zoning and redevelopment documents."
+  },
+  "documents": {
+    "jersey_city_ldo": {
+      "document_title": "Jersey City Land Development Ordinance - Chapter 345",
+      "document_type": "land_development_ordinance",
+      "source_type": "official",
+      "publisher": "City of Jersey City",
+      "document_url": "https://library.municode.com/nj/jersey_city/codes/code_of_ordinances",
+      "download_url": null,
+      "portal_dataset_id": null,
+      "attachment_name": null,
+      "structured_source_url": "https://api.municode.com/CodesContent",
+      "municode_product_id": 16093,
+      "municode_root_node_id": "CH345ZO",
+      "ingestion_section_ids": [
+        "CH345ZO_ARTIGEPR_S345-6DE",
+        "CH345ZO_ARTVZODEST_S345-41NEHODI",
+        "CH345ZO_ARTVZODEST_S345-43MUITMSEDI",
+        "CH345ZO_ARTVZODEST_S345-58HHIDI",
+        "CH345ZO_ARTVZODEST_S345-59OVDI",
+        "CH345ZO_ARTVZODEST_S345-59.5ROREOVZO",
+        "CH345ZO_ARTVZODEST_S345-59.6HIDIOV",
+        "CH345ZO_ARTVZODEST_S345-60SUZO",
+        "CH345ZO_ARTVZODEST_S345-70OREPALOBIPA",
+        "CH345ZO_ARTVZODEST_S345-71HIDEST"
+      ],
+      "local_path": "storage/extracted/jersey_city_ldo.json",
+      "ingestion_type": "html",
+      "ingestion_status": "ready",
+      "effective_date": null,
+      "version_label": "Current online code",
+      "currency": {
+        "source_retrieved_at": "2026-07-21T14:49:13Z",
+        "source_version": "Supplement 52",
+        "source_last_updated": "2026-04-03T15:32:26",
+        "codified_through": "Ordinance 25-054, adopted 2025-05-07",
+        "amended_through": null,
+        "adopted_date": null,
+        "effective_date": null,
+        "verified_at": "2026-07-21T14:49:13Z",
+        "valid_as_of": "2026-04-03T15:32:26",
+        "currency_horizon": "official_snapshot_retrieval",
+        "source_snapshot_id": "jersey_city_ldo-3063c1a88d798d3b",
+        "currency_basis": "Official Municode current online Code of Ordinances snapshot and Jobs/latest metadata; adopted ordinances not yet codified remain separately listed.",
+        "currency_status": "current_official_snapshot",
+        "verification_status": "verified_official_snapshot",
+        "verification_sources": [{
+          "source_title": "Jersey City Code of Ordinances, Supplement 52",
+          "source_url": "https://library.municode.com/nj/jersey_city/codes/code_of_ordinances",
+          "source_locator": "Municode product 16093; job 472619; Chapter CH345ZO",
+          "content_hash": "3063c1a88d798d3b24c8b8c9ff19b6aca7ee08d8b6dbf9c7a3cdf9e5deb8333a"
+        }]
+      },
+      "section_currency": {
+        "CH345ZO_ARTVZODEST_S345-41NEHODI": {
+          "section_id": "CH345ZO_ARTVZODEST_S345-41NEHODI",
+          "currency_status": "unresolved",
+          "source_locator": "Municode Chapter 345 §345-41 plus NewOrds inventory",
+          "audit_as_of": "2026-07-21T16:04:47Z",
+          "reconciliation_checked_at": "2026-07-21T16:04:47Z",
+          "inventory_retrieved_at": "2026-07-21T16:04:47Z",
+          "base_snapshot_id": "jersey_city_ldo-3063c1a88d798d3b",
+          "codified_through": "Ordinance 25-054, adopted 2025-05-07",
+          "uncodified_inventory_snapshot_id": "municode-16093-jersey_city_ldo-3063c1a88d798d3b-ceab8630cb164304",
+          "relevant_uncodified_ordinance_ids": ["1418901"],
+          "unresolved_ordinance_ids": ["1418871", "1418892", "1418894", "1418901"],
+          "reconciliation_complete": false,
+          "verification_basis": "R-1 district text has no direct §345-41 uncodified amendment in Municode NewOrds. Assertion-specific reconciliation is required because §345-6 definition impacts remain unresolved."
+        },
+        "CH345ZO_ARTVZODEST_S345-43MUITMSEDI": {
+          "section_id": "CH345ZO_ARTVZODEST_S345-43MUITMSEDI",
+          "currency_status": "unresolved",
+          "source_locator": "Municode Chapter 345 §345-43 plus NewOrds inventory",
+          "audit_as_of": "2026-07-21T16:04:47Z",
+          "reconciliation_checked_at": "2026-07-21T16:04:47Z",
+          "inventory_retrieved_at": "2026-07-21T16:04:47Z",
+          "base_snapshot_id": "jersey_city_ldo-3063c1a88d798d3b",
+          "codified_through": "Ordinance 25-054, adopted 2025-05-07",
+          "uncodified_inventory_snapshot_id": "municode-16093-jersey_city_ldo-3063c1a88d798d3b-ceab8630cb164304",
+          "relevant_uncodified_ordinance_ids": ["1418901"],
+          "unresolved_ordinance_ids": ["1418871", "1418892", "1418894", "1418901"],
+          "reconciliation_complete": false,
+          "verification_basis": "R-3 district text has no direct §345-43 uncodified amendment in Municode NewOrds. Assertion-specific reconciliation is required because §345-6 definition impacts remain unresolved."
+        }
+      },
+      "status": "active",
+      "legal_status": "adopted",
+      "last_verified": "2026-07-14",
+      "amendment_ids": [],
+      "notes": "Chapter 345 sections are ingested from the official Municode structured content API with stable node locators; PDF page numbers do not apply."
+    },
+    "jersey_city_zoning_map": {
+      "document_title": "Jersey City Official Zoning Map",
+      "document_type": "official_map",
+      "source_type": "official",
+      "publisher": "City of Jersey City Division of City Planning",
+      "document_url": "https://experience.arcgis.com/experience/63717e4171904651a65fe9827fcb5571/",
+      "download_url": null,
+      "portal_dataset_id": null,
+      "attachment_name": null,
+      "local_path": null,
+      "ingestion_type": "interactive_map",
+      "ingestion_status": "not_text_retrievable",
+      "effective_date": null,
+      "version_label": "Current interactive zoning map",
+      "status": "active",
+      "legal_status": "official_reference",
+      "last_verified": "2026-07-07",
+      "amendment_ids": [],
+      "notes": "Official visual zoning-context source. It is not a text source for bulk, use, height, density, or parking regulations."
+    },
+    "jackson_hill_rdp": {
+      "document_title": "Jackson Hill Redevelopment Plan",
+      "document_type": "redevelopment_plan",
+      "source_type": "official",
+      "publisher": "Jersey City Division of City Planning",
+      "document_url": "https://data.jerseycitynj.gov/explore/assets/jackson-hill-redevelopment-plan-original-adoption0/",
+      "download_url": "https://data.jerseycitynj.gov/api/explore/v2.1/catalog/datasets/jackson-hill-redevelopment-plan-original-adoption0/attachments/jackson_hill_redevelopment_plan_amd_2_20240612_pdf",
+      "portal_dataset_id": "jackson-hill-redevelopment-plan-original-adoption0",
+      "attachment_name": "Jackson Hill Redevelopment Plan Amd 2 20240612.pdf",
+      "local_path": "storage/raw_pdfs/jackson_hill_redevelopment_plan.pdf",
+      "ingestion_type": "pdf",
+      "ingestion_status": "ready",
+      "effective_date": null,
+      "version_label": "Amendment 2 - 2024-06-12",
+      "status": "active",
+      "legal_status": "adopted",
+      "last_verified": "2026-07-14",
+      "amendment_ids": [
+        "jackson_hill_p2023_0090"
+      ],
+      "notes": "Current official PDF attachment from the Jersey City Open Data portal. Verify the legal effective date and whether all later amendments are incorporated before production use."
+    },
+    "jackson_hill_p2023_0090": {
+      "document_title": "P2023-0090 Jackson Hill Redevelopment Plan Amendment",
+      "document_type": "redevelopment_plan_amendment",
+      "source_type": "official",
+      "publisher": "Jersey City Division of City Planning",
+      "document_url": "https://data.jerseycitynj.gov/explore/assets/p2023-0090-jackson-hill-redevelopment-plan-amendment-category-3-restaurants/",
+      "download_url": null,
+      "portal_dataset_id": "p2023-0090-jackson-hill-redevelopment-plan-amendment-category-3-restaurants",
+      "attachment_name": null,
+      "local_path": "storage/raw_pdfs/jackson_hill_p2023_0090.pdf",
+      "ingestion_type": "pdf",
+      "ingestion_status": "pending_verification",
+      "effective_date": null,
+      "version_label": "P2023-0090",
+      "status": "active",
+      "legal_status": "needs_verification",
+      "last_verified": "2026-07-14",
+      "parent_document_id": "jackson_hill_rdp",
+      "amends_document_id": "jackson_hill_rdp",
+      "amends_plan_name": "Jackson Hill Redevelopment Plan",
+      "amendment_relationship_status": "unverified",
+      "legal_instrument_type": "resolution_authorizing_preparation",
+      "adopted_date": null,
+      "authorization_resolution_adopted_date": "2023-11-08",
+      "ordinance_number": null,
+      "resolution_number": "23-836",
+      "affected_sections": null,
+      "affected_zones": null,
+      "affected_rule_categories": null,
+      "supersedes_section_ids": [],
+      "change_type": "unknown",
+      "verification_sources": [{
+        "source_title": "Resolution 23-836",
+        "source_url": "https://data.jerseycitynj.gov/api/explore/v2.1/catalog/datasets/p2023-0090-jackson-hill-redevelopment-plan-amendment-category-3-restaurants/attachments/res_23_836_pdf_pdf",
+        "source_locator": "Resolution page 1, items 2-5",
+        "verified_fact": "The resolution authorizes and directs the Planning Board to prepare an amendment and transmit it later for governing-body adoption; it is not itself an adopting ordinance."
+      }],
+      "incorporated_into_primary": null,
+      "apply_separately": null,
+      "amendment_ids": [],
+      "notes": "Planning record found on the official portal. Adoption status, effective date, attachment selection, and incorporation into the current consolidated plan must be verified before treating it as controlling law."
+    },
+    "journal_square_2060_rdp": {
+      "document_title": "Journal Square 2060 Redevelopment Plan",
+      "document_type": "redevelopment_plan",
+      "source_type": "official",
+      "publisher": "Jersey City Division of City Planning",
+      "document_url": "https://data.jerseycitynj.gov/explore/assets/journal-square-2060-redevelopment-plan/",
+      "download_url": "https://data.jerseycitynj.gov/api/explore/v2.1/catalog/datasets/journal-square-2060-redevelopment-plan/attachments/journal_square_2060_rdp_amd17_pdf",
+      "portal_dataset_id": "journal-square-2060-redevelopment-plan",
+      "attachment_name": "Journal Square 2060 RDP Amd17.pdf",
+      "local_path": "storage/raw_pdfs/journal_square_2060_redevelopment_plan.pdf",
+      "ingestion_type": "pdf",
+      "ingestion_status": "ready",
+      "effective_date": null,
+      "version_label": "Amendment 17 official portal attachment",
+      "classification": {
+        "classification": "consolidated",
+        "verification_status": "verified_from_document_content",
+        "basis": "Cover page identifies the document as the Journal Square 2060 Redevelopment Plan and lists original adoption plus amendments through Ordinance 25-086; the following pages contain the full plan body, zones and appendices.",
+        "source_locators": ["PDF page 1 cover and amendment history", "PDF pages 2-124 full plan body and appendices"]
+      },
+      "currency": {
+        "source_retrieved_at": "2026-07-21T14:49:13Z",
+        "source_version": "Consolidated plan amended through Ordinance 25-086",
+        "source_last_updated": null,
+        "codified_through": null,
+        "amended_through": "Ordinance 25-086, amended 2025-09-24",
+        "adopted_date": "2010-08-25",
+        "effective_date": null,
+        "currency_basis": "Official consolidated plan cover amendment history and complete plan body from Jersey City Open Data.",
+        "currency_status": "verified_as_of_date",
+        "verification_status": "verified_from_official_document",
+        "verification_sources": [{
+          "source_title": "Journal Square 2060 Redevelopment Plan Amd17",
+          "source_url": "https://data.jerseycitynj.gov/explore/assets/journal-square-2060-redevelopment-plan/",
+          "source_locator": "PDF page 1 amendment history; pages 2-124 plan body",
+          "content_hash": "45e129379d9269945ac875260f47e2274169fd7222b715c410929bc2064e4372"
+        }]
+      },
+      "status": "active",
+      "legal_status": "adopted",
+      "last_verified": "2026-07-14",
+      "amendment_ids": [],
+      "notes": "Official Amd17 portal attachment is ingested. The complete amendment inventory and legal effective date still require verification."
+    }
+  },
+  "bindings": {
+    "redevelopment_plans": {
+      "jackson hill redevelopment plan": {
+        "primary_document_id": "jackson_hill_rdp",
+        "supplemental_document_ids": [
+          "jersey_city_ldo"
+        ],
+        "amendment_ids": [
+          "jackson_hill_p2023_0090"
+        ],
+        "applicable_sections": [
+          "Zone 1 - Neighborhood Mixed Use"
+        ],
+        "subdistrict_aliases": {
+          "neighborhood mixed use": "Neighborhood Mixed Use",
+          "zone 1 - neighborhood mixed use": "Neighborhood Mixed Use"
+        },
+        "precedence_note": "The Jackson Hill Redevelopment Plan is the primary document. The Jersey City Land Development Ordinance is supplemental only where incorporated by the plan or where the plan is silent. An amendment must not be treated as controlling until its legal status is verified."
+      },
+      "journal square 2060 redevelopment plan": {
+        "primary_document_id": "journal_square_2060_rdp",
+        "supplemental_document_ids": [
+          "jersey_city_ldo"
+        ],
+        "amendment_ids": [],
+        "applicable_sections": [
+          "Zone 3 - Commercial Center",
+          "Section X.C"
+        ],
+        "precedence_note": "The Journal Square 2060 Redevelopment Plan is the primary document. The Jersey City Land Development Ordinance is supplemental only where incorporated by the plan or where the plan is silent."
+      }
+    },
+    "base_zones": {
+      "*": {
+        "primary_document_id": "jersey_city_ldo",
+        "supplemental_document_ids": [],
+        "amendment_ids": [],
+        "applicable_sections": [],
+        "precedence_note": "The Jersey City Land Development Ordinance is the general primary document for registered base-zoning districts."
+      },
+      "r-1": {
+        "primary_document_id": "jersey_city_ldo",
+        "supplemental_document_ids": [],
+        "amendment_ids": [],
+        "applicable_sections": [
+          "R-1 Neighborhood Housing District"
+        ],
+        "precedence_note": "The Jersey City Land Development Ordinance is the primary controlling document for the R-1 base zoning district."
+      },
+      "r-2": {
+        "primary_document_id": "jersey_city_ldo",
+        "supplemental_document_ids": [],
+        "amendment_ids": [],
+        "applicable_sections": [
+          "R-2 Multi-Unit Attached Housing District"
+        ],
+        "precedence_note": "The Jersey City Land Development Ordinance is the primary controlling document for the R-2 base zoning district."
+      },
+      "r-3": {
+        "primary_document_id": "jersey_city_ldo",
+        "supplemental_document_ids": [],
+        "amendment_ids": [],
+        "applicable_sections": [
+          "R-3 Multi-Family Mid-Rise District"
+        ],
+        "precedence_note": "The Jersey City Land Development Ordinance is the primary controlling document for the R-3 base zoning district."
+      },
+      "r-4": {
+        "primary_document_id": "jersey_city_ldo",
+        "supplemental_document_ids": [],
+        "amendment_ids": [],
+        "applicable_sections": [
+          "R-4 Multi-Unit High-Rise District"
+        ],
+        "precedence_note": "The Jersey City Land Development Ordinance is the primary controlling document for the R-4 base zoning district."
+      },
+      "nc-1": {
+        "primary_document_id": "jersey_city_ldo",
+        "supplemental_document_ids": [],
+        "amendment_ids": [],
+        "applicable_sections": [
+          "NC-1 Neighborhood Commercial District 1"
+        ],
+        "precedence_note": "The Jersey City Land Development Ordinance is the primary controlling document for the NC-1 base zoning district."
+      },
+      "hc": {
+        "primary_document_id": "jersey_city_ldo",
+        "supplemental_document_ids": [],
+        "amendment_ids": [],
+        "applicable_sections": [
+          "HC Highway Commercial District"
+        ],
+        "precedence_note": "The Jersey City Land Development Ordinance is the primary controlling document for the HC base zoning district."
+      },
+      "h": {
+        "primary_document_id": "jersey_city_ldo",
+        "supplemental_document_ids": [],
+        "amendment_ids": [],
+        "applicable_sections": [
+          "H Historic District"
+        ],
+        "precedence_note": "The Jersey City Land Development Ordinance is the primary controlling document for the H base zoning district; named historic overlay sections may also apply."
+      }
+    },
+    "overlays": {
+      "restaurant overlay": {
+        "primary_document_id": "jersey_city_ldo",
+        "supplemental_document_ids": [],
+        "amendment_ids": [],
+        "applicable_sections": [
+          "Restaurant Overlay Zone"
+        ],
+        "precedence_note": "Restaurant Overlay provisions are contained in the Jersey City Land Development Ordinance."
+      }
+    },
+    "historic_districts": {
+      "hamilton park historic district": {
+        "primary_document_id": "jersey_city_ldo",
+        "supplemental_document_ids": [],
+        "amendment_ids": [],
+        "applicable_sections": [
+          "CH345ZO_ARTVZODEST_S345-58HHIDI",
+          "CH345ZO_ARTVZODEST_S345-59.6HIDIOV",
+          "CH345ZO_ARTVZODEST_S345-71HIDEST"
+        ],
+        "official_gis_value": "Hamilton Park Historic District",
+        "official_layer_url": "https://services2.arcgis.com/UXbywc7dSkfgdPp4/arcgis/rest/services/Historic_Districts/FeatureServer/1",
+        "official_feature_id": 1,
+        "official_field": "Name",
+        "binding_role": "controlling_historic_overlay",
+        "audit_timestamp": "2026-07-21T14:49:13Z",
+        "source_snapshot": "Historic_Districts FeatureServer/1 query 2026-07-21",
+        "precedence_note": "Historic controls are provisions within the official Jersey City LDO; the same document ID is deduplicated against the base H district document."
+      },
+      "harsimus cove historic district": {
+        "primary_document_id": "jersey_city_ldo",
+        "supplemental_document_ids": [],
+        "amendment_ids": [],
+        "applicable_sections": [
+          "CH345ZO_ARTVZODEST_S345-58HHIDI",
+          "CH345ZO_ARTVZODEST_S345-59.6HIDIOV",
+          "CH345ZO_ARTVZODEST_S345-71HIDEST"
+        ],
+        "official_gis_value": "Harsimus Cove Historic District",
+        "official_layer_url": "https://services2.arcgis.com/UXbywc7dSkfgdPp4/arcgis/rest/services/Historic_Districts/FeatureServer/1",
+        "official_feature_id": 2,
+        "official_field": "Name",
+        "binding_role": "controlling_historic_overlay",
+        "audit_timestamp": "2026-07-21T14:49:13Z",
+        "source_snapshot": "Historic_Districts FeatureServer/1 query 2026-07-21",
+        "precedence_note": "Historic controls are provisions within the official Jersey City LDO; the same document ID is deduplicated against base-zone documents."
+      },
+      "van vorst park historic district": {
+        "primary_document_id": "jersey_city_ldo",
+        "supplemental_document_ids": [],
+        "amendment_ids": [],
+        "applicable_sections": [
+          "CH345ZO_ARTVZODEST_S345-58HHIDI",
+          "CH345ZO_ARTVZODEST_S345-59.6HIDIOV",
+          "CH345ZO_ARTVZODEST_S345-71HIDEST"
+        ],
+        "official_gis_value": "Van Vorst Park Historic District",
+        "official_layer_url": "https://services2.arcgis.com/UXbywc7dSkfgdPp4/arcgis/rest/services/Historic_Districts/FeatureServer/1",
+        "official_feature_id": 3,
+        "official_field": "Name",
+        "binding_role": "controlling_historic_overlay",
+        "audit_timestamp": "2026-07-21T14:49:13Z",
+        "source_snapshot": "Historic_Districts FeatureServer/1 query 2026-07-21",
+        "precedence_note": "Historic controls are provisions within the official Jersey City LDO; the same document ID is deduplicated against base-zone documents."
+      }
+    },
+    "official_maps": {
+      "zoning": {
+        "primary_document_id": "jersey_city_zoning_map",
+        "supplemental_document_ids": [],
+        "amendment_ids": [],
+        "applicable_sections": [],
+        "precedence_note": "The official map supports zoning district identification and does not replace governing regulatory text."
+      }
+    }
+  },
+  "aliases": {
+    "redevelopment_plans": {
+      "jackson hill": "jackson hill redevelopment plan",
+      "jackson hill redevelopment area": "jackson hill redevelopment plan",
+      "journal square": "journal square 2060 redevelopment plan",
+      "journal square 2060": "journal square 2060 redevelopment plan",
+      "journal square redevelopment plan": "journal square 2060 redevelopment plan"
+    },
+    "base_zones": {
+      "r1": "r-1",
+      "r 1": "r-1",
+      "r2": "r-2",
+      "r 2": "r-2",
+      "r3": "r-3",
+      "r 3": "r-3",
+      "r4": "r-4",
+      "r 4": "r-4",
+      "nc1": "nc-1",
+      "nc 1": "nc-1",
+      "neighborhood commercial 1": "nc-1",
+      "highway commercial": "hc",
+      "historic": "h",
+      "historic district": "h"
+    },
+    "overlays": {
+      "restaurant overlay zone": "restaurant overlay"
+    },
+    "historic_districts": {
+      "hamilton park": "hamilton park historic district",
+      "harsimus cove": "harsimus cove historic district",
+      "van vorst park": "van vorst park historic district"
+    }
+  }
+}

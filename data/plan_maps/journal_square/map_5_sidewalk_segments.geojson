@@ -1,0 +1,11 @@
+{
+  "type": "FeatureCollection",
+  "name": "map_5_sidewalk_segments",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "EPSG:3424"
+    }
+  },
+  "features": []
+}

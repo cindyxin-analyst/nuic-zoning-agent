@@ -1,0 +1,40 @@
+{
+  "schema_version": "phase13d-1",
+  "query_timestamp": "2026-07-21T14:49:13Z",
+  "official_sources": {
+    "geocoder": "https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates",
+    "historic": "https://services2.arcgis.com/UXbywc7dSkfgdPp4/arcgis/rest/services/Historic_Districts/FeatureServer/1"
+  },
+  "historic_cases": {
+    "hamilton_park": {
+      "input_address": "14 W Hamilton Pl, Jersey City, NJ",
+      "normalized_address": "14 W Hamilton Pl, Jersey City, New Jersey, 07302",
+      "latitude": 40.727385939438,
+      "longitude": -74.046306812226,
+      "historic_district": "Hamilton Park Historic District",
+      "historic_feature_id": 1,
+      "historic_source_field": "Name",
+      "historic_source_value": "Hamilton Park Historic District"
+    },
+    "harsimus_cove": {
+      "input_address": "270 2nd St, Jersey City, NJ",
+      "normalized_address": "270 2nd St, Jersey City, New Jersey, 07302",
+      "latitude": 40.722743748092,
+      "longitude": -74.044846768512,
+      "historic_district": "Harsimus Cove Historic District",
+      "historic_feature_id": 2,
+      "historic_source_field": "Name",
+      "historic_source_value": "Harsimus Cove Historic District"
+    },
+    "van_vorst_park": {
+      "input_address": "257 York St, Jersey City, NJ",
+      "normalized_address": "257 York St, Jersey City, New Jersey, 07302",
+      "latitude": 40.717095476909,
+      "longitude": -74.045812028482,
+      "historic_district": "Van Vorst Park Historic District",
+      "historic_feature_id": 3,
+      "historic_source_field": "Name",
+      "historic_source_value": "Van Vorst Park Historic District"
+    }
+  }
+}

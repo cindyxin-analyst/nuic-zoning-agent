@@ -1,0 +1,6 @@
+interface:
+  display_name: "NUIC Fix Rule Extraction"
+  short_description: "Diagnose source-backed rule extraction failures"
+  default_prompt: "Diagnose and fix a NUIC rule extraction failure at its earliest layer."
+policy:
+  allow_implicit_invocation: true

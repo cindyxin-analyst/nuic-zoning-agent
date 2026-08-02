@@ -1,0 +1,27 @@
+{
+  "phase": "16.1",
+  "generated_at": "2026-07-27T14:11:07.346390+00:00",
+  "implementation_status": "complete_fail_closed_pipeline",
+  "data_qa_status": "pending",
+  "fully_verified_geospatial_applicability": false,
+  "projected_crs": "EPSG:3424",
+  "distance_unit": "ft",
+  "area_unit": "sqft",
+  "map3_qa_status": "review_required",
+  "map5_qa_status": "review_required",
+  "official_street_geometry_status": "not_available",
+  "blocking_dependencies": [
+    "reviewer-accepted distributed Map 3 control points and overlay review",
+    "resolved Map 3 controlling applicability criterion",
+    "reviewer-accepted Map 5 control points, segment and street-side review",
+    "approved official ROW geometry",
+    "approved official curb geometry"
+  ],
+  "safety_invariants": [
+    "review_required plan maps cannot produce verified eligibility or setbacks",
+    "Map 5 facade-to-curb width is never returned directly as property-line setback",
+    "numeric distance operations require EPSG:3424",
+    "unresolved bonus never replaces canonical base maximum",
+    "unresolved frontage direction prevents approximate envelope insets"
+  ]
+}

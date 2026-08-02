@@ -1,0 +1,33 @@
+{
+  "jackson_hill_p2023_0090": {
+    "adoption_date": null,
+    "affected_sections": [],
+    "affected_zones": [],
+    "diagnostics": [
+      "authorization resolution located; no adopting ordinance is identified in registered official evidence",
+      "proposal excluded from current-rule effective evidence"
+    ],
+    "document_id": "jackson_hill_p2023_0090",
+    "effective_date": null,
+    "effective_for_current_rule": false,
+    "legal_instrument_id": "23-836",
+    "legal_instrument_type": "resolution_authorizing_preparation",
+    "legal_status": "authorized_for_preparation",
+    "parent_document_id": "jackson_hill_rdp",
+    "search_cutoff": "2026-07-21T15:33:13Z",
+    "search_scope": [
+      "Jersey City official registry metadata",
+      "registered official verification_sources",
+      "Phase 13C official portal resolution audit"
+    ],
+    "sources": [
+      {
+        "source_locator": "Resolution page 1, items 2-5",
+        "source_title": "Resolution 23-836",
+        "source_url": "https://data.jerseycitynj.gov/api/explore/v2.1/catalog/datasets/p2023-0090-jackson-hill-redevelopment-plan-amendment-category-3-restaurants/attachments/res_23_836_pdf_pdf",
+        "verified_fact": "The resolution authorizes and directs the Planning Board to prepare an amendment and transmit it later for governing-body adoption; it is not itself an adopting ordinance."
+      }
+    ],
+    "supersedes_section_ids": []
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "manifest_version": "phase14.1",
+  "document_id": "jersey_city_ldo",
+  "coverage_status": "substantially_complete_official_procedure_source_blocked",
+  "section_families": {
+    "district_rules": {
+      "section_ids": [
+        "CH345ZO_ARTVZODEST_S345-41NEHODI",
+        "CH345ZO_ARTVZODEST_S345-42MUITATHODIFOSTLE",
+        "CH345ZO_ARTVZODEST_S345-43MUITMSEDI",
+        "CH345ZO_ARTVZODEST_S345-44MUITHISEDI",
+        "CH345ZO_ARTVZODEST_S345-46NECODI1FISTLE",
+        "CH345ZO_ARTVZODEST_S345-47HCHICODI",
+        "CH345ZO_ARTVZODEST_S345-58HHIDI"
+      ],
+      "status": "ready"
+    },
+    "conditional_uses": {
+      "section_ids": [
+        "CH345ZO_ARTVZODEST_S345-41NEHODI",
+        "CH345ZO_ARTVZODEST_S345-42MUITATHODIFOSTLE",
+        "CH345ZO_ARTVZODEST_S345-44MUITHISEDI",
+        "CH345ZO_ARTVZODEST_S345-46NECODI1FISTLE",
+        "CH345ZO_ARTVZODEST_S345-47HCHICODI"
+      ],
+      "status": "ready_for_district_evidence_requires_project_details_for_approval"
+    },
+    "parking": {
+      "section_ids": ["CH345ZO_ARTVZODEST_S345-70OREPALOBIPA"],
+      "status": "ready"
+    },
+    "variance_waiver": {
+      "section_ids": ["CH345ZO_ARTVZODEST_S345-39VAWA"],
+      "status": "ready"
+    },
+    "historic": {
+      "section_ids": [
+        "CH345ZO_ARTVZODEST_S345-58HHIDI",
+        "CH345ZO_ARTVZODEST_S345-59.6HIDIOV",
+        "CH345ZO_ARTVZODEST_S345-71HIDEST"
+      ],
+      "status": "ready"
+    },
+    "nonconforming": {
+      "section_ids": [
+        "CH345ZO_ARTVZODEST_S345-60SUZO",
+        "CH345ZO_ARTVZODEST_S345-68SI"
+      ],
+      "status": "requires_project_details",
+      "limitation": "Current indexed evidence is limited and does not support a complete property-specific nonconforming use, structure, or lot determination."
+    },
+    "zoning_permit": {
+      "section_ids": [],
+      "status": "blocked_missing_section"
+    },
+    "site_plan_review": {
+      "section_ids": ["CH345ZO_ARTVZODEST_S345-38REAR"],
+      "status": "blocked_missing_section",
+      "limitation": "The indexed source set has supporting references but not the complete controlling site-plan procedure."
+    }
+  }
+}

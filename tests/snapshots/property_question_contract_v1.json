@@ -1,0 +1,41 @@
+{
+  "endpoint": "/api/v1/property-question",
+  "request_fields": {
+    "address": "string",
+    "question": "string",
+    "intent_override": "string|null",
+    "zoning_context": "object|null"
+  },
+  "response_fields": {
+    "response_type": "string",
+    "question": "string",
+    "normalized_question": "string",
+    "address": "string",
+    "classified_topics": "array",
+    "answer": "string|null",
+    "general_property_qa": "object|null",
+    "development_analysis": "object|null",
+    "base_zoning_analysis": "object|null",
+    "route_diagnostic": "string|null",
+    "supporting_sources": "array"
+  },
+  "response_types": [
+    "general_property_qa",
+    "development_analysis",
+    "base_zoning_analysis",
+    "regulatory_route_unresolved"
+  ],
+  "development_source_fields": [
+    "source_id",
+    "document_id",
+    "document",
+    "section",
+    "page",
+    "excerpt",
+    "table_number",
+    "page_end",
+    "raw_excerpt",
+    "normalized_table_excerpt",
+    "supports"
+  ]
+}

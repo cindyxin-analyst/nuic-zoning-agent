@@ -1,0 +1,20 @@
+{
+  "generated_at_utc": "2026-07-18T20:28:05.224299+00:00",
+  "model": "gpt-5-mini",
+  "address": "127-129 Warner Ave, Jersey City, NJ",
+  "requested_topics": [
+    "zonescope",
+    "permitted_uses",
+    "building_coverage"
+  ],
+  "evidence_chunk_count": 13,
+  "input_artifacts": {
+    "prompt": "evidence\\case_B\\phase6\\zoning_answer_prompt.txt",
+    "evidence_bundle": "evidence\\case_B\\phase6\\evidence_bundle.json",
+    "normalized_zoning_result": "evidence\\case_B\\phase6\\normalized_zoning_result.json"
+  },
+  "output_artifacts": {
+    "evidence_package": "evidence\\case_B\\phase7\\evidence_package.json",
+    "structured_zoning_answer": "evidence\\case_B\\phase7\\structured_zoning_answer.json"
+  }
+}

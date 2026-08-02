@@ -1,0 +1,99 @@
+{
+  "status": "registry_audit_complete",
+  "candidate_count": 4,
+  "candidates": [
+    {
+      "source_id": "jersey_city_parcels_2024",
+      "title": "Jersey City Parcel 2024",
+      "source_type": "official_arcgis",
+      "controlling_authority": "City of Jersey City",
+      "internal_url": "https://services2.arcgis.com/UXbywc7dSkfgdPp4/arcgis/rest/services/Parcel_2024/FeatureServer/0",
+      "geometry_type": "esriGeometryPolygon",
+      "native_crs": null,
+      "target_crs": "EPSG:3424",
+      "current_as_of": "2024",
+      "checksum": null,
+      "retrieved_at": null,
+      "allowed_uses": [
+        "parcel_identity",
+        "parcel_boundary",
+        "frontage_analysis"
+      ],
+      "source_priority": 1,
+      "qa_status": "verified",
+      "citations": [],
+      "notes": [
+        "Runtime responses must retain the service spatialReference."
+      ]
+    },
+    {
+      "source_id": "jersey_city_official_street_centerlines",
+      "title": "Official street centerlines",
+      "source_type": "official_arcgis",
+      "controlling_authority": "City of Jersey City",
+      "internal_url": null,
+      "geometry_type": "polyline",
+      "native_crs": null,
+      "target_crs": "EPSG:3424",
+      "current_as_of": null,
+      "checksum": null,
+      "retrieved_at": null,
+      "allowed_uses": [
+        "street_identification",
+        "lot_classification"
+      ],
+      "source_priority": 2,
+      "qa_status": "unavailable",
+      "citations": [],
+      "notes": [
+        "Candidate layer discovery is required before production use."
+      ]
+    },
+    {
+      "source_id": "jersey_city_official_row",
+      "title": "Official right-of-way geometry",
+      "source_type": "official_arcgis",
+      "controlling_authority": "City of Jersey City",
+      "internal_url": null,
+      "geometry_type": "polygon_or_polyline",
+      "native_crs": null,
+      "target_crs": "EPSG:3424",
+      "current_as_of": null,
+      "checksum": null,
+      "retrieved_at": null,
+      "allowed_uses": [
+        "frontage_adjacency"
+      ],
+      "source_priority": 2,
+      "qa_status": "unavailable",
+      "citations": [],
+      "notes": [
+        "No controlling ROW layer has yet been approved."
+      ]
+    },
+    {
+      "source_id": "jersey_city_official_curb_lines",
+      "title": "Official curb lines",
+      "source_type": "official_arcgis",
+      "controlling_authority": "City of Jersey City",
+      "internal_url": null,
+      "geometry_type": "polyline",
+      "native_crs": null,
+      "target_crs": "EPSG:3424",
+      "current_as_of": null,
+      "checksum": null,
+      "retrieved_at": null,
+      "allowed_uses": [
+        "curb_distance",
+        "numeric_front_setback"
+      ],
+      "source_priority": 1,
+      "qa_status": "unavailable",
+      "citations": [],
+      "notes": [
+        "Numeric facade-to-curb subtraction must remain unresolved."
+      ]
+    }
+  ],
+  "warning": "Name similarity is discovery evidence only and does not make a layer controlling."
+}

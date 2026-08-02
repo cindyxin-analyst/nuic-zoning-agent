@@ -1,0 +1,5 @@
+skill_id: other
+version: latest
+status: active
+allow_implicit_invocation: true
+implementation_binding: demo

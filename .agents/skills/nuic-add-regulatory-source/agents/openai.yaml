@@ -1,0 +1,6 @@
+interface:
+  display_name: "NUIC Add Regulatory Source"
+  short_description: "Add and validate an official NUIC regulatory source"
+  default_prompt: "Add or update an official regulatory source in the NUIC pipeline."
+policy:
+  allow_implicit_invocation: true

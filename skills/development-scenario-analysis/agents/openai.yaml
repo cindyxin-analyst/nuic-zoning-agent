@@ -1,0 +1,6 @@
+interface:
+  display_name: "NUIC Development Scenarios"
+  short_description: "Compare three controlled development scenarios"
+  default_prompt: "Compare conservative, by-right, and approval-dependent scenarios."
+policy:
+  allow_implicit_invocation: true

@@ -1,82 +1,52 @@
-# =========================
-# Python
-# =========================
+# Environment variables and secrets
+.env
+.env.*
+!.env.sample
+.streamlit/secrets.toml
+*.pem
+*.key
 
-__pycache__/
-*.py[cod]
-*$py.class
-
-# Virtual environments
+# Python virtual environments
 .venv/
 venv/
 env/
 
-# Python packaging
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# Test and coverage output
+.coverage
+coverage.xml
+htmlcov/
+
+# Build output
 build/
 dist/
 *.egg-info/
 
-# =========================
-# Environment Variables
-# =========================
-
-.env
-.env.*
-!.env.example
-
-# =========================
-# API Keys / Secrets
-# =========================
-
-secrets/
-credentials.json
-service-account.json
-
-# =========================
-# IDE / Editor
-# =========================
-
-.vscode/
-.idea/
-
-# =========================
-# OS Files
-# =========================
-
-.DS_Store
-Thumbs.db
-
-# =========================
-# Jupyter Notebook
-# =========================
-
-.ipynb_checkpoints/
-
-# =========================
-# Logs
-# =========================
-
-*.log
+# Runtime and temporary files
 logs/
-
-# =========================
-# Temporary Files
-# =========================
-
+*.log
 tmp/
 temp/
 *.tmp
 
-# =========================
-# Local Data
-# =========================
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
 
-data/raw/
-data/private/
+# IDE settings
+.vscode/
+.idea/
 
-# =========================
-# Generated Outputs
-# =========================
-
-outputs/
-reports/generated/
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini

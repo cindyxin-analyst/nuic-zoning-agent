@@ -1,0 +1,26 @@
+[
+  {
+    "address": "285 Liberty Ave, Jersey City, NJ",
+    "expected_base_zone": "R-1",
+    "expected_redevelopment_plan": null,
+    "expected_subdistrict": null,
+    "expected_historic_district": null,
+    "expected_overlay_zones": []
+  },
+  {
+    "address": "127-129 Warner Ave, Jersey City, NJ",
+    "expected_base_zone": null,
+    "expected_redevelopment_plan": "Jackson Hill Redevelopment Plan",
+    "expected_subdistrict": "Zone 1 - Neighborhood Mixed Use",
+    "expected_historic_district": null,
+    "expected_overlay_zones": []
+  },
+  {
+    "address": "2859 Kennedy Blvd, Jersey City, NJ",
+    "expected_base_zone": null,
+    "expected_redevelopment_plan": "Journal Square 2060 Redevelopment Plan",
+    "expected_subdistrict": "Zone 3 - Commercial Center",
+    "expected_historic_district": null,
+    "expected_overlay_zones": []
+  }
+]

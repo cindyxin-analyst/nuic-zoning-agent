@@ -1,0 +1,10 @@
+skill_id: development-scenario-analysis
+version: 1.0.0
+status: active
+allow_implicit_invocation: true
+implementation_binding: development_scenario_analysis
+depends_on:
+  - zoning-feasibility
+required_capabilities:
+  - deterministic_calculation
+  - scenario_generation

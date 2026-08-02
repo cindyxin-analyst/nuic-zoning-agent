@@ -1,0 +1,4 @@
+assumption_profiles:
+  - assumption_set_id: nullable
+    enabled: false
+    planning_efficiency: null

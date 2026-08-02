@@ -1,0 +1,14 @@
+{
+  "map_number": 5,
+  "qa_status": "review_required",
+  "control_point_count": 0,
+  "accepted_control_point_count": 0,
+  "rmse_ft": null,
+  "maximum_residual_ft": null,
+  "overlay_review": "pending",
+  "reviewer": null,
+  "blocking_reasons": [
+    "Accepted distributed control points are unavailable.",
+    "Human overlay and legal applicability review are incomplete."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "layers": [
+    {
+      "plan_id": "journal_square_2060_rdp",
+      "map_number": "3",
+      "map_title": "Corner Lot Bonus Map",
+      "controlling_document_id": "journal_square_2060_rdp",
+      "source_pdf_pages": [93],
+      "document_checksum": "45e129379d9269945ac875260f47e2274169fd7222b715c410929bc2064e4372",
+      "derivation_method": "pdf_vector",
+      "qa_status": "review_required",
+      "applicability_criterion": null,
+      "features": []
+    },
+    {
+      "plan_id": "journal_square_2060_rdp",
+      "map_number": "5",
+      "map_title": "Required Sidewalk Width Map",
+      "controlling_document_id": "journal_square_2060_rdp",
+      "source_pdf_pages": [95],
+      "document_checksum": "45e129379d9269945ac875260f47e2274169fd7222b715c410929bc2064e4372",
+      "derivation_method": "pdf_vector",
+      "qa_status": "review_required",
+      "applicability_criterion": "Resolve the required facade-to-existing-curb width for each parcel frontage from Map 5.",
+      "features": []
+    }
+  ],
+  "qa_metadata": {
+    "review_status": "Geospatial feature digitization is intentionally unpublished pending control-point and street-segment QA.",
+    "source_extraction": "Official consolidated PDF text/vector inspection",
+    "raw_pdf_persisted_by_runtime": false
+  }
+}

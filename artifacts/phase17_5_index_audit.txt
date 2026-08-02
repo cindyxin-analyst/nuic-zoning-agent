@@ -1,0 +1,11 @@
+audit_passed: True
+total_chunks: 355
+canonical_document_id_chunks: 355
+chunks_missing_document_id: 0
+chunks_empty_document_id: 0
+unknown_document_ids: []
+duplicate_chunk_ids: []
+invalid_metadata_rows: 0
+chunks_missing_section_metadata: 0
+chunks_missing_page_metadata: 135
+documents_requiring_re_ingestion: []

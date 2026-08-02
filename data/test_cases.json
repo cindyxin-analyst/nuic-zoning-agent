@@ -1,0 +1,52 @@
+[
+  {
+    "address": "2859 Kennedy Blvd, Jersey City, NJ",
+    "expected_block": "10601",
+    "expected_lot": "48"
+  },
+  {
+    "address": "127-129 WARNER AVE, JERSEY CITY, NJ",
+    "expected_block": "27001",
+    "expected_lot": "9"
+  },
+  {
+    "address": "285 Liberty Ave, Jersey City, NJ",
+    "expected_block": "3304",
+    "expected_lot": "46"
+  },
+  {
+    "address": "795-797 WEST SIDE AVE, JERSEY CITY, NJ",
+    "expected_block": "14705",
+    "expected_lot": "9"
+  },
+  {
+    "address": "740 ROUTE 440, JERSEY CITY, NJ",
+    "expected_block": "19101",
+    "expected_lot": "2"
+  },
+  {
+    "address": "802 GARFIELD AVE, JERSEY CITY, NJ",
+    "expected_block": "21510",
+    "expected_lot": "10"
+  },
+  {
+    "address": "223 JERSEY CITY BLVD, JERSEY CITY, NJ",
+    "expected_block": "21504",
+    "expected_lot": "4.02"
+  },
+  {
+    "address": "582 JERSEY AVE, JERSEY CITY, NJ",
+    "expected_block": "11105",
+    "expected_lot": "34"
+  },
+  {
+    "address": "59 HANCOCK AVE, JERSEY CITY, NJ",
+    "expected_block": "3802",
+    "expected_lot": "10"
+  },
+  {
+    "address": "2641 KENNEDY BLVD, JERSEY CITY, NJ",
+    "expected_block": "14801",
+    "expected_lot": "24"
+  }
+]

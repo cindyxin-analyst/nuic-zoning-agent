@@ -1,0 +1,87 @@
+{
+  "document_id": "sample_plan",
+  "document_title": "Sample Redevelopment Plan",
+  "document_type": "redevelopment_plan",
+  "effective_date": "2026-01-01",
+  "source_type": "official",
+  "source_page_url": "https://example.test/source",
+  "download_url": "https://example.test/sample.pdf",
+  "local_path": "E:\\Job\\NUIC\\nuic-zoning-agent\\.pytest-runtime-yaml-full-live\\test_extract_and_chunk_sample_0\\sample.pdf",
+  "pdf_sha256": "ac0c3c54e30a6991fc8ca6d8ddd8908d2751dbb80534c2efae28fb707f76ac2e",
+  "page_count": 1,
+  "warnings": [],
+  "currency": null,
+  "classification": null,
+  "pages": [
+    {
+      "page": 1,
+      "width": 595.0,
+      "height": 842.0,
+      "text": "ZONE 1 - NEIGHBORHOOD MIXED USE\nBULK STANDARDS\nMaximum building height is 65 feet.\nThe minimum rear yard setback is 20 feet.",
+      "items": [
+        {
+          "kind": "line",
+          "text": "ZONE 1 - NEIGHBORHOOD MIXED USE",
+          "font_size": 16.0,
+          "font_names": [
+            "Helvetica"
+          ],
+          "is_bold": false,
+          "bbox": [
+            72.0,
+            54.79999923706055,
+            369.823974609375,
+            76.78399658203125
+          ]
+        },
+        {
+          "kind": "line",
+          "text": "BULK STANDARDS",
+          "font_size": 14.0,
+          "font_names": [
+            "Helvetica"
+          ],
+          "is_bold": false,
+          "bbox": [
+            72.0,
+            94.94999694824219,
+            198.79800415039062,
+            114.18599700927734
+          ]
+        },
+        {
+          "kind": "line",
+          "text": "Maximum building height is 65 feet.",
+          "font_size": 10.0,
+          "font_names": [
+            "Helvetica"
+          ],
+          "is_bold": false,
+          "bbox": [
+            72.0,
+            134.25,
+            228.72996520996094,
+            147.99000549316406
+          ]
+        },
+        {
+          "kind": "line",
+          "text": "The minimum rear yard setback is 20 feet.",
+          "font_size": 10.0,
+          "font_names": [
+            "Helvetica"
+          ],
+          "is_bold": false,
+          "bbox": [
+            72.0,
+            159.25,
+            258.72998046875,
+            172.99000549316406
+          ]
+        }
+      ],
+      "requires_ocr": false,
+      "warnings": []
+    }
+  ]
+}

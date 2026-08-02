@@ -1,0 +1,3398 @@
+{
+  "codified_snapshot_id": "jersey_city_ldo-3063c1a88d798d3b",
+  "codified_through": "Ordinance 25-054, adopted 2025-05-07",
+  "inventory_content_hash": "ceab8630cb164304f301367cf5ef81b6d901c14c756463420b7fc9c40888b453",
+  "inventory_retrieved_at": "2026-07-21T16:04:47Z",
+  "ordinances": [
+    {
+      "adopted_date": "2026-04-15",
+      "affected_chapters": [
+        "175"
+      ],
+      "affected_sections": [],
+      "content_hash": "2a01753acfd2d99f76f107bfb2ee088aed825311965d7621e8017b5a3789ab27",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "175"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING AND SUPPLEMENTING CHAPTER 175 (FOOD-HANDLING ESTABLISHMENTS), ARTICLE II (MOBILE FOOD VENDORS) AND ARTICLE III (FOOD ESTABLISHMENTS).",
+          "\u00a7 175-8. - Mobile food vendors. [Amended 5-10-2006 by Ord. No. 06-064; ; ]",
+          "\u00a7 175-9. - License required; renewal; number of licenses limited; restrictions. [Amended ; ]"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-069",
+      "ordinance_id": "1418865",
+      "ordinance_number": "25-069",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418865; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2026-04-15",
+      "affected_chapters": [
+        "160",
+        "175",
+        "182",
+        "193",
+        "207",
+        "329",
+        "84",
+        "90",
+        "99"
+      ],
+      "affected_sections": [],
+      "content_hash": "1c0759b7f1a8acd669c3af7998bfa1f00b34efa555368bec442041e11e86fd5d",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "160",
+          "175",
+          "182",
+          "193",
+          "207",
+          "329",
+          "84",
+          "90",
+          "99"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING AND SUPPLEMENTING CHAPTER 160 (FEES AND CHARGES) OF THE JERSEY CITY MUNICIPAL CODE TO REVISE THE FEES FOR SECTION C (CHAPTER 84- ALCOHOLIC BEVERAGES AND CANNABIS), SECTION E (CHAPTER 90- ANIMALS), SECTION F (CHAPTER 99- BARBERSHOPS AND BEAUTY PARLORS), SECTION P (CHAPTER 175- FOOD HANDLING ESTABLISHMENTS), SECTION Q (CHAPTER 182- HEALTH AND SANITATION), SECTION S (CHAPTER 193- ICE), SECTION U (CHAPTER 207- LAUNDRIES AND DRY CLEANERS), SECTION RR (CHAPTER 329-VENDING MACHINES).",
+          "\u00a7 160-1. - Fee schedule established."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-068",
+      "ordinance_id": "1418861",
+      "ordinance_number": "25-068",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418861; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2026-03-25",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "11b1bb82ff1a69ba0698530c1749971173aa76a03fbe998d4d536e227c1e9460",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [
+          "redevelopment_plan"
+        ],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE OF THE MUNICIPAL COUNCIL OF THE CITY OF JERSEY CITY ADOPTING\r\nAMENDMENTS TO THE POWERHOUSE ARTS DISTRICT REDEVELOPMENT PLAN",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "redevelopment_plan_only",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 26-015",
+      "ordinance_id": "1419001",
+      "ordinance_number": "26-015",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "unresolved",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1419001; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2026-03-11",
+      "affected_chapters": [
+        "345"
+      ],
+      "affected_sections": [
+        "345-6",
+        "345-62",
+        "345-63"
+      ],
+      "content_hash": "a8c47de05ae05cf41fe92bd79963838deb992d0a75d9c5fdf0c039aab3468c41",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "345"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [
+          "definitions",
+          "design_standards"
+        ],
+        "affected_section_ids": [
+          "CH345ZO_ARTIGEPR_S345-6DE",
+          "CH345ZO_ARTVZODEST_S345-62REDEST",
+          "CH345ZO_ARTVZODEST_S345-63NSIDEST"
+        ],
+        "affected_sections": [
+          "345-6",
+          "345-62",
+          "345-63"
+        ],
+        "affects_r1": true,
+        "affects_r3": true,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "unresolved",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE OF THE JERSEY CITY MUNICIPAL COUNCIL AMENDING THE JERSEY CITY LAND DEVELOPMENT ORDINANCE, CHAPTER 345 ARTICLE 1 SECTION 6 DEFINITIONS, CHAPTER 345 ARTICLE V SECTION 62 RESIDENTIAL DESIGN STANDARDS, AND CHAPTER 345 ARTICLE V SECTION 63 NON-RESIDENTIAL DESIGN STANDARDS.",
+          "\u00a7 345-6. - Definitions.",
+          "\u00a7 345-62. - Residential design standards.",
+          "\u00a7 345-63. - Non-residential design standards."
+        ],
+        "impact_status": "specific_section_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": [
+          "definition_dependency_unresolved"
+        ]
+      },
+      "official_title": "Ordinance No. 26-014",
+      "ordinance_id": "1418901",
+      "ordinance_number": "26-014",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "unresolved",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418901; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2026-03-11",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "74ca40bffb8355c1b24e21dbdef1ba7d674c3f61ef1a57945efb133b58add165",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AUTHORIZING THE CITY OF JERSEY CITY, AS TENANT, TO EXTEND FOR A TWO YEAR A LEASE WITH 18 ASH STREET REALTY, AS LANDLORD, FOR SPACE LOCATED AT 46 STATE STREET JERSEY CITY.",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 26-011",
+      "ordinance_id": "1418914",
+      "ordinance_number": "26-011",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418914; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2026-03-11",
+      "affected_chapters": [
+        "332"
+      ],
+      "affected_sections": [],
+      "content_hash": "26ba245a3a291ec625a4e5b44bc69f35a492978ddab4c5097851d18cc61a8bfa",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "332"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE SUPPLEMENTING CHAPTER 332 (VEHICLES AND TRAFFIC) ARTICLE II (TRAFFIC REGULATIONS) AMENDING SECTION 332-5 (ONE-WAY STREETS) ON FRANKLIN STREET BETWEEN PALISADE AVENUE AND CENTRAL AVENUE.",
+          "\u00a7 332-5. - One-way streets."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 26-010",
+      "ordinance_id": "1418909",
+      "ordinance_number": "26-010",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418909; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2026-02-25",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "8428c901b69e6fdb307e7b5337009b25c8f8b8fb83ad20d4ea49037ac33f33df",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN FRANCHISE ORDINANCE GRANTING PERMISSION TO AVENIR WEST SIDE SQUARE LLC, FOR THE INSTALLATION OF A LIT PROTECTIVE BOLLARD AT LOT 30.01 IN BLOCK 9301, (QUALIFER 1) ALSO KNOWN AS 1075 WEST SIDE AVENUE INTO THE RIGHT OF WAY.",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 26-007",
+      "ordinance_id": "1418904",
+      "ordinance_number": "26-007",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418904; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2026-02-25",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "98d4fb9fd80d2fb77412c9ac135b87961ec56471ab9f1918b35fe5d19bda09c3",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AUTHORIZING THE USE OF UP TO THREE PERCENT OF PAYROLL TAXES COLLECTED TO BE USED ON ADMINISTRATIVE EXPENSES AND A WAIVER FOR ENTITIES SUBJECT TO AN OUT-OF-STATE PAYROLL TAX IN ACCORDANCE WITH RECENT CHANGES TO NEW JERSEY LAW.",
+          "ARTICLE IV - 2018 Payroll Tax"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 26-006",
+      "ordinance_id": "1418910",
+      "ordinance_number": "26-006",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418910; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2026-02-25",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "a28bdb7d9a7d863b9b44efbb51af4b4088ca49009f4bdcce88beeacb3fa94610",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AUTHORIZING THE ACCEPTANCE OF BLOCK 11612, LOT 3, MORE COMMONLY KNOWN BY THE STREET ADDRESS OF 95 MORGAN STREET, FROM 95 MORGAN STREET DEVELOPMENT, LLC.",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 26-004",
+      "ordinance_id": "1418908",
+      "ordinance_number": "26-004",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418908; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2026-02-11",
+      "affected_chapters": [
+        "332"
+      ],
+      "affected_sections": [],
+      "content_hash": "b35919c4c0cb2249c9f3df1d439cda1255c2ae9ad8110a1b761b3edba5264aa7",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "332"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE SUPPLEMENTING CHAPTER 332 (VEHICLES AND TRAFFIC) ARTICLE VIII (PERMIT PARKING) AMENDING SECTION 332-58 (PARKING RESTRICTIONS IN RESIDENTIAL ZONES) TO ESTABLISH A NEW PERMIT PARKING ZONE 20 FOR STREETS ADJACENT TO THE LIBERTY STATE PARK HBLR STATION EAST OF PACIFIC AVENUE.",
+          "ARTICLE VIII - Permit Parking"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 26-016",
+      "ordinance_id": "1418900",
+      "ordinance_number": "26-016",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418900; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2026-02-11",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "ecef355e66fbd01f5f9708805398bf7f768df2da9ebb76c60f3b59a53a339ae7",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "A FRANCHISE ORDINANCE GRANTING PERMISSION TO 20 VANW, LLC BY ITS MANAGING MEMBER, HANGYUAN ZHANG, ALLOWING THE INSTALLATION OF CONCRETE STAIRS THAT EXTEND INTO THE RIGHT OF WAY BEYOND THE BOUNDARY LINES OF LOT 38, BLOCK 12003, AND ARE FOR THE BENEFIT OF LOT 38, BLOCK 12003, COMMONLY KNOWN AS 20 VAN WAGENEN AVENUE, JERSEY CITY, NEW JERSEY.",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 26-005",
+      "ordinance_id": "1418916",
+      "ordinance_number": "26-005",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418916; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2026-02-11",
+      "affected_chapters": [
+        "332"
+      ],
+      "affected_sections": [],
+      "content_hash": "09f6a761c54d56d279ac4f90cd1cd002b3b52c448fc60f754e43576f9dc72515",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "332"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE SUPPLEMENTING CHAPTER 332 (VEHICLES AND TRAFFIC) ARTICLE IX (PARKING FOR THE DISABLED) OF THE JERSEY CITY CODE DESIGNATING A RESERVED PARKING SPACE AT VARIOUS LOCATIONS THROUGHOUT THE CITY.",
+          "\u00a7 332-29. - Disabled Parking Manual.",
+          "\u00a7 332-68. - Parking for the disabled."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 26-002",
+      "ordinance_id": "1418912",
+      "ordinance_number": "26-002",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418912; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2026-02-11",
+      "affected_chapters": [
+        "160"
+      ],
+      "affected_sections": [],
+      "content_hash": "557d7b31bb9ee79c109ac2fef2c35bdec451a5a46eb30a647517dbc255290835",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "160"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING CHAPTER 3 (ADMINISTRATION OF GOVERNMENT) ARTICLE XI (DEPARTMENT OF PUBLIC SAFETY) SUB-ARTICLE 1 (DIVISION OF POLICE) AND CHAPTER 160 ((FEE SCHEDULE ESTABLISHED) SUBSECTION 7 (FEES FOR THE DEPARTMENT OF PUBLIC WORKS) OF THE MUNICIPAL CODE TO REFORM THE OFF-DUTY AND PUBLIC WORKS RENTAL FOR NON-PROFIT & CULTURAL EVENTS.",
+          "SUB-ARTICLE I - Division of Police",
+          "Chapter 160 - FEES AND CHARGES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 26-001",
+      "ordinance_id": "1418911",
+      "ordinance_number": "26-001",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418911; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-12-10",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "b0becdfce6f57779ffc008e39eb5e829388e592d6ad2e41831234dfce5aa7ad6",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE ESTABLISHING THE JERSEY CITY ACCESSIBILITY ADVISORY COMMITTEE.",
+          "CODE of JERSEY CITY, NEW JERSEY"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-131",
+      "ordinance_id": "1418907",
+      "ordinance_number": "25-131",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418907; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-12-10",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "42b49753d446f6e7ef4676141679db7d118f85f23e8fce0b28705c6b80f03264",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE OF THE CITY OF JERSEY CITY AUTHORIZING THE CITY OF JERSEY CITY TO ENTER INTO A LEASE AGREEMENT WITH THE EXCHANGE PLACE ALLIANCE DISTRICT MANAGEMENT CORPORATION FOR SPACE AT 335 WASHINGTON STREET.",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-130",
+      "ordinance_id": "1418902",
+      "ordinance_number": "25-130",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418902; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-12-10",
+      "affected_chapters": [
+        "332"
+      ],
+      "affected_sections": [],
+      "content_hash": "2ecb8fa374b3dcbc63ca7e8b39f6afaefecd2aa4a8bb6e380d5a9727104f82b4",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "332"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE SUPPLEMENTING CHAPTER 332 (VEHICLES AND TRAFFIC) ARTICLE III (PARKING, STANDING AND STOPPING) AMENDING SECTION 332-22 (PARKING PROHIBITED AT ALL TIMES) ALONG STEUBEN STREET BETWEEN WARREN STREET AND WASHINGTON STREET.",
+          "\u00a7 332-22. - Parking prohibited at all times."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-128",
+      "ordinance_id": "1418906",
+      "ordinance_number": "25-128",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418906; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-12-10",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "6e00bc0eb5928098bc9053e9bc506060e486b3dd448be88688e2f08c4b3a523e",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING CHAPTER A350 COUNCIL RULES ORDER.",
+          "Chapter A350 - COUNCIL RULES OF ORDER"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-127",
+      "ordinance_id": "1418918",
+      "ordinance_number": "25-127",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418918; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-12-10",
+      "affected_chapters": [
+        "345"
+      ],
+      "affected_sections": [
+        "345-52"
+      ],
+      "content_hash": "9e628bb5ae0bbab3b42790958d19257afb58e72a73c66a0c6fad8c0cb2a16823",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "345"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [
+          "permitted_uses"
+        ],
+        "affected_section_ids": [
+          "CH345ZO_ARTVZODEST_S345-52MMEDI"
+        ],
+        "affected_sections": [
+          "345-52"
+        ],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING CHAPTER 345 (ZONING), SECTION 52 REGARDING PERMITTED USES IN THE MEDICAL ZONE.",
+          "\u00a7 345-52. - M Medical District."
+        ],
+        "impact_status": "specific_section_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-124",
+      "ordinance_id": "1418917",
+      "ordinance_number": "25-124",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "unresolved",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418917; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-11-25",
+      "affected_chapters": [
+        "254"
+      ],
+      "affected_sections": [],
+      "content_hash": "60a088f7d89c79971996de1ac2aa51c3f1a635a48ff38ede0de17864b32ede70",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "254"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE SUPPLEMENTING CHAPTER 254 (PROPERTY MAINTENANCE) ARTICLE IX (MAINTENANCE AND RESPONSIBILITIES OF OWNERS AND MANAGERS) AMENDING SECTION 254-45 (GENERAL SAFETY AND SANITATION) TO ALIGN FACADE INSPECTION STANDARDS WITH BEST PRACTICES.",
+          "\u00a7 254-45. - General safety and sanitation."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-122",
+      "ordinance_id": "1418913",
+      "ordinance_number": "25-122",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418913; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-11-25",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "2be0c744c027145303fe58928df50702029e69dd314c4575a65a59a53377ed94",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING CHAPTER 3, ARTICLE X OF THE JERSEY CITY MUNICIPAL CODE.",
+          "ARTICLE X - Department of Housing, Economic Development and Commerce"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-121",
+      "ordinance_id": "1418915",
+      "ordinance_number": "25-121",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418915; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-11-12",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "70e0e07c5da9a1bcb7f462896ee308ac25ef04fc5ce31135f73a567a1dbd816d",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE OF THE MUNICIPAL COUNCIL OF THE CITY OF JERSEY CITY AUTHORIZING A TAX ABATEMENT WITH JERSEY CITY EMBANKMENT ASSOCIATES LLC REGARDING PROPERTY LOCATED AT BLOCK 11602, LOT 1, ON THE TAX MAP OF THE CITY OF JERSEY CITY, MORE COMMONLY KNOWN AS 437 MARIN BOULEVARD, PURSUANT TO THE LONG-TERM TAX EXEMPTION LAW, N.J.S.A. 40A:20-1, ET SEQ.",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-118",
+      "ordinance_id": "1418905",
+      "ordinance_number": "25-118",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418905; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-11-12",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "3269a10f1d047f3e4c9129a742c281399c46a3c5efc28947b6e9221f42fae61d",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AUTHORIZING A SETTLEMENT AGREEMENT TO SETTLE THE LITIGATION SURROUNDING THE SIXTH STREET EMBANKMENT.",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-117",
+      "ordinance_id": "1418899",
+      "ordinance_number": "25-117",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418899; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-11-12",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "8d242c7f1ec4b134044eaeec9b42ff25907ec0d5bb360620cc8bf7ff607ccddb",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [
+          "redevelopment_plan"
+        ],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE OF THE JERSEY CITY MUNICIPAL COUNCIL TO AMEND THE BATES STREET REDEVELOPMENT PLAN."
+        ],
+        "impact_status": "redevelopment_plan_only",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-116",
+      "ordinance_id": "1418896",
+      "ordinance_number": "25-116",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "unresolved",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418896; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-11-12",
+      "affected_chapters": [
+        "345"
+      ],
+      "affected_sections": [],
+      "content_hash": "948e0496cbb39f5650cdabe56079f50a6102bb153431caf4399ce53577f50505",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "345"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [
+          "zoning_map"
+        ],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING CHAPTER 345 OF THE MUNICIPAL CODE AND THE MUNICIPAL ZONING MAP TO CREATE THE HACKENSACK RIVER GREENWAY OVERLAY DISTRICT.",
+          "Chapter 345 - ZONING"
+        ],
+        "impact_status": "map_only_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": [
+          "map_only_impact_unresolved"
+        ]
+      },
+      "official_title": "Ordinance No. 25-115",
+      "ordinance_id": "1418894",
+      "ordinance_number": "25-115",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "unresolved",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418894; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-11-12",
+      "affected_chapters": [
+        "188"
+      ],
+      "affected_sections": [],
+      "content_hash": "5d9ad1453e5d10d84a227ef6e835417b9d153e008421231356017d5c09a9bf05",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "188"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING CHAPTER 188 \"HOUSING ACCOMMODATIONS AND AFFORDABLE HOUSING COMPLIANCE\".",
+          "ARTICLE II - Affordable Housing"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-114",
+      "ordinance_id": "1418895",
+      "ordinance_number": "25-114",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418895; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-11-12",
+      "affected_chapters": [
+        "90"
+      ],
+      "affected_sections": [],
+      "content_hash": "4d318e185b025421dd7f0fe0143c2555c469089ad20a73e86c65c391de25e48e",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "90"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING AND SUPPLEMENTING CHAPTER 90 (ANIMALS) TO BAN THE RETAIL SALE OF DOGS, CATS AND RABBITS IN PET STORES WITHIN JERSEY CITY.",
+          "Chapter 90 - ANIMALS"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-113",
+      "ordinance_id": "1418890",
+      "ordinance_number": "25-113",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418890; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-11-12",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "b7768b84620f40e6812a602095481c0ccaae4be6d96c4d2b6bb51f639fd91161",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE OF THE CITY OF JERSEY CITY, IN THE COUNTY OF HUDSON, STATE OF NEW JERSEY PROVIDING FOR A SPECIAL EMERGENCY APPROPRIATION IN THE AMOUNT OF $14,000,000 TO FUND CONTRACTUALLY REQUIRED SEVERANCE LIABILITIES RESULTING FROM THE RETIREMENT OF EMPLOYEES OF THE CITY.",
+          "Chapter A351 - EXECUTIVE ORDERS AND ORDINANCES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-111",
+      "ordinance_id": "1418882",
+      "ordinance_number": "25-111",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418882; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-11-12",
+      "affected_chapters": [
+        "187"
+      ],
+      "affected_sections": [],
+      "content_hash": "e72ae11bdaefb003f4236bd16780f1d1b50f24a11aa6effc87b42724a2d3dd31",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": "zoning term appears without deterministic Chapter 345 section binding",
+        "evidence": [
+          "AN ORDINANCE OF THE MUNICIPAL COUNCIL OF THE CITY OF JERSEY CITY AMENDING CHAPTER 187 INCLUSIONARY ZONING ORDINANCE.",
+          "Chapter 187 - INCLUSIONARY ZONING"
+        ],
+        "impact_status": "ambiguous_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": [
+          "ambiguous_chapter_reference"
+        ]
+      },
+      "official_title": "Ordinance No. 25-108",
+      "ordinance_id": "1418892",
+      "ordinance_number": "25-108",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "unresolved",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418892; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-11-12",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "05b9304165b1421fb40ccab1572051ca71d86bde6b65f6e580ca72c7db40e69f",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [
+          "redevelopment_plan"
+        ],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE OF THE MUNICIPAL COUNCIL OF THE CITY OF JERSEY CITY REFERRING AND ADOPTING AMENDMENTS TO THE BRIGHT STREET REDEVELOPMENT PLAN ALLOWED ACCESSORY USES IN ZONE 3: RESIDENTIAL INFILL."
+        ],
+        "impact_status": "redevelopment_plan_only",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-106",
+      "ordinance_id": "1418889",
+      "ordinance_number": "25-106",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "unresolved",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418889; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-10-22",
+      "affected_chapters": [
+        "332"
+      ],
+      "affected_sections": [],
+      "content_hash": "d956e01e6ddce6895c5d5f370a0c7117f4654bdc4eb1d28e8f4bb0ebd9d50ac6",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "332"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE SUPPLEMENTING CHAPTER 332 (VEHICLES AND TRAFFIC) ARTICLE II (TRAFFIC REGULATIONS) AMENDING SECTION 332-9 (STOP INTERSECTIONS) TO DESIGNATE VARIOUS INTERSECTIONS INTO MULTI-WAY STOP INTERSECTIONS."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-109",
+      "ordinance_id": "1418875",
+      "ordinance_number": "25-109",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418875; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-10-08",
+      "affected_chapters": [
+        "218",
+        "254",
+        "260"
+      ],
+      "affected_sections": [],
+      "content_hash": "7f737bce4509a3983e26a4a9aa17bf7e963be636fae030d917cd7ab6c9b5b804",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "218",
+          "254",
+          "260"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING AND SUPPLEMENTING CHAPTER 1 (GENERAL PROVISIONS) CHAPTER 218 (MULTIPLE DWELLINGS), CHAPTER 260 (RENT CONTROL), CHAPTER 254 (PROPERTY MAINTENANCE) AND CHAPTER 1 OF THE CODE OF ORDINANCES OF THE CITY OF JERSEY CITY TO ESTABLISH MANDATORY MINIMUMS FOR VIOLATIONS OF HOUSING-RELATED ORDINANCES.",
+          "Chapter 1 - GENERAL PROVISIONS",
+          "\u00a7 218-2.1. - Violations and penalties."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-105",
+      "ordinance_id": "1418879",
+      "ordinance_number": "25-105",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418879; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-10-08",
+      "affected_chapters": [
+        "332"
+      ],
+      "affected_sections": [],
+      "content_hash": "69a9787ded58abbe0282d22decffbfa35a26e284b2213e8ca5b442b8023deb04",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "332"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE SUPPLEMENTING CHAPTER 332 (VEHICLES AND TRAFFIC) ARTICLE IX (PARKING FOR THE DISABLED) OF THE JERSEY CITY CODE DESIGNATING A RESERVED PARKING SPACE AT VARIOUS LOCATIONS THROUGHOUT THE CITY.",
+          "\u00a7 332-29. - Disabled Parking Manual.",
+          "\u00a7 332-68. - Parking for the disabled."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-104",
+      "ordinance_id": "1418874",
+      "ordinance_number": "25-104",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418874; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-10-08",
+      "affected_chapters": [
+        "332"
+      ],
+      "affected_sections": [],
+      "content_hash": "aea78aca1257a08a273b793338df1484187bfebb1bf81cc85d4d26a31aee6bd1",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "332"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE SUPPLEMENTING CHAPTER 332 (VEHICLES AND TRAFFIC) ARTICLE III (PARKING, STANDING AND STOPPING) AMENDING SECTION 332-31 (PARKING RESTRICTIONS FOR STREET CLEANING PURPOSES) ON LINCOLN PARK.",
+          "\u00a7 332-31. - Parking restrictions for street-cleaning purposes."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-103",
+      "ordinance_id": "1418877",
+      "ordinance_number": "25-103",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418877; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-10-08",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "08af21e5812b0302aea693d0260b574e67dddb660fa6297fdd13ceb827a90484",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE OF THE JERSEY CITY MUNICIPAL COUNCIL APPROVING A TAX EXEMPTION AND AUTHORIZING A FINANCIAL AGREEMENT WITH SUSSEX STREET ASSOCIATES URBAN RENEWAL, LLC, REGARDING A PROJECT AT BLOCK 14205, LOT 10.01, COMMONLY KNOWN AS 177 GRAND STREET, AND BLOCK 14205, LOTS 12 AND 13, COMMONLY KNOWN AS 193-195 GRAND STREET, PURSUANT TO THE LONG-TERM TAX EXEMPTION LAW, N.J.S.A. 40A:20-1 ET SEQ.",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-101",
+      "ordinance_id": "1418893",
+      "ordinance_number": "25-101",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418893; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-09-24",
+      "affected_chapters": [
+        "260"
+      ],
+      "affected_sections": [],
+      "content_hash": "9723146d010d13ea2e0dea1ad283514f2576e372074639e657368aec08ea7eaf",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "260"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING AND SUPPLEMENTING CHAPTER 260 (RENT CONTROL) OF THE CODE OF ORDINANCES OF THE CITY OF JERSEY CITY TO CLARIFY THE SCOPE OF STATE-LEVEL EXEMPTIONS.",
+          "\u00a7 260-6. - Exemptions for new dwellings and new housing space and for dwellings vacant as of July 1, 1998. [Amended 4-27-1989 by Ord. No. C-944; 3-13-1996 by Ord. No. 95-111; 8-13-1997 by Ord. No. 97-"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-099",
+      "ordinance_id": "1418888",
+      "ordinance_number": "25-099",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418888; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-09-24",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "c8795c6ecbdf7c7770a5927c56325aad6adc6243a1fd6620ae452f5b45b9b0ae",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AUTHORIZING THE EXECUTION OF DOCUMENTS AMENDING AND RELEASING CERTAIN RESTRICTIONS IMPOSED ON BLOCK 15801, LOT 5 WITHIN THE JERSEY CITY MEDICAL CENTER SITE TO ALLOW FOR ITS REDEVELOPMENT.",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-097",
+      "ordinance_id": "1418884",
+      "ordinance_number": "25-097",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418884; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-09-24",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "161816d3ddbbbf3bd8c51e2a2b457e72cea25d1848ff4a77a820c7d1735ff725",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING CHAPTER A352 (ENABLING ORDINANCES) OF THE JERSEY CITY MUNICIPAL CODE COMMEMORATIVELY DESIGNATING BENTLEY AVENUE, FROM JOHN F. KENNEDY BLVD. TO WEST SIDE AVENUE IN THE CITY OF JERSEY CITY, AS \"WALTER R. LEZYNSKI WAY\".",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-096",
+      "ordinance_id": "1418897",
+      "ordinance_number": "25-096",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418897; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-09-24",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "402a5f2eb7dc96bb0d2429ab6a2cfde8d204f2f59d0f5092921c7737d48254f1",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [
+          "redevelopment_plan"
+        ],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE OF THE MUNICIPAL COUNCIL OF THE CITY OF JERSEY CITY ADOPTING AMENDMENTS TO THE JOURNAL SQUARE 2060 REDEVELOPMENT PLAN AND THE SAINT JOHN'S REDEVELOPMENT PLAN.",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "redevelopment_plan_only",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-086",
+      "ordinance_id": "1418847",
+      "ordinance_number": "25-086",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "unresolved",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418847; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-09-10",
+      "affected_chapters": [
+        "332"
+      ],
+      "affected_sections": [],
+      "content_hash": "391f2c60326821782d8c0b9d9a9ab89e2f759cd8c91183081dd3e4b1c15f4a1a",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "332"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE SUPPLEMENTING CHAPTER 332 (VEHICLES AND TRAFFIC) ARTICLE VIII (PERMIT PARKING) AMENDING SECTION 332-58 (PARKING RESTRICTIONS IN RESIDENTIAL ZONES) TO EXTEND PARKING ZONE 2 TO INCLUDE CLIFTON PLACE BETWEEN FAIRMOUNT AVENUE AND SUMMIT AVENUE.",
+          "\u00a7 332-58. - Parking restrictions in residential zones."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-094",
+      "ordinance_id": "1418885",
+      "ordinance_number": "25-094",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418885; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-09-10",
+      "affected_chapters": [
+        "332"
+      ],
+      "affected_sections": [],
+      "content_hash": "1c3ab5729d3eaa40f4908ae1cac0412bad5122b6c72b5f479af519d85e2116f7",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "332"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE SUPPLEMENTING CHAPTER 332 (VEHICLES AND TRAFFIC) ARTICLE III (PARKING, STANDING AND STOPPING) AMENDING SECTION 332-24 (PARKING PROHIBITED CERTAIN HOURS) ALONG VAN WINKLE AVENUE BETWEEN TONNELE AVENUE AND LIBERTY AVENUE.",
+          "\u00a7 332-24. - Parking prohibited certain hours."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-093",
+      "ordinance_id": "1418887",
+      "ordinance_number": "25-093",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418887; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-09-10",
+      "affected_chapters": [
+        "332"
+      ],
+      "affected_sections": [],
+      "content_hash": "6e09981e66f6207749adab0886d63374edea4bddce896d0fa6e8c719be3ee269",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "332"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE ASUPPLEMENTING CHAPTER 332 (VEHICLES AND TRAFFIC) ARTICLE II (TRAFFIC REGULATIONS) AMENDING SECTION 332-9 (STOP INTERSECTIONS) TO DESIGNATE VARIOUS INTERSECTIONS IN THE HEIGHTS NEIGHBORHOOD INTO MULTI-WAY STOP INTERSECTIONS.",
+          "\u00a7 332-9. - Stop intersections."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-092",
+      "ordinance_id": "1418886",
+      "ordinance_number": "25-092",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418886; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-09-10",
+      "affected_chapters": [
+        "332"
+      ],
+      "affected_sections": [],
+      "content_hash": "f05d8942a2927db1b69204042b389954dce2874bc6a188dce92973e1b3c113d6",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "332"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE SUPPLEMENTING CHAPTER 332 (VEHICLES AND TRAFFIC) ARTICLE IX (PARKING FOR THE DISABLED) OF THE JERSEY CITY CODE DESIGNATING A RESERVED PARKING SPACE AT VARIOUS LOCATIONS THROUGHOUT THE CITY.",
+          "\u00a7 332-29. - Disabled Parking Manual.",
+          "\u00a7 332-68. - Parking for the disabled."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-091",
+      "ordinance_id": "1418878",
+      "ordinance_number": "25-091",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418878; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-09-10",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "4c53d788d2c7f0010a819b262323089a560113a4bd98f1f801d33d4a0d1f3b8b",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AUTHORIZING THE CITY OF JERSEY CITY TO EXECUTE AN EXTENSION OF A LEASE WITH THE NEW JERSEY SCHOOLS DEVELOPMENT AUTHORITY FOR TEMPORARY PARKING FOR VIA JC SERVICE.",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-090",
+      "ordinance_id": "1418883",
+      "ordinance_number": "25-090",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418883; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-09-10",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "811b08774d8b9f2e358a2ea09dd7d8cdc7493e63432524a63f9cef474c10c5fc",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "A FRANCHISE ORDINANCE GRANTING PERMISSION TO IAN GUTCH AND SHANNON SMITH PURSUANT TO RESOLUTION OF PLANNING BOARD OF THE CITY OF JERSEY CITY UNDER CASE #P2024-0135 ALLOWING THE INSTALLATION OF A COMMON ENTRY STOOP AND STAIR THAT EXTEND INTO THE RIGHT OF WAY BEYOND THE BOUNDARY LINES OF LOT 30, BLOCK 19007, AND ARE FOR THE BENEFIT OF LOT 30, BLOCK 19007, COMMONLY KNOWN AS 328 HALLADAY STREET, JERSEY CITY, NEW JERSEY.",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-089",
+      "ordinance_id": "1418872",
+      "ordinance_number": "25-089",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418872; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-09-10",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "e2d2f080d5ae168c9621f33fc9a888c44bcea99409047ddba80f6f1278526e19",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN FRANCHISE ORDINANCE GRANTING PERMISSION TO 88 REGENT STREET, LLC, ITS SUCCESSORS AND ASSIGNS, TO HAVE PRIVATE IMPROVEMENTS IN THE PUBLIC RIGHT-OF-WAY OF REGENT STREET ADJACENT TO THE PROPERTY LOCATED AT 88 REGENT STREET, JERSEY CITY, NEW JERSEY, IDENTIFIED ON THE TAX MAPS OF THE CITY OF JERSEY CITY AS BLOCK 14002, LOTS 1.02 AND 1.06.",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-088",
+      "ordinance_id": "1418866",
+      "ordinance_number": "25-088",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418866; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-08-20",
+      "affected_chapters": [
+        "332"
+      ],
+      "affected_sections": [],
+      "content_hash": "ad512bdad41e953ba78f0cbfc208737fa51a42cd37108cd63192720c0ef83f5c",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "332"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE SUPPLEMENTING CHAPTER 332 (VEHICLES AND TRAFFIC) ARTICLE II (TRAFFIC REGULATIONS) SECTION 332-8 (PROHIBITED RIGHT TURNS ON RED SIGNAL) TO PROHIBIT TURNS ON RED AT ALL TIMES AT VARIOUS INTERSECTIONS ALONG SUMMIT AVENUE IN THE JOURNAL SQUARE NEIGHBORHOOD AND AT GRAND STREET.",
+          "\u00a7 332-8. - Prohibited right turns on red signal."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-084",
+      "ordinance_id": "1418860",
+      "ordinance_number": "25-084",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418860; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-08-20",
+      "affected_chapters": [
+        "332"
+      ],
+      "affected_sections": [],
+      "content_hash": "6bf671059b1190d03bde7c6306b558e3c4fc73a30258df6a76ad46332259552a",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "332"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE SUPPLEMENTING CHAPTER 332 (VEHICLES AND TRAFFIC) ARTICLE III (PARKING, STANDING AND STOPPING) AMENDING SECTION 332-24 (PARKING PROHIBITED CERTAIN HOURS) AT ST. JOSEPH'S SCHOOL (509 PAVONIA AVENUE).",
+          "\u00a7 332-24. - Parking prohibited certain hours."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-083",
+      "ordinance_id": "1418870",
+      "ordinance_number": "25-083",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418870; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-08-20",
+      "affected_chapters": [
+        "163"
+      ],
+      "affected_sections": [],
+      "content_hash": "d59890aba4023533bcc2a2c97e8b78a5d60363793c5cf8f7178eb030d13f9cd2",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "163"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE OF THE JERSEY CITY MUNICIPAL COUNCIL AMENDING CHAPTER 163- FIREARMS AND WEAPONS TO ADD ARTICLE VI- FIREARM STORAGE REQUIREMENTS.",
+          "Chapter 163 - FIREARMS AND WEAPONS"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-082",
+      "ordinance_id": "1418868",
+      "ordinance_number": "25-082",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418868; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-08-20",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "5234ff81f7b5145ebeda93f19fa90a1d13761281c8c95357b604dfd2a845082b",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AUTHORIZING THE CITY OF JERSEY CITY (CITY) TO ACQUIRE CERTAIN REAL PROPERTY KNOWN AS BLOCK 27503, LOT 13.01 ON THE CITY'S TAX MAP LOCATED AT THE FOOT OF CHAPEL AVENUE FROM LIBERTY NATIONAL DEVELOPMENT CO, LLC FOR THE PURPOSES OF ENSURING CONTINUED FERRY SERVICE TO THE PUBLIC.",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-081",
+      "ordinance_id": "1418898",
+      "ordinance_number": "25-081",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418898; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-08-20",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "e470bee3a4c4bda32bb8472e9d183016c0ed475f2b2e8dda713bb7805cf25bfb",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AUTHORIZING THE EXECUTION OF AN EASEMENT, ACCESS AND MAINTENANCE AGREEMENT BETWEEN 500 COMMUNIPAW AVENUE LLC (GRANTOR) AND THE CITY OF JERSEY CITY (GRANTEE) IN CONNECTION WITH THE CONSTRUCTION OF A RESIDENTIAL BUILDING AT 500-510 COMMUNIPAW AVENUE.",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-080",
+      "ordinance_id": "1418867",
+      "ordinance_number": "25-080",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418867; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-08-20",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "69962023c1b0840a33e8d0beec2bed3a76f3a306217e676c2383783fb3047fa0",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AUTHORIZING THE ACCEPTING THE DEDICATION OF STREET & SIDEWALKS ON A PORTION OF CHAPEL AVENUE SITUATED AT BLOCK 27503, LOT 14.01.",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-079",
+      "ordinance_id": "1418891",
+      "ordinance_number": "25-079",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418891; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-08-20",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "fb706889aeb58d4e9fd4b639ccecb4c570fb0fabae5a343650c824d61fd13384",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AUTHORIZING THE CITY OF JERSEY CITY TO RENEW THE LEASE WITH RIVERVIEW COMMUNITY GARDEN FOR THE USE OF BLOCK 3002, LOT 2, MORE COMMONLY KNOWN AS 285 OGDEN AVENUE FOR A COMMUNITY GARDEN.",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-078",
+      "ordinance_id": "1418873",
+      "ordinance_number": "25-078",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418873; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-07-16",
+      "affected_chapters": [
+        "345"
+      ],
+      "affected_sections": [
+        "345-31"
+      ],
+      "content_hash": "57605ea8f390d3e1e5a3cd5c0df4f39f7f4f22661a57961710423f289413678d",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "345"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [
+          "CH345ZO_ARTIIIAPREDEPRCH_S345-31APCH"
+        ],
+        "affected_sections": [
+          "345-31"
+        ],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE OF THE JERSEY CITY MUNICIPAL COUNCIL FOR THE AMENDMENTS TO CHAPTER 345-31 OF THE LAND DEVELOPMENT ORDINANCE REGARDING THE GENERAL DEVELOPMENT CHECKLIST.",
+          "\u00a7 345-31. - Applications and checklists."
+        ],
+        "impact_status": "specific_section_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-077",
+      "ordinance_id": "1418876",
+      "ordinance_number": "25-077",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "unresolved",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418876; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-07-16",
+      "affected_chapters": [
+        "218"
+      ],
+      "affected_sections": [],
+      "content_hash": "be9fe06d043459bfb31db8b15526b5c287acacef5f119f2757310357fd3a1fc4",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "218"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING CHAPTER 218 (MULTIPLE DWELLINGS) SECTION 12 (PREVENTING ALGORITHMIC RENT-FIXING IN THE RENTAL HOUSING MARKET), OF THE CODE OF ORDINANCES OF THE CITY OF JERSEY CITY.",
+          "\u00a7 218-12. - Exempt dwellings."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-076",
+      "ordinance_id": "1418863",
+      "ordinance_number": "25-076",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418863; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-07-16",
+      "affected_chapters": [
+        "160"
+      ],
+      "affected_sections": [],
+      "content_hash": "dc8def7b4557da48b1af1a3709c3922851256ab001f80e2e73df38d67bee6d41",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "160"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING CHAPTER 160 (FEES AND CHARGES) ESTABLISHING ZONE 3 PERMIT FEE.",
+          "Chapter 160 - FEES AND CHARGES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-075",
+      "ordinance_id": "1418862",
+      "ordinance_number": "25-075",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418862; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-07-16",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "9b5d46e4a1b2ead59144828f4dd462dd82bbd22a2772234ce4cc93c1820fe733",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [
+          "zoning_map"
+        ],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": "zoning term appears without deterministic Chapter 345 section binding",
+        "evidence": [
+          "AN ORDINANCE OF THE JERSEY CITY MUNICIPAL COUNCIL AMENDING THE JERSEY CITY OFFICIAL ZONING MAP.",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "ambiguous_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": [
+          "ambiguous_chapter_reference"
+        ]
+      },
+      "official_title": "Ordinance No. 25-074",
+      "ordinance_id": "1418871",
+      "ordinance_number": "25-074",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "unresolved",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418871; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-06-25",
+      "affected_chapters": [
+        "296"
+      ],
+      "affected_sections": [],
+      "content_hash": "ea7cc6a56e98516b1e26e0b6d05d71fdd29dfa5100afb9679e75ed64777d76d6",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "296"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING CHAPTER 296 (STREETS, SIDEWALKS AND PUBLIC RIGHTS-OF-WAY), ARTICLE II (CLOSURE OF THE PUBLIC RIGHT-OF-WAY) OF THE CITY CODE REQUIRING COUNCIL APPROVAL OF CERTAIN APPLICATIONS FOR STREET CLOSURES.",
+          "\u00a7 296-2.11. - Closure of the public right of-way for public assemblies and Block parties; application contents; procedures."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-073",
+      "ordinance_id": "1418864",
+      "ordinance_number": "25-073",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418864; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-06-25",
+      "affected_chapters": [
+        "207"
+      ],
+      "affected_sections": [],
+      "content_hash": "a3fb2621ae3609bd0fc6cf370bca2e41cfc633b841ac47c48413da2ff0fe3931",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "207"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING AND SUPPLEMENTING CHAPTER 207(LAUNDRIES AND DRY CLEANERS), ARTICLE I (COIN-OPERATED DRY CLEANERS) AND ARTICLE II (LAUNDRIES) OF THE JERSEY CITY MUNICIPAL CODE.",
+          "ARTICLE I - Coin-Operated Dry Cleaners",
+          "ARTICLE II - Laundries"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-072",
+      "ordinance_id": "1418881",
+      "ordinance_number": "25-072",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418881; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-06-25",
+      "affected_chapters": [
+        "193"
+      ],
+      "affected_sections": [],
+      "content_hash": "4a0ad656e661874a5990c0ae8459407fb7009bf9692fb8e5e0effda6db683246",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "193"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING AND STRIKING CHAPTER 193 (ICE) FROM THE JERSEY CITY MUNICIPAL CODE.",
+          "Chapter 193 - ICE"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-071",
+      "ordinance_id": "1418869",
+      "ordinance_number": "25-071",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418869; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-06-25",
+      "affected_chapters": [
+        "182"
+      ],
+      "affected_sections": [],
+      "content_hash": "594c3936f686706c40e2d26f79641ff1bf3b5321ce7b28838bdddfdd42b33a55",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "182"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING CHAPTER 182 (HEALTH AND SANITATION), ARTICLE I (GENERAL PROVISIONS) OF THE CITY OF JERSEY CITY MUNICIPAL CODE.",
+          "ARTICLE I - General Provisions"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-070",
+      "ordinance_id": "1418880",
+      "ordinance_number": "25-070",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418880; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-06-25",
+      "affected_chapters": [
+        "99"
+      ],
+      "affected_sections": [],
+      "content_hash": "d9e6cdde768e90f93d5292d52b8f7ee4ee7efbd421dc1fed137025ac8a64d9cc",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "99"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING AND SUPPLEMENTING CHAPTER 99 (BARBERSHOPS AND BEAUTY PARLORS) OF THE JERSEY CITY MUNICIPAL CODE.",
+          "Chapter 99 - BARBERSHOPS AND BEAUTY PARLORS"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-067",
+      "ordinance_id": "1418858",
+      "ordinance_number": "25-067",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418858; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-06-25",
+      "affected_chapters": [
+        "90"
+      ],
+      "affected_sections": [],
+      "content_hash": "7986b05a4d50728db621b1c1cf3ecb1b64bf48316bd72170b1d7741adb0cec88",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "90"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING AND SUPPLEMENTING CHAPTER 90 (ANIMALS) OF THE JERSEY CITY MUNICIPAL CODE.",
+          "Chapter 90 - ANIMALS"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-066",
+      "ordinance_id": "1418857",
+      "ordinance_number": "25-066",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418857; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-06-25",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "5f6397cacf8518543f996c0df780a29a0b351232b20110114914826d2b0eba1c",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE OPTING INTO THE GARDEN STATE C-PACE PROGRAM TO FACILITATE THE FINANCING OF C-PACE PROJECTS."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-065",
+      "ordinance_id": "1418856",
+      "ordinance_number": "25-065",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418856; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-06-11",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "e7b2f0842dc629684a2e53e9387685ec03ddba1db6cc967eac1b124e35d5f942",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING CHAPTER A352 (ENABLING ORDINANCES) OF THE JERSEY CITY MUNICIPAL CODE DEDICATING A PLAQUE ON A BENCH LOCATED ON GROVE STREET (OR NEWARK AVENUE) IN THE CITY OF JERSEY CITY, IN HONOR OF ARIF PATEL.",
+          "Chapter A352 - ENABLING ORDINANCES"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-064",
+      "ordinance_id": "1418855",
+      "ordinance_number": "25-064",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418855; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-06-11",
+      "affected_chapters": [
+        "332"
+      ],
+      "affected_sections": [],
+      "content_hash": "f1ef1ccbf83a4a6558e89b45b2255ded96cdf3c191f945270b27687487395eb3",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "332"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE SUPPLEMENTING CHAPTER 332 (VEHICLES AND TRAFFIC) ARTICLE VII (METERED PARKING) AMENDING SECTION 332-48 (DESIGNATION OF PARKING SPACES) ON LIBERTY AVENUE BETWEEN NEWARK AVENUE AND VAN WINKLE AVENUE.",
+          "\u00a7 332-48. - Designation of parking spaces."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-063",
+      "ordinance_id": "1418851",
+      "ordinance_number": "25-063",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418851; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-06-11",
+      "affected_chapters": [
+        "332"
+      ],
+      "affected_sections": [],
+      "content_hash": "352e2aa144715680370f07855e841612ceea96ebdfb91109b9454cd0b1208edd",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "332"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE SUPPLEMENTING CHAPTER 332 (VEHICLES AND TRAFFIC) ARTICLE III (PARKING, STANDING AND STOPPING) AMENDING SECTION 332-31 (PARKING RESTRICTIONS FOR STREET CLEANING PURPOSES) ON BERRY LANE AND FORREST STREET.",
+          "ARTICLE III - Parking, Standing and Stopping"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-062",
+      "ordinance_id": "1418849",
+      "ordinance_number": "25-062",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418849; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-06-11",
+      "affected_chapters": [
+        "332"
+      ],
+      "affected_sections": [],
+      "content_hash": "235baee49319b9ca910a1400be706d28bf85963b84c7c50878b632a24908461c",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "332"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE SUPPLEMENTING CHAPTER 332 (VEHICLES AND TRAFFIC) ARTICLE II (TRAFFIC REGULATIONS) AMENDING SECTION 332-9 (STOP INTERSECTIONS) TO DESIGNATE THE INTERSECTION OF BERGEN AVENUE AND WOODLAWN AVENUE AS A MULTI-WAY STOP-CONTROLLED INTERSECTION.",
+          "\u00a7 332-9. - Stop intersections."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-061",
+      "ordinance_id": "1418850",
+      "ordinance_number": "25-061",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418850; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-06-11",
+      "affected_chapters": [
+        "332"
+      ],
+      "affected_sections": [],
+      "content_hash": "604ad17b7cf675d1ab3510905ac8e58fb8b9d8ab16ab300392c046fc2bd1c3f1",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "332"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE SUPPLEMENTING CHAPTER 332 (VEHICLES AND TRAFFIC) ARTICLE IX (PARKING FOR THE DISABLED) OF THE JERSEY CITY CODE DESIGNATING A RESERVED PARKING SPACE AT VARIOUS LOCATIONS THROUGHOUT THE CITY.",
+          "\u00a7 332-29. - Disabled Parking Manual.",
+          "\u00a7 332-68. - Parking for the disabled."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-060",
+      "ordinance_id": "1418854",
+      "ordinance_number": "25-060",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418854; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-06-11",
+      "affected_chapters": [
+        "255"
+      ],
+      "affected_sections": [],
+      "content_hash": "3dd954e3ade0f7a0694959fc851a1adaaf8968b3c3d8f7714400273368cc139d",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "255"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING AND SUPPLEMENTING CHAPTER 255 (SHORT-TERM RENTALS).",
+          "Chapter 255 - SHORT-TERM RENTALS"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-059",
+      "ordinance_id": "1418846",
+      "ordinance_number": "25-059",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418846; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-06-11",
+      "affected_chapters": [
+        "175"
+      ],
+      "affected_sections": [],
+      "content_hash": "885fc3718be86e7b14e024b6f718246c29d721c718231dfd01e3609b0521a563",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "175"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "ORDINANCE AMENDING CHAPTER 175 (FOOD HANDLING ESTABLISHMENTS) OF THE JERSEY CITY MUNICIPAL CODE, CREATING ITINERANT MOBILE TRUCK PARKING ZONE 3.",
+          "\u00a7 175-13. - General parking requirements.",
+          "\u00a7 175-15. - Reserved."
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-058",
+      "ordinance_id": "1418852",
+      "ordinance_number": "25-058",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418852; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-05-21",
+      "affected_chapters": [
+        "218"
+      ],
+      "affected_sections": [],
+      "content_hash": "d336c3173d15c6ec39adc5dc864474dfe6fe45d698a40742e9993b6b52abac0f",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "218"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE AMENDING AND SUPPLEMENTING CHAPTER 218 (MULTIPLE DWELLINGS) OF THE CODE OF ORDINANCES OF THE CITY OF JERSEY CITY BY ADDING NEW SECTION 12, ENTITLED \u201cPREVENTING ALGORITHMIC RENT-FIXING IN THE RENTAL HOUSING MARKET\u201d.",
+          "Chapter 218 - MULTIPLE DWELLINGS"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-057",
+      "ordinance_id": "1418853",
+      "ordinance_number": "25-057",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418853; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-05-21",
+      "affected_chapters": [],
+      "affected_sections": [],
+      "content_hash": "fca2394f7c4959969f7d517e5204fc14b3f5943076fdf6eec0be288fed908479",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE OF THE MUNICIPAL COUNCIL AMENDING CHAPTER 3 (ADMINISTRATION OF GOVERNMENT), ARTICLE X (DEPARTMENT OF HOUSING, ECONOMIC DEVELOPMENT AND COMMERCE) TO AMEND THE REQUIRED WAGE, BENEFIT, AND LEAVE STANDARDS FOR BUILDING SERVICE WORKERS ON COVERED DEVELOPMENT PROJECTS.",
+          "ARTICLE X - Department of Housing, Economic Development and Commerce"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-056",
+      "ordinance_id": "1418848",
+      "ordinance_number": "25-056",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418848; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    },
+    {
+      "adopted_date": "2025-05-21",
+      "affected_chapters": [
+        "67"
+      ],
+      "affected_sections": [],
+      "content_hash": "50d9e224474a895e88848eb2c3e77d1d48825ca2e6fb005bd9d0956d51b845e1",
+      "effective_date": null,
+      "impact": {
+        "added_definition_terms": [],
+        "affected_assertion_types": [],
+        "affected_chapters": [
+          "67"
+        ],
+        "affected_definition_terms": [],
+        "affected_question_categories": [],
+        "affected_section_ids": [],
+        "affected_sections": [],
+        "affects_r1": false,
+        "affects_r3": false,
+        "deleted_definition_terms": [],
+        "dependency_analysis_status": "not_applicable",
+        "diagnostic": null,
+        "evidence": [
+          "AN ORDINANCE IMPLEMENTING CHAPTER 67 (PEDESTRIAN MALLS), ARTICLE III (PROVOST STREET BETWEEN BAY STREET AND MORGAN STREET PEDESTRIAN MALL).",
+          "Chapter 67 - PEDESTRIAN MALLS"
+        ],
+        "impact_status": "no_chapter_345_impact",
+        "modified_definition_terms": [],
+        "unresolved_reasons": []
+      },
+      "official_title": "Ordinance No. 25-005",
+      "ordinance_id": "1418859",
+      "ordinance_number": "25-005",
+      "raw_metadata": {
+        "is_marked_as_now": true,
+        "job_id": 494294,
+        "pdf_blob_exists": false,
+        "product_id": 16093
+      },
+      "reconciliation_status": "not_relevant",
+      "retrieved_at": "2026-07-21T16:04:47Z",
+      "source_authority": "Municode official Code of Ordinances API",
+      "source_locator": "Municode NewOrds Id 1418859; JobId 494294",
+      "source_url": null,
+      "text_retrieval_available": false
+    }
+  ],
+  "product_id": 16093,
+  "schema_version": "phase13d-1",
+  "source": "https://api.municode.com/CodesContent",
+  "source_authority": "Municode official Code of Ordinances API",
+  "source_snapshot_id": "municode-16093-jersey_city_ldo-3063c1a88d798d3b-ceab8630cb164304"
+}

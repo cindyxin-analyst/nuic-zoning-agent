@@ -1,0 +1,13 @@
+{
+  "calculation_version": "phase27-v1",
+  "cases": [
+    "complete_residential_rental", "mixed_unit_rent_roll", "mixed_use_retail",
+    "parking_income", "missing_rent", "missing_cost", "partial_residential",
+    "affordable_10_percent", "affordable_15_percent", "fractional_contribution",
+    "unverified_affordable", "environmental_unpriced_risk", "utility_unpriced_risk",
+    "by_right_financially_weak", "conservative", "upside_approval_dependent",
+    "same_basis_comparison", "different_basis_comparison", "rent_sensitivity",
+    "cost_sensitivity", "target_yield", "missing_not_zero",
+    "market_source_unavailable", "preserves_prior_analysis"
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "total_count": 1,
+  "results": [
+    {
+      "geo_point_2d": {
+        "lon": -74.0651637664,
+        "lat": 40.7319000931
+      },
+      "geo_shape": {
+        "type": "Feature",
+        "geometry": {
+          "coordinates": [
+            [
+              [
+                -74.06509444661076,
+                40.732023821241285
+              ],
+              [
+                -74.06514695957988,
+                40.731766126541984
+              ],
+              [
+                -74.06523307846216,
+                40.731776445718296
+              ],
+              [
+                -74.06518059882444,
+                40.73203398027696
+              ],
+              [
+                -74.06509444661076,
+                40.732023821241285
+              ]
+            ]
+          ],
+          "type": "Polygon"
+        },
+        "properties": {}
+      },
+      "mun": "Jersey City",
+      "ssn": "0906",
+      "block": "10601",
+      "lot": "48",
+      "macres": null,
+      "qual": null,
+      "cacres": 0.05267425803,
+      "mapshtno": "106",
+      "imagefile": "http://gis.civilsolutions.biz/hostedfiles/jerseycity/taxmaps/0906_106.pdf",
+      "pcode": null,
+      "notes": null,
+      "mcode": "0",
+      "hblock": "1863",
+      "hlot": "27.A",
+      "oblock": "1863",
+      "olot": "27.A",
+      "datasource": null,
+      "sourcedate": null,
+      "x_uid": "0906_10601_48",
+      "status": null,
+      "exempt1": null,
+      "exempt2": null,
+      "other1": null,
+      "other2": null,
+      "other3": null,
+      "wo": null,
+      "uniqueid": "0906-106010000-000480000-00000",
+      "pams_pin": "0906_10601_48",
+      "hadd": "KENNEDY BLVD.",
+      "hnum": "2859",
+      "shape_leng": 238.261014221,
+      "shape_area": 2294.49067957,
+      "linkingid": 19457.0,
+      "rvalue": null
+    }
+  ]
+}

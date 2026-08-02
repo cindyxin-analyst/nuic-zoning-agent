@@ -1,0 +1,16 @@
+{
+  "schema_version": "official-fixture-manifest-v1",
+  "documents": [
+    {
+      "document_id": "jackson_hill_rdp",
+      "human_review_status": "pending",
+      "fixture_status": "registered_pending_review",
+      "local_filename": "plan.pdf",
+      "relative_path": ".pytest-document-search-full-live-final/test_registration_is_idempoten0/fixtures/plan.pdf",
+      "expected_checksum": "1da46a6cc3f7d0e080c063e8fae7270ff6b2ae2fef93d3235f632ad6ca0acaad",
+      "byte_size": 858,
+      "registered_page_count": 1,
+      "registered_at": "2026-07-30T22:04:07.004475+00:00"
+    }
+  ]
+}

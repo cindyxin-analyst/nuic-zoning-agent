@@ -1,0 +1,6 @@
+interface:
+  display_name: "NUIC Zoning Feasibility"
+  short_description: "Run source-backed property zoning feasibility"
+  default_prompt: "Analyze this property's zoning feasibility using validated sources and deterministic calculations."
+policy:
+  allow_implicit_invocation: true

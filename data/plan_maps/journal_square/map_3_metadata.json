@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "controlling_document_id": "journal_square_2060_rdp",
+  "map_number": 3,
+  "map_title": "Corner Lot Bonus Map",
+  "official_pdf_page": 93,
+  "document_checksum": "45e129379d9269945ac875260f47e2274169fd7222b715c410929bc2064e4372",
+  "geometry_type": "Polygon",
+  "target_crs": "EPSG:3424",
+  "georeferencing_method": "pending_control_point_transform",
+  "derivation_method": "official PDF vector inspection; no production features published",
+  "qa_status": "review_required",
+  "criterion_status": "unresolved",
+  "reviewer": null,
+  "generated_at": "2026-07-27T14:04:04.054450+00:00",
+  "source_citations": [
+    {
+      "document_id": "journal_square_2060_rdp",
+      "page_number": 93
+    }
+  ]
+}

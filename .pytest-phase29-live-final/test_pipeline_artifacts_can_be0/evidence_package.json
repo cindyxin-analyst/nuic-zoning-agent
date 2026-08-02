@@ -1,0 +1,17 @@
+{
+  "address": "127-129 Warner Ave, Jersey City, NJ",
+  "evidence_prompt": "Use only the supplied evidence.",
+  "requested_topics": [
+    "zonescope"
+  ],
+  "chunks": [
+    {
+      "chunk_id": "jackson_hill_rdp:0008",
+      "document_id": "jackson_hill_rdp",
+      "document_title": "Jackson Hill Redevelopment Plan",
+      "section_title": "Zone 1 - Neighborhood Mixed Use",
+      "page_number": 20,
+      "text": "ZONE 1: Neighborhood Mixed Use."
+    }
+  ]
+}
