@@ -809,10 +809,16 @@ def render_development_analysis(analysis: dict[str, Any]) -> None:
     st.markdown(f"### {DEVELOPMENT_ANALYSIS_SECTIONS[3]}")
     options_payload = analysis.get("development_options")
     options = (
-        options_payload
-        if isinstance(options_payload, dict)
-        else build_development_options_from_analysis(analysis).model_dump(mode="json")
+        build_development_options_from_analysis(analysis).model_dump(mode="json")
+        if analysis.get("scenario_inputs")
+        else options_payload
     )
+    if not isinstance(options, dict):
+        st.warning("Development options require current scenario inputs.")
+        return
+    analysis["development_options"] = options
+    if load_current_property_state(st.session_state):
+        attach_development_analysis(st.session_state, analysis)
     st.session_state[DEVELOPMENT_OPTIONS_STATE_KEY] = options
     final_scenario = render_development_options(options)
     render_preliminary_envelope_summary(
@@ -1030,30 +1036,31 @@ def render_development_analysis(analysis: dict[str, Any]) -> None:
         for warning in readiness.warnings:
             st.warning(warning)
 
+        from src.verified_derived_facts import build_verified_derived_facts
+
         st.markdown("#### Verified / Derived Property Facts")
-        facts = {
-            "Parcel area": (analysis.get("property_summary") or {}).get("lot_area_sqft"),
-            "Lot width": (analysis.get("property_summary") or {}).get("lot_width_ft"),
-            "Lot depth": (analysis.get("property_summary") or {}).get("lot_depth_ft"),
-            "Zoning": (analysis.get("applicable_zoning") or {}).get("base_zoning"),
-            "Maximum stories": (analysis.get("canonical_standards") or {}).get("max_stories"),
-            "Maximum height": (analysis.get("canonical_standards") or {}).get("max_height_ft"),
-            "Buildable footprint": (
-                (analysis.get("buildable_envelope") or {}).get("estimated_ground_footprint_sqft")
-            ),
-            "Current GFA": (
-                (analysis.get("buildable_envelope") or {}).get("estimated_total_gross_envelope_sqft")
-            ),
-            "Current approval path": (
-                (analysis.get("approval_path") or {}).get("project_path_type")
-            ),
-        }
-        fact_columns = st.columns(3)
-        for index, (label, value) in enumerate(facts.items()):
-            fact_columns[index % 3].metric(
-                label,
-                "Not provided" if value is None else str(value),
+        current_property = load_current_property_state(st.session_state)
+        try:
+            projection = (
+                build_verified_derived_facts(current_property)
+                if current_property else None
             )
+        except ValueError:
+            st.error("Internal property state synchronization error")
+            projection = None
+        for heading, key in (
+            ("Verified Parcel Facts", "verified_parcel_facts"),
+            ("Applicable Regulatory Standards", "regulatory_standards"),
+            ("Derived Planning Outputs", "derived_outputs"),
+        ):
+            if not projection:
+                break
+            st.markdown(f"##### {heading}")
+            fact_columns = st.columns(3)
+            for index, fact in enumerate(projection[key]):
+                units = f" {fact['units']}" if fact.get("units") and fact.get("value") is not None else ""
+                fact_columns[index % 3].metric(fact["label"], fact["display"] + units)
+                fact_columns[index % 3].caption(fact["status"].replace("_", " ").title())
         st.caption("Verified and derived facts are read-only and cannot be changed here.")
 
         def text_value(value):
@@ -1355,26 +1362,12 @@ def _render_non_rdp_full_supporting_sources(sources: list[dict[str, Any]]) -> No
             st.text(source.get("full_applicable_content") or "Source content is unavailable.")
 
 
-LOOKUP_FOLLOWUP_SUGGESTIONS = (
-    "What is the base zoning?",
-    "Which regulatory documents apply?",
-    "Does a redevelopment plan apply?",
-    "Are there unresolved overlay or historic checks?",
-)
-RULE_FOLLOWUP_SUGGESTIONS = (
-    "How many stories are allowed?",
-    "What uses are permitted?",
-    "What parking rules apply?",
-    "Would a variance likely be required?",
-)
-FEASIBILITY_FOLLOWUP_SUGGESTIONS = (
+PROPERTY_FOLLOWUP_SUGGESTIONS = (
     "How can I build more units here?",
     "Can I use the Affordable Housing Overlay?",
     "Would I have to go to the Planning Board?",
-    "Would a variance be required?",
     "What if I include affordable units?",
     "How much parking would be required?",
-    "Which option gives the best value?",
 )
 
 
@@ -1397,12 +1390,7 @@ def render_property_conversation_section(analysis: dict[str, Any] | None) -> Non
         st.caption("Ask a follow-up about the current property or change a planning assumption.")
         columns = st.columns(3)
         selected_prompt = None
-        suggestions = list(LOOKUP_FOLLOWUP_SUGGESTIONS)
-        if current_property and current_property.rules_ready:
-            suggestions.extend(RULE_FOLLOWUP_SUGGESTIONS)
-        if current_property and current_property.feasibility_ready:
-            suggestions.extend(FEASIBILITY_FOLLOWUP_SUGGESTIONS)
-        for index, suggestion in enumerate(suggestions):
+        for index, suggestion in enumerate(PROPERTY_FOLLOWUP_SUGGESTIONS):
             if columns[index % 3].button(
                 suggestion, key=f"property_followup_suggestion_{index}"
             ):

@@ -4,6 +4,7 @@ DEPENDENCIES = {
     "planning_efficiency": ("unit_capacity", "parking", "affordable_housing", "financial", "scenario_comparison"),
     "average_unit_size_sqft": ("unit_capacity", "unit_mix_counts", "parking", "affordable_housing", "financial", "scenario_comparison"),
     "unit_mix_percent": ("unit_mix_counts", "residential_rent_roll", "affordable_housing", "financial", "scenario_comparison"),
+    "affordable_unit_pct": ("affordable_housing", "approval_path", "financial", "scenario_comparison"),
     "explicit_unit_counts": ("unit_capacity", "parking", "residential_rent_roll", "affordable_housing", "financial", "scenario_comparison"),
     "parking_spaces_per_unit": ("parking", "financial", "scenario_comparison"),
     "ground_floor_retail_sqft": ("planning_program", "unit_capacity", "parking", "building_code", "utility", "approval_path", "financial", "scenario_comparison"),

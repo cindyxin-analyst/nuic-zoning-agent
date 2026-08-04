@@ -45,6 +45,9 @@ def extract_assumption_changes(message: str) -> tuple[dict, list[str]]:
         if two: mix["two_bedroom"] = Decimal(two.group(1)) / 100
         if studio: mix["studio"] = Decimal(studio.group(1)) / 100
         changes["unit_mix_percent"] = mix
+    affordable = re.search(r"(\d+(?:\.\d+)?)\s*%\s*(?:of\s+)?(?:the\s+)?units?\s+(?:are\s+)?affordable", text)
+    if affordable:
+        changes["affordable_unit_pct"] = Decimal(affordable.group(1)) / 100
     rent = re.search(r"\$?(\d+(?:\.\d+)?)\s*(?:rent)?\s*(?:for)?\s*(?:1br|one-bedroom|one bedroom)", text)
     if rent:
         if not any(word in text for word in ("monthly", "per month", "/month", "annual", "per year")):

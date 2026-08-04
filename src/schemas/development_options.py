@@ -144,6 +144,9 @@ class DevelopmentOptionsResult(BaseModel):
     model_config = ConfigDict(extra="forbid")
     property_identifier: str | None = None
     normalized_address: str | None = None
+    analysis_id: str | None = None
+    context_version: str | None = None
+    scenario_input_hash: str | None = None
     conservative: DevelopmentOption
     maximum_by_right: DevelopmentOption
     upside: DevelopmentOption

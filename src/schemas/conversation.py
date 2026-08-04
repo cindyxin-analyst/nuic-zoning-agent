@@ -28,6 +28,7 @@ class ScenarioAssumptionOverrides(BaseModel):
     courtyard_width_ft: Decimal | None = None
     preferred_building_depth_ft: Decimal | None = None
     preferred_story_count: int | None = None
+    affordable_unit_pct: Decimal | None = Field(default=None, ge=0, le=1)
 
 
 class DevelopmentAssumptions(BaseModel):
@@ -53,6 +54,7 @@ class DevelopmentAssumptions(BaseModel):
     open_space_allocation_sqft: Decimal | None = None
     preferred_building_depth_ft: Decimal | None = None
     preferred_story_count: int | None = None
+    affordable_unit_pct: Decimal | None = Field(default=None, ge=0, le=1)
     preferred_ground_footprint_sqft: Decimal | None = None
     accessory_structure_area_sqft: Decimal | None = None
     massing_display_mode: Literal["2D", "3D"] = "2D"

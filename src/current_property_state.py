@@ -86,6 +86,7 @@ def build_current_property_state(address: str, result: dict[str, Any]) -> Curren
         development_analysis_fingerprint=fingerprint if analysis else None,
         development_options_fingerprint=fingerprint if scenarios else None,
         current_scenario_fingerprint=fingerprint if scenarios else None,
+        scenario_input_hash=(analysis or {}).get("development_options", {}).get("scenario_input_hash") if scenarios else None,
         planning_assumptions_fingerprint=fingerprint if analysis and analysis.get("planning_assumptions") else None,
         calculations_fingerprint=fingerprint if analysis and analysis.get("calculations") else None,
         conversation_context_fingerprint=fingerprint,
@@ -132,6 +133,7 @@ def attach_development_analysis(session: MutableMapping[str, Any], analysis: dic
     state = load_current_property_state(session)
     if state is None:
         raise ValueError("CURRENT_PROPERTY_STATE_NOT_READY")
+    analysis = _refresh_development_options(deepcopy(analysis))
     extracted_rules = {
         item.get("category", f"rule_{index}"): deepcopy(item)
         for index, item in enumerate(analysis.get("development_standards") or [])
@@ -160,6 +162,7 @@ def attach_development_analysis(session: MutableMapping[str, Any], analysis: dic
         "development_analysis_fingerprint": state.property_fingerprint,
         "development_options_fingerprint": state.property_fingerprint if scenarios else None,
         "current_scenario_fingerprint": state.property_fingerprint if scenarios else None,
+        "scenario_input_hash": (analysis.get("development_options") or {}).get("scenario_input_hash") if scenarios else None,
         "planning_assumptions_fingerprint": state.property_fingerprint if analysis.get("planning_assumptions") else None,
         "calculations_fingerprint": state.property_fingerprint if analysis.get("calculations") else None,
     })
@@ -168,7 +171,7 @@ def attach_development_analysis(session: MutableMapping[str, Any], analysis: dic
 
 
 def conversation_projection(state: CurrentPropertyState) -> dict[str, Any]:
-    analysis = deepcopy(state.development_analysis or {})
+    analysis = _refresh_development_options(deepcopy(state.development_analysis or {}))
     projection = {
         "property_fingerprint": state.property_fingerprint,
         "normalized_address": state.normalized_address,
@@ -194,6 +197,18 @@ def conversation_projection(state: CurrentPropertyState) -> dict[str, Any]:
         "sources": deepcopy(analysis.get("sources") or []),
     }
     return projection
+
+
+def _refresh_development_options(analysis: dict[str, Any]) -> dict[str, Any]:
+    """Recalculate compatibility options whenever canonical scenario inputs exist."""
+    if not analysis.get("scenario_inputs"):
+        return analysis
+    from src.services.development_options_service import build_development_options_from_analysis
+
+    analysis["development_options"] = build_development_options_from_analysis(
+        analysis
+    ).model_dump(mode="json")
+    return analysis
 
 
 def build_property_question_context(state: CurrentPropertyState) -> PropertyQuestionContext:

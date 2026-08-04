@@ -3,6 +3,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from decimal import Decimal
 from typing import Any
+import hashlib
+import json
 
 from src.calculations.development_option_builder import (
     DEVELOPMENT_OPTION_POLICIES,
@@ -229,6 +231,8 @@ def build_development_options(
     normalized_address: str | None = None,
     property_identifier: str | None = None,
     legal_pathway_findings: Sequence[dict[str, Any]] = (),
+    analysis_id: str | None = None,
+    context_version: str | None = None,
 ) -> DevelopmentOptionsResult:
     """Run six local Phase 19 calculations over one canonical input catalog."""
     rules = scenario_inputs.rules
@@ -459,6 +463,11 @@ def build_development_options(
     return DevelopmentOptionsResult(
         property_identifier=property_identifier,
         normalized_address=normalized_address,
+        analysis_id=analysis_id,
+        context_version=context_version,
+        scenario_input_hash=_scenario_input_hash(
+            normalized_address, scenario_inputs, context_version
+        ),
         conservative=built[DevelopmentOptionType.CONSERVATIVE],
         maximum_by_right=built[DevelopmentOptionType.MAXIMUM_BY_RIGHT],
         upside=built[DevelopmentOptionType.UPSIDE],
@@ -509,8 +518,27 @@ def build_development_options_from_analysis(
     return build_development_options(
         scenario_inputs=inputs,
         normalized_address=summary.get("normalized_address"),
+        analysis_id=analysis.get("analysis_id") or analysis.get("property_fingerprint"),
+        context_version=analysis.get("context_version") or analysis.get("property_fingerprint"),
         property_identifier="|".join(
             str(summary.get(key) or "") for key in ("block", "lot")
         ) or None,
         legal_pathway_findings=findings,
     )
+
+
+def _scenario_input_hash(address, inputs, context_version) -> str:
+    try:
+        from src.runtime_context import get_runtime_context
+        runtime_version = get_runtime_context().runtime_version or "unknown"
+    except Exception:
+        runtime_version = "unknown"
+    payload = {
+        "normalized_address": address,
+        "scenario_inputs": inputs.model_dump(mode="json"),
+        "context_version": context_version,
+        "active_runtime_version": runtime_version,
+    }
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()

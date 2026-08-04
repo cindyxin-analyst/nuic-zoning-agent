@@ -195,20 +195,40 @@ def _compose_general_property_answer(state, message):
 
 def _follow_up_topic(message):
     text = message.casefold()
+    if "how can i build more units" in text: return "development_capacity"
+    if "affordable housing overlay" in text or "aho" in text: return "affordable_housing_overlay"
+    if "planning board" in text: return "approval_path"
+    if "include affordable units" in text: return "affordable_units_scenario"
+    if "how much parking" in text or "parking would be required" in text: return "parking_requirement"
     if any(token in text for token in ("base zoning", "current zoning", "zoning district")): return "base_zoning"
     if "redevelopment plan" in text: return "redevelopment_plan"
     if "historic district" in text or "historic status" in text: return "historic_status"
-    if "affordable" in text or "aho" in text: return "affordable_housing"
+    if "affordable" in text: return "affordable_units_scenario"
     if "overlay" in text: return "overlay_status"
     if "regulatory document" in text or "applicable document" in text: return "applicable_documents"
     if any(token in text for token in ("block and lot", "parcel area", "lot area")): return "parcel_fact"
     if "parking" in text: return "parking"
     if "stor" in text or "height" in text: return "stories_height"
-    if "planning board" in text: return "planning_board"
     if "variance" in text or "deviation" in text: return "variance"
     if "best value" in text or "best option" in text: return "best_value"
     if "more units" in text or "build more" in text: return "development_capacity"
     return "general_property"
+
+
+def handle_affordable_housing_overlay_question(state, question):
+    return handle_affordable_housing_question(state, question)
+
+
+def handle_affordable_units_scenario_question(state, question):
+    return handle_affordable_housing_question(state, question)
+
+
+def handle_approval_path_question(state, question):
+    return handle_planning_board_question(state, question)
+
+
+def handle_parking_requirement_question(state, question):
+    return handle_parking_question(state, question)
 
 
 def _public_source_labels(state):
@@ -244,7 +264,10 @@ def _build_answer_payload(state, topic, answer):
             unresolved_checks=list(state.warnings),
             supporting_sources=sources or ["Jersey City Land Development Ordinance"],
         )
-    if topic in {"development_capacity", "best_value", "affordable_housing"}:
+    if topic in {
+        "development_capacity", "best_value", "affordable_housing",
+        "affordable_housing_overlay", "affordable_units_scenario",
+    }:
         options = _option_payloads(
             (state.current_development_analysis or {}).get("development_options")
             or state.current_scenarios
@@ -869,6 +892,10 @@ FOLLOW_UP_HANDLERS = {
     "applicable_documents": handle_applicable_documents_question,
     "parcel_fact": handle_parcel_fact_question,
     "development_capacity": handle_development_capacity_question,
+    "affordable_housing_overlay": handle_affordable_housing_overlay_question,
+    "affordable_units_scenario": handle_affordable_units_scenario_question,
+    "approval_path": handle_approval_path_question,
+    "parking_requirement": handle_parking_requirement_question,
     "affordable_housing": handle_affordable_housing_question,
     "planning_board": handle_planning_board_question,
     "variance": handle_variance_question,
