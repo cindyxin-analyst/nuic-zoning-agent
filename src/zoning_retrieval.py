@@ -37,6 +37,10 @@ class ZoningIndexSearchError(ZoningRetrievalError):
     """Raised when the zoning index cannot be searched."""
 
 
+class ZoningIndexBootstrapError(ZoningRetrievalError):
+    """Raised when neither a hydrated nor bundled retrieval index is valid."""
+
+
 STOP_WORDS = {
     "a",
     "an",
@@ -63,19 +67,60 @@ STOP_WORDS = {
 
 
 def _resolve_project_path(
-    path_value: str | Path,
+    path_value: str | Path | None,
 ) -> Path:
     """
     Resolve a path relative to the project root.
 
     Absolute paths are returned unchanged.
     """
-    path = Path(path_value)
+    if path_value is not None:
+        path = Path(path_value)
+        return path if path.is_absolute() else PROJECT_ROOT / path
 
-    if path.is_absolute():
-        return path
+    from src.runtime_environment import runtime_project_root
+    from src.storage_backend import StorageConfig
 
-    return PROJECT_ROOT / path
+    runtime_root = runtime_project_root()
+    try:
+        registry = json.loads(
+            (runtime_root / "data" / "zoning_registry.json").read_text(encoding="utf-8")
+        )
+        current = registry.get("source_manager", {}).get("production_index", {}).get("path")
+        runtime_index = runtime_root / str(current) if current else None
+        if runtime_index is not None and _valid_nonempty_index(runtime_index):
+            return runtime_index
+    except (OSError, json.JSONDecodeError):
+        pass
+
+    if _valid_nonempty_index(DEFAULT_INDEX_PATH):
+        return DEFAULT_INDEX_PATH
+
+    mode = StorageConfig.from_sources().mode
+    detail = (
+        "Supabase runtime hydration did not provide a valid production index "
+        "and the bundled canonical fallback is missing."
+        if mode == "supabase"
+        else "The bundled canonical zoning index is missing or invalid."
+    )
+    raise ZoningIndexBootstrapError(
+        f"No validated zoning retrieval index is available. {detail}"
+    )
+
+
+def _valid_nonempty_index(path: Path) -> bool:
+    if not path.is_file() or path.stat().st_size == 0:
+        return False
+    connection: sqlite3.Connection | None = None
+    try:
+        connection = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True)
+        row = connection.execute("SELECT COUNT(*) FROM zoning_chunks").fetchone()
+        return bool(row and int(row[0]) > 0)
+    except sqlite3.Error:
+        return False
+    finally:
+        if connection is not None:
+            connection.close()
 
 
 def _prepare_fts_query(query: str) -> str:
@@ -162,21 +207,17 @@ def _load_chunk_line(
 
 
 def rebuild_index(
-    chunks_directory: str | Path = CHUNKS_DIR,
-    index_path: str | Path = DEFAULT_INDEX_PATH,
+    chunks_directory: str | Path | None = None,
+    index_path: str | Path | None = None,
 ) -> Path:
     """
     Rebuild the SQLite FTS index from all JSONL chunk files.
 
     Each non-empty JSONL line represents one zoning chunk.
     """
-    chunks_directory = Path(
-        chunks_directory
-    )
+    chunks_directory = Path(chunks_directory) if chunks_directory is not None else CHUNKS_DIR
 
-    index_path = Path(
-        index_path
-    )
+    index_path = Path(index_path) if index_path is not None else DEFAULT_INDEX_PATH
 
     if not chunks_directory.is_absolute():
         chunks_directory = (
@@ -376,7 +417,7 @@ def search_chunks(
     top_k: int = 10,
     zone_name: str | None = None,
     allowed_section_ids: list[str] | None = None,
-    index_path: str | Path = DEFAULT_INDEX_PATH,
+    index_path: str | Path | None = None,
 ) -> list[dict[str, Any]]:
     """
     Search indexed zoning chunks.
@@ -413,13 +454,7 @@ def search_chunks(
     if top_k <= 0:
         return []
 
-    index_path = Path(index_path)
-
-    if not index_path.is_absolute():
-        index_path = (
-            PROJECT_ROOT
-            / index_path
-        )
+    index_path = _resolve_project_path(index_path)
 
     if not index_path.exists():
         raise ZoningRetrievalError(
@@ -566,7 +601,7 @@ def search_chunks(
     return results
 
 def get_index_statistics(
-    index_path: str | Path = DEFAULT_INDEX_PATH,
+    index_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """
     Return basic statistics about the current zoning index.

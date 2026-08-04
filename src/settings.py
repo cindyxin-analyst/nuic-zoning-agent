@@ -146,7 +146,7 @@ class Settings(BaseModel):
             source_manager_allow_unclassified_draft=_bool("SOURCE_MANAGER_ALLOW_UNCLASSIFIED_DRAFT", True),
             source_manager_provisional_activation=_bool("SOURCE_MANAGER_PROVISIONAL_ACTIVATION", True),
             source_manager_runtime_auto_refresh=_bool("SOURCE_MANAGER_RUNTIME_AUTO_REFRESH", True),
-            source_manager_max_file_size_mb=int(os.environ.get("SOURCE_MANAGER_MAX_FILE_SIZE_MB", "50")),
+            source_manager_max_file_size_mb=int(os.environ.get("NUIC_MAX_UPLOAD_MB", os.environ.get("SOURCE_MANAGER_MAX_FILE_SIZE_MB", "50"))),
             source_manager_max_uploads_per_session_per_hour=int(os.environ.get("SOURCE_MANAGER_MAX_UPLOADS_PER_SESSION_PER_HOUR", "10")),
             source_manager_max_uploads_per_ip_per_hour=int(os.environ.get("SOURCE_MANAGER_MAX_UPLOADS_PER_IP_PER_HOUR", "30")),
             source_manager_max_pending_sources_per_session=int(os.environ.get("SOURCE_MANAGER_MAX_PENDING_SOURCES_PER_SESSION", "20")),

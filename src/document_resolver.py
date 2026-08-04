@@ -71,7 +71,11 @@ def load_registry(
     registry_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Load and validate zoning_registry.json."""
-    path = Path(registry_path) if registry_path else DEFAULT_REGISTRY_PATH
+    if registry_path is not None:
+        path = Path(registry_path)
+    else:
+        from src.runtime_environment import runtime_project_root
+        path = runtime_project_root() / "data" / "zoning_registry.json"
 
     if not path.exists():
         raise RegistryError(f"Registry file does not exist: {path}")

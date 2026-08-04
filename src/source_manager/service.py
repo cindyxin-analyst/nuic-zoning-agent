@@ -32,6 +32,7 @@ from src.source_manager.eligibility import production_eligible
 from src.source_manager.permissions import require_source_manager
 from src.source_manager.repository import SourceManagerRepository
 from src.settings import get_settings
+from src.storage_backend import StorageConfig
 
 
 ALLOWED_TRANSITIONS = {
@@ -267,8 +268,9 @@ class SourceManagerService:
         if not data:
             raise SourceManagerError("Select a non-empty file to upload.", code="FILE_EMPTY")
         settings = get_settings()
-        if len(data) > settings.source_manager_max_file_size_mb * 1024 * 1024:
-            raise SourceManagerError(f"The uploaded file exceeds the {settings.source_manager_max_file_size_mb} MB limit.", code="FILE_TOO_LARGE")
+        max_upload_mb = min(settings.source_manager_max_file_size_mb, StorageConfig.from_sources().max_upload_mb)
+        if len(data) > max_upload_mb * 1024 * 1024:
+            raise SourceManagerError(f"The uploaded file exceeds the {max_upload_mb} MB limit.", code="FILE_TOO_LARGE")
         if Path(filename).name != filename or "/" in filename or "\\" in filename:
             raise SourceManagerError("The uploaded filename is unsafe.", code="FILE_TYPE_NOT_ALLOWED")
         original_name = Path(filename).name
@@ -465,7 +467,8 @@ class SourceManagerService:
                 relative, digest = self.save_uploaded_file(document_id, f"remote_source.{extension}", remote["data"], content_type=mime)
                 record.update({"local_path": relative, "stored_file_path": relative, "file_hash": digest,
                                "content_hash": digest, "current_content_hash": digest,
-                               "detected_remote_content_type": remote["content_type"], "final_source_url": remote["final_url"]})
+                               "detected_remote_content_type": remote["content_type"], "final_source_url": remote["final_url"],
+                               "canonical_url": remote["final_url"], "website_fetched_at": _now().isoformat()})
             if record.get("local_path"):
                 project_root = self.repository.path.parent.parent.resolve()
                 path = project_root / record["local_path"]

@@ -1,0 +1,459 @@
+"""Persistence backends for local development and Streamlit Cloud.
+
+The domain code continues to work against a project-shaped runtime directory.
+Cloud persistence synchronizes that directory only after a successful registry
+save, so the runtime manifest remains the publication pointer.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+import mimetypes
+import os
+from pathlib import Path, PurePosixPath
+import re
+import tempfile
+from typing import Any, Protocol
+from urllib.parse import quote
+from uuid import NAMESPACE_URL, uuid4, uuid5
+
+import requests
+
+
+RUNTIME_MANIFEST = "runtime/manifest.json"
+RUNTIME_PATHS = (
+    "data/zoning_registry.json",
+    "storage/source_manager",
+    "storage/source_documents/managed",
+    "storage/indexes/source_manager_test",
+)
+
+
+class StorageConfigurationError(RuntimeError):
+    """Raised when a selected persistence backend is not safely configured."""
+
+
+class StorageBackendError(RuntimeError):
+    """Raised when durable storage could not complete an operation."""
+
+
+class StorageBackend(Protocol):
+    mode: str
+
+    def initialize(self) -> None: ...
+    def list_sources(self) -> list[dict[str, Any]]: ...
+    def get_source(self, source_id: str) -> dict[str, Any] | None: ...
+    def save_source(self, source: dict[str, Any]) -> None: ...
+    def save_artifact(self, artifact: dict[str, Any]) -> None: ...
+    def delete_source(self, source_id: str) -> None: ...
+    def read_bytes(self, object_path: str) -> bytes: ...
+    def write_bytes(self, object_path: str, data: bytes, content_type: str | None = None, overwrite: bool = False) -> None: ...
+    def exists(self, object_path: str) -> bool: ...
+    def delete_object(self, object_path: str) -> None: ...
+    def list_objects(self, prefix: str) -> list[str]: ...
+    def pull_runtime_bundle(self, destination: Path) -> bool: ...
+    def push_runtime_bundle(self, source: Path) -> dict[str, Any]: ...
+    def usage(self) -> dict[str, int]: ...
+    def operation_lock(self, key: str): ...
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def safe_object_path(value: str) -> str:
+    raw = str(value).replace("\\", "/")
+    if raw.startswith("/") or raw.endswith("/") or "//" in raw:
+        raise StorageBackendError("Object path escapes the storage root.")
+    path = PurePosixPath(raw)
+    if not raw or path.is_absolute() or path.anchor or ".." in path.parts:
+        raise StorageBackendError("Object path escapes the storage root.")
+    if any(not part or not re.fullmatch(r"[A-Za-z0-9._-]+", part) for part in path.parts):
+        raise StorageBackendError("Object path contains unsafe characters.")
+    return path.as_posix()
+
+
+def safe_filename(value: str) -> str:
+    name = Path(value).name
+    safe = re.sub(r"[^A-Za-z0-9._-]+", "_", name).strip("._")
+    if not safe or name != value or ".." in safe:
+        raise StorageBackendError("Object filename is unsafe.")
+    return safe
+
+
+def source_object_path(source_id: str, category: str, filename: str) -> str:
+    identifier = re.sub(r"[^A-Za-z0-9_-]+", "_", source_id).strip("_")
+    if not identifier or identifier != source_id:
+        raise StorageBackendError("Source ID is unsafe for object storage.")
+    parts = ["sources", identifier]
+    if category:
+        parts.append(category)
+    parts.append(safe_filename(filename))
+    return safe_object_path("/".join(parts))
+
+
+@dataclass(frozen=True)
+class StorageConfig:
+    mode: str = "local"
+    supabase_url: str = ""
+    supabase_secret_key: str = ""
+    bucket: str = "nuic-agent-data"
+    local_data_dir: Path = Path(".")
+    cache_dir: Path = Path(tempfile.gettempdir()) / "nuic-agent"
+    max_upload_mb: int = 50
+
+    @classmethod
+    def from_sources(cls) -> "StorageConfig":
+        values: dict[str, Any] = {}
+        try:
+            import streamlit as st
+            for key in ("NUIC_STORAGE_MODE", "SUPABASE_URL", "SUPABASE_SECRET_KEY", "SUPABASE_BUCKET", "NUIC_LOCAL_DATA_DIR", "NUIC_CACHE_DIR", "NUIC_MAX_UPLOAD_MB"):
+                try:
+                    if key in st.secrets:
+                        values[key] = st.secrets[key]
+                except Exception:
+                    break
+        except Exception:
+            pass
+        for key in ("NUIC_STORAGE_MODE", "SUPABASE_URL", "SUPABASE_SECRET_KEY", "SUPABASE_BUCKET", "NUIC_LOCAL_DATA_DIR", "NUIC_CACHE_DIR", "NUIC_MAX_UPLOAD_MB"):
+            if os.environ.get(key) is not None:
+                values[key] = os.environ[key]
+        mode = str(values.get("NUIC_STORAGE_MODE", "local")).strip().casefold()
+        if mode not in {"local", "supabase"}:
+            raise StorageConfigurationError("NUIC_STORAGE_MODE must be local or supabase.")
+        config = cls(
+            mode=mode,
+            supabase_url=str(values.get("SUPABASE_URL", "")).strip().rstrip("/"),
+            supabase_secret_key=str(values.get("SUPABASE_SECRET_KEY", "")).strip(),
+            bucket=str(values.get("SUPABASE_BUCKET", "nuic-agent-data")).strip(),
+            local_data_dir=Path(str(values.get("NUIC_LOCAL_DATA_DIR", "."))),
+            cache_dir=Path(str(values.get("NUIC_CACHE_DIR", Path(tempfile.gettempdir()) / "nuic-agent"))),
+            max_upload_mb=int(values.get("NUIC_MAX_UPLOAD_MB", 50)),
+        )
+        if config.mode == "supabase" and (not config.supabase_url or not config.supabase_secret_key or not config.bucket):
+            raise StorageConfigurationError("Supabase storage is selected but required server-side configuration is missing.")
+        return config
+
+
+class LocalStorageBackend:
+    mode = "local"
+
+    def __init__(self, root: str | Path):
+        self.root = Path(root).resolve()
+
+    def _path(self, object_path: str) -> Path:
+        target = (self.root / safe_object_path(object_path)).resolve()
+        if target != self.root and self.root not in target.parents:
+            raise StorageBackendError("Object path escapes the storage root.")
+        return target
+
+    def initialize(self) -> None:
+        self.root.mkdir(parents=True, exist_ok=True)
+
+    def list_sources(self) -> list[dict[str, Any]]:
+        root = self._path("sources")
+        if not root.exists():
+            return []
+        output = []
+        for path in root.glob("*/metadata.json"):
+            output.append(json.loads(path.read_text(encoding="utf-8")))
+        return output
+
+    def get_source(self, source_id: str) -> dict[str, Any] | None:
+        path = self._path(source_object_path(source_id, "", "metadata.json").replace("//", "/"))
+        return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+
+    def save_source(self, source: dict[str, Any]) -> None:
+        source_id = str(source.get("document_id") or source.get("source_id") or "")
+        path = self._path(f"sources/{source_id}/metadata.json")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        _atomic_write(path, json.dumps(source, ensure_ascii=False, indent=2).encode())
+
+    def save_artifact(self, artifact: dict[str, Any]) -> None:
+        return None
+
+    def delete_source(self, source_id: str) -> None:
+        metadata = self._path(f"sources/{source_id}/metadata.json")
+        if metadata.exists():
+            metadata.unlink()
+
+    def read_bytes(self, object_path: str) -> bytes:
+        return self._path(object_path).read_bytes()
+
+    def write_bytes(self, object_path: str, data: bytes, content_type: str | None = None, overwrite: bool = False) -> None:
+        target = self._path(object_path)
+        if target.exists() and not overwrite:
+            if sha256(target.read_bytes()).digest() == sha256(data).digest():
+                return
+            raise StorageBackendError("Object already exists with different content.")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        _atomic_write(target, data)
+
+    def exists(self, object_path: str) -> bool:
+        return self._path(object_path).is_file()
+
+    def delete_object(self, object_path: str) -> None:
+        path = self._path(object_path)
+        if path.exists():
+            path.unlink()
+
+    def list_objects(self, prefix: str) -> list[str]:
+        base = self._path(prefix)
+        if base.is_file():
+            return [safe_object_path(prefix)]
+        if not base.exists():
+            return []
+        return sorted(path.relative_to(self.root).as_posix() for path in base.rglob("*") if path.is_file())
+
+    def pull_runtime_bundle(self, destination: Path) -> bool:
+        return False
+
+    def push_runtime_bundle(self, source: Path) -> dict[str, Any]:
+        return {"version": "local", "files": []}
+
+    def usage(self) -> dict[str, int]:
+        relative_files = _runtime_files(self.root)
+        files = [self.root / relative for relative in relative_files]
+        return {
+            "object_count": len(files),
+            "total_bytes": sum(path.stat().st_size for path in files),
+            "source_count": len(self.list_sources()),
+        }
+
+    @contextmanager
+    def operation_lock(self, key: str):
+        yield
+
+
+class SupabaseStorageBackend:
+    mode = "supabase"
+
+    def __init__(self, config: StorageConfig, *, session: requests.Session | Any | None = None):
+        if config.mode != "supabase":
+            raise StorageConfigurationError("SupabaseStorageBackend requires supabase mode.")
+        self.config = config
+        self.session = session or requests.Session()
+
+    @property
+    def _headers(self) -> dict[str, str]:
+        return {"apikey": self.config.supabase_secret_key, "Authorization": f"Bearer {self.config.supabase_secret_key}"}
+
+    def _request(self, method: str, url: str, **kwargs):
+        headers = dict(self._headers)
+        headers.update(kwargs.pop("headers", {}))
+        try:
+            response = self.session.request(method, url, headers=headers, timeout=30, **kwargs)
+            response.raise_for_status()
+            return response
+        except Exception as exc:
+            raise StorageBackendError(f"Supabase {method} operation failed.") from exc
+
+    def _object_url(self, object_path: str) -> str:
+        encoded = "/".join(quote(part, safe="") for part in safe_object_path(object_path).split("/"))
+        return f"{self.config.supabase_url}/storage/v1/object/{quote(self.config.bucket, safe='')}/{encoded}"
+
+    def initialize(self) -> None:
+        self._request("GET", f"{self.config.supabase_url}/storage/v1/bucket/{quote(self.config.bucket, safe='')}")
+
+    def list_sources(self) -> list[dict[str, Any]]:
+        response = self._request("GET", f"{self.config.supabase_url}/rest/v1/sources?select=*&order=updated_at.asc")
+        return list(response.json())
+
+    def get_source(self, source_id: str) -> dict[str, Any] | None:
+        response = self._request("GET", f"{self.config.supabase_url}/rest/v1/sources?source_id=eq.{quote(source_id, safe='')}&select=*&limit=1")
+        rows = response.json()
+        return rows[0] if rows else None
+
+    def save_source(self, source: dict[str, Any]) -> None:
+        source_id = str(source.get("document_id") or source.get("source_id") or "")
+        payload = {
+            "source_id": source_id,
+            "name": source.get("document_title") or source_id,
+            "source_type": source.get("document_type") or source.get("source_type") or "unclassified",
+            "authority": source.get("authority"),
+            "effective_date": source.get("effective_date"),
+            "applicable_zone": (source.get("applicable_zones") or [None])[0],
+            "version": source.get("version") or source.get("index_version"),
+            "status": source.get("activation_status") or source.get("status") or "Draft",
+            "is_active": str(source.get("activation_status") or source.get("status")).casefold() == "active",
+            "original_url": source.get("document_url") or source.get("source_url"),
+            "storage_path": source.get("local_path") or source.get("stored_file_path"),
+            "content_hash": source.get("current_content_hash") or source.get("content_hash") or source.get("file_hash"),
+            "metadata_json": source,
+            "updated_at": source.get("updated_at") or _utc_now(),
+            "last_indexed_at": source.get("activated_at"),
+            "last_error": (source.get("processing_result") or {}).get("error"),
+        }
+        self._request("POST", f"{self.config.supabase_url}/rest/v1/sources?on_conflict=source_id", json=payload, headers={"Prefer": "resolution=merge-duplicates,return=minimal", "Content-Type": "application/json"})
+        processing_status = source.get("processing_status") or source.get("ingestion_status")
+        if processing_status:
+            updated_at = source.get("updated_at") or payload["updated_at"]
+            run_id = str(uuid5(NAMESPACE_URL, f"nuic:{source_id}:{processing_status}:{updated_at}"))
+            self._request(
+                "POST",
+                f"{self.config.supabase_url}/rest/v1/source_processing_runs?on_conflict=run_id",
+                json={
+                    "run_id": run_id,
+                    "source_id": source_id,
+                    "status": str(processing_status),
+                    "stage": str(source.get("activation_status") or source.get("status") or processing_status),
+                    "index_version": source.get("index_version"),
+                    "error_message": (source.get("processing_result") or {}).get("error"),
+                    "details_json": source.get("processing_result") or {},
+                    "started_at": source.get("created_at") or updated_at,
+                    "completed_at": updated_at if str(processing_status).casefold() not in {"processing", "in_progress"} else None,
+                    "updated_at": updated_at,
+                },
+                headers={"Prefer": "resolution=merge-duplicates,return=minimal", "Content-Type": "application/json"},
+            )
+
+    def save_artifact(self, artifact: dict[str, Any]) -> None:
+        self._request(
+            "POST",
+            f"{self.config.supabase_url}/rest/v1/source_artifacts?on_conflict=object_path",
+            json=artifact,
+            headers={"Prefer": "resolution=merge-duplicates,return=minimal", "Content-Type": "application/json"},
+        )
+
+    def delete_source(self, source_id: str) -> None:
+        self._request("DELETE", f"{self.config.supabase_url}/rest/v1/sources?source_id=eq.{quote(source_id, safe='')}")
+
+    def read_bytes(self, object_path: str) -> bytes:
+        return self._request("GET", self._object_url(object_path)).content
+
+    def write_bytes(self, object_path: str, data: bytes, content_type: str | None = None, overwrite: bool = False) -> None:
+        if self.exists(object_path):
+            if self.read_bytes(object_path) == data:
+                return
+            if not overwrite:
+                raise StorageBackendError("Object already exists with different content.")
+        method = "PUT" if overwrite else "POST"
+        self._request(method, self._object_url(object_path), data=data, headers={"Content-Type": content_type or "application/octet-stream", "x-upsert": "true" if overwrite else "false"})
+
+    def exists(self, object_path: str) -> bool:
+        try:
+            self.read_bytes(object_path)
+            return True
+        except StorageBackendError:
+            return False
+
+    def delete_object(self, object_path: str) -> None:
+        self._request("DELETE", f"{self.config.supabase_url}/storage/v1/object/{quote(self.config.bucket, safe='')}", json={"prefixes": [safe_object_path(object_path)]}, headers={"Content-Type": "application/json"})
+
+    def list_objects(self, prefix: str) -> list[str]:
+        clean = safe_object_path(prefix)
+        response = self._request("POST", f"{self.config.supabase_url}/storage/v1/object/list/{quote(self.config.bucket, safe='')}", json={"prefix": clean, "limit": 1000, "offset": 0}, headers={"Content-Type": "application/json"})
+        return sorted(f"{clean}/{item['name']}" for item in response.json() if item.get("name"))
+
+    def pull_runtime_bundle(self, destination: Path) -> bool:
+        if not self.exists(RUNTIME_MANIFEST):
+            return False
+        manifest = json.loads(self.read_bytes(RUNTIME_MANIFEST))
+        files = manifest.get("files") or []
+        if not files:
+            raise StorageBackendError("The remote runtime manifest is empty.")
+        staged = destination.parent / f"{destination.name}.download-{os.getpid()}"
+        if staged.exists():
+            import shutil
+            shutil.rmtree(staged)
+        staged.mkdir(parents=True)
+        try:
+            for item in files:
+                relative = safe_object_path(str(item["path"]))
+                data = self.read_bytes(f"runtime/files/{relative}")
+                if sha256(data).hexdigest() != item["sha256"]:
+                    raise StorageBackendError("Downloaded runtime artifact failed SHA-256 validation.")
+                target = staged / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                _atomic_write(target, data)
+            for path in staged.rglob("*"):
+                if path.is_file():
+                    target = destination / path.relative_to(staged)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    os.replace(path, target)
+            return True
+        finally:
+            import shutil
+            shutil.rmtree(staged, ignore_errors=True)
+
+    def push_runtime_bundle(self, source: Path) -> dict[str, Any]:
+        existing: dict[str, Any] = {}
+        if self.exists(RUNTIME_MANIFEST):
+            existing = json.loads(self.read_bytes(RUNTIME_MANIFEST))
+        prior = {item["path"]: item for item in existing.get("files", [])}
+        files: list[dict[str, Any]] = []
+        for relative in _runtime_files(source):
+            data = (source / relative).read_bytes()
+            digest = sha256(data).hexdigest()
+            item = {"path": relative, "sha256": digest, "size": len(data), "content_type": mimetypes.guess_type(relative)[0] or "application/octet-stream"}
+            files.append(item)
+            if prior.get(relative, {}).get("sha256") != digest:
+                self.write_bytes(f"runtime/files/{relative}", data, item["content_type"], overwrite=True)
+        if not files:
+            raise StorageBackendError("Refusing to publish an empty runtime bundle.")
+        manifest = {"version": int(existing.get("version", 0)) + 1, "updated_at": _utc_now(), "files": files}
+        self.write_bytes(RUNTIME_MANIFEST, json.dumps(manifest, separators=(",", ":")).encode(), "application/json", overwrite=True)
+        self._request("POST", f"{self.config.supabase_url}/rest/v1/runtime_manifests?on_conflict=manifest_key", json={"manifest_key": "production", "version": manifest["version"], "manifest_json": manifest, "updated_at": manifest["updated_at"]}, headers={"Prefer": "resolution=merge-duplicates,return=minimal", "Content-Type": "application/json"})
+        return manifest
+
+    def usage(self) -> dict[str, int]:
+        sources = self.list_sources()
+        manifest = json.loads(self.read_bytes(RUNTIME_MANIFEST)) if self.exists(RUNTIME_MANIFEST) else {"files": []}
+        return {"object_count": len(manifest["files"]), "total_bytes": sum(int(item.get("size", 0)) for item in manifest["files"]), "source_count": len(sources)}
+
+    @contextmanager
+    def operation_lock(self, key: str):
+        from datetime import timedelta
+
+        lock_key = safe_object_path(key).replace("/", "-")
+        owner = str(uuid4())
+        now = datetime.now(timezone.utc)
+        # Expired owners cannot block a later deploy forever.
+        try:
+            self._request("DELETE", f"{self.config.supabase_url}/rest/v1/operation_locks?lock_key=eq.{quote(lock_key, safe='')}&expires_at=lt.{quote(now.isoformat(), safe='')}")
+            self._request("POST", f"{self.config.supabase_url}/rest/v1/operation_locks", json={"lock_key": lock_key, "owner_id": owner, "acquired_at": now.isoformat(), "expires_at": (now + timedelta(minutes=10)).isoformat()}, headers={"Content-Type": "application/json"})
+        except StorageBackendError as exc:
+            raise StorageBackendError("A durable storage operation is already in progress.") from exc
+        try:
+            yield
+        finally:
+            try:
+                self._request("DELETE", f"{self.config.supabase_url}/rest/v1/operation_locks?lock_key=eq.{quote(lock_key, safe='')}&owner_id=eq.{quote(owner, safe='')}")
+            except StorageBackendError:
+                pass
+
+
+def _runtime_files(root: Path) -> list[str]:
+    output: set[str] = set()
+    for value in RUNTIME_PATHS:
+        path = root / value
+        if path.is_file():
+            output.add(value)
+        elif path.is_dir():
+            output.update(item.relative_to(root).as_posix() for item in path.rglob("*") if item.is_file())
+    return sorted(output)
+
+
+def _atomic_write(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle, temporary = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(handle, "wb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def create_storage_backend(config: StorageConfig | None = None) -> StorageBackend:
+    selected = config or StorageConfig.from_sources()
+    if selected.mode == "local":
+        return LocalStorageBackend(selected.local_data_dir)
+    return SupabaseStorageBackend(selected)

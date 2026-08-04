@@ -90,6 +90,15 @@ def _library(service, identity):
     } for item in rows]
     st.dataframe(pd.DataFrame(table), hide_index=True, use_container_width=True)
     st.caption("Sources with incomplete legacy metadata remain available but are marked for administrator follow-up.")
+    usage = _safe(service.repository.storage_usage)
+    if usage:
+        total_mb = usage["total_bytes"] / 1024 / 1024
+        st.caption(
+            f"Storage: {total_mb:.1f} MB · {usage['object_count']} objects · "
+            f"{usage['source_count']} persisted source records"
+        )
+        if total_mb >= 800:
+            st.warning("Storage is approaching the conservative free-tier planning threshold. Review the Supabase dashboard before adding more sources.")
     if identity.role.value == "Viewer":
         return
     managed = [item for item in rows if not item["legacy_metadata_warning"]]

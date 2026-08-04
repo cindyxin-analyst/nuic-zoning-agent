@@ -5,6 +5,11 @@ import os
 import pytest
 
 
+# Offline tests must not inherit cloud persistence from a developer's .env.
+# Backend tests opt into mocked Supabase explicitly with monkeypatch.
+os.environ["NUIC_STORAGE_MODE"] = "local"
+
+
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     """Require explicit opt-in before tests call official live services."""
 

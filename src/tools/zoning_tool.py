@@ -72,7 +72,9 @@ def _load_registry() -> dict[str, Any]:
     Returns an empty backward-compatible structure when the registry
     file does not exist.
     """
-    if not ZONING_REGISTRY_FILE.exists():
+    from src.runtime_environment import runtime_project_root
+    registry_file = runtime_project_root() / "data" / "zoning_registry.json"
+    if not registry_file.exists():
         return {
             "plan_aliases": {},
             "subdistrict_aliases": {},
@@ -90,7 +92,7 @@ def _load_registry() -> dict[str, Any]:
         }
 
     try:
-        with ZONING_REGISTRY_FILE.open(
+        with registry_file.open(
             "r",
             encoding="utf-8",
         ) as file:

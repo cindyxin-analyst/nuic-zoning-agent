@@ -52,8 +52,10 @@ def _normalize_key(value: Any) -> str:
 
 
 def _load_registry() -> dict[str, Any]:
+    from src.runtime_environment import runtime_project_root
+    registry_path = runtime_project_root() / "data" / "zoning_registry.json"
     try:
-        with REGISTRY_PATH.open("r", encoding="utf-8") as file:
+        with registry_path.open("r", encoding="utf-8") as file:
             payload = json.load(file)
     except (OSError, json.JSONDecodeError) as exc:
         raise DocumentQAError("The local document registry could not be read.") from exc
