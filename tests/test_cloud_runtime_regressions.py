@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 
 import pytest
 import requests
@@ -13,6 +14,25 @@ from src.source_manager.repository import SourceManagerRepository
 from src.source_manager.permissions import SourceManagerIdentity
 from src.ui.pages import source_manager as source_manager_page
 from tests.test_storage_backend import MemorySupabase
+from src.runtime_environment import RuntimeBootstrapError
+
+
+def _publish_valid_runtime(backend, root):
+    registry = json.loads(open("data/zoning_registry.json", encoding="utf-8").read())
+    index_relative = "storage/source_manager/production_indexes/cloud/zoning_chunks.sqlite3"
+    index = root / index_relative
+    index.parent.mkdir(parents=True)
+    connection = sqlite3.connect(index)
+    connection.execute("CREATE VIRTUAL TABLE zoning_chunks USING fts5(document_id UNINDEXED, text)")
+    connection.execute("INSERT INTO zoning_chunks VALUES ('jersey_city_ldo', 'zoning')")
+    connection.commit(); connection.close()
+    registry.setdefault("source_manager", {})["production_index"] = {
+        "version": "cloud", "document_ids": [], "path": index_relative,
+    }
+    target = root / "data" / "zoning_registry.json"
+    target.parent.mkdir(parents=True)
+    target.write_text(json.dumps(registry), encoding="utf-8")
+    backend.push_runtime_bundle(root)
 
 
 def test_trusted_private_viewer_defaults_fail_closed(monkeypatch):
@@ -61,17 +81,13 @@ def test_cloud_public_and_trusted_operator_tab_sets(monkeypatch):
     ]
 
 
-def test_missing_cloud_manifest_uses_unpublished_canonical_metadata(tmp_path, monkeypatch):
+def test_missing_cloud_manifest_fails_closed_without_empty_runtime(tmp_path, monkeypatch):
     backend = MemorySupabase()
     cache = tmp_path / "runtime"
     monkeypatch.setenv("NUIC_CACHE_DIR", str(cache))
-    repository = SourceManagerRepository(storage_backend=backend)
-    diagnostics = repository.cloud_diagnostics()
-    assert diagnostics["persisted_source_count"] == 0
-    assert diagnostics["active_manifest_found"] is False
-    assert diagnostics["production_index_hydrated"] is False
-    assert diagnostics["bundled_seed_only"] is True
-    assert "source_manager" not in json.loads(repository.path.read_text(encoding="utf-8"))
+    with pytest.raises(RuntimeBootstrapError, match="active runtime manifest"):
+        SourceManagerRepository(storage_backend=backend)
+    assert not cache.exists()
     assert "runtime/manifest.json" not in backend.objects
 
 
@@ -89,6 +105,7 @@ def test_persisted_cloud_sources_merge_with_canonical_seed(tmp_path, monkeypatch
         "amendment_ids": [],
         "status": "active",
     }
+    _publish_valid_runtime(backend, tmp_path / "published")
     monkeypatch.setenv("NUIC_CACHE_DIR", str(tmp_path / "runtime"))
     repository = SourceManagerRepository(storage_backend=backend)
     documents = repository.load()["documents"]

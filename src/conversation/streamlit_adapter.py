@@ -348,14 +348,39 @@ def handle_property_followup_submission(message, session_state, repository=None,
         return None
     if session_state.get(PROCESSING_KEY):
         return None
+    # CurrentPropertyState is the sole Analyze -> Ask/Inquire hand-off.  The
+    # older conversation keys are projections retained for existing sessions.
+    from src.current_property_state import conversation_projection, load_current_property_state
+
+    current_property = load_current_property_state(session_state)
+    if current_property is not None:
+        if not current_property.lookup_ready:
+            session_state[ERROR_KEY] = "Analyze a property first."
+            return None
+        ensure_property_conversation_state(
+            conversation_projection(current_property), session_state
+        )
     repository = repository or get_session_repository(session_state)
     conversation_id = session_state.get(CONVERSATION_ID_KEY)
     session_id = session_state.get(SESSION_ID_KEY)
     if not conversation_id or not session_id:
-        raise ValueError("PROPERTY_STATE_NOT_READY")
+        session_state[ERROR_KEY] = "Analyze a property first."
+        return None
     state = repository.get(conversation_id, session_id=session_id)
     if state is None:
-        raise ValueError("CONVERSATION_NOT_FOUND")
+        session_state[ERROR_KEY] = "The current property conversation is unavailable. Analyze the property again."
+        return None
+    if current_property is not None:
+        visible_base = (current_property.base_zoning or {}).get("zone")
+        conversation_base = state.zoning_context.get("base_zoning")
+        if isinstance(conversation_base, dict):
+            conversation_base = conversation_base.get("zone")
+        if visible_base and conversation_base != visible_base:
+            logging.getLogger(__name__).error(
+                "Current property state synchronization invariant failed [base_zoning]."
+            )
+            session_state[ERROR_KEY] = "Internal property-state synchronization error"
+            return None
     message_id = message_id or uuid4().hex
     if any(item.get("message_id") == message_id for item in state.chat_history):
         return state

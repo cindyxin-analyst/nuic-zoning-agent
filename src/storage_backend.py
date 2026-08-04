@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from contextlib import contextmanager
+from contextlib import suppress
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
@@ -360,7 +361,7 @@ class SupabaseStorageBackend:
         files = manifest.get("files") or []
         if not files:
             raise StorageBackendError("The remote runtime manifest is empty.")
-        staged = destination.parent / f"{destination.name}.download-{os.getpid()}"
+        staged = destination.parent / f"{destination.name}.download-{os.getpid()}-{uuid4().hex[:8]}"
         if staged.exists():
             import shutil
             shutil.rmtree(staged)
@@ -374,14 +375,24 @@ class SupabaseStorageBackend:
                 data = self.read_bytes(object_path)
                 if sha256(data).hexdigest() != item["sha256"]:
                     raise StorageBackendError("Downloaded runtime artifact failed SHA-256 validation.")
+                if "size" in item and len(data) != int(item["size"]):
+                    raise StorageBackendError("Downloaded runtime artifact failed size validation.")
                 target = staged / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
-                _atomic_write(target, data)
-            for path in staged.rglob("*"):
-                if path.is_file():
-                    target = destination / path.relative_to(staged)
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    os.replace(path, target)
+                try:
+                    _atomic_write(target, data)
+                except OSError as exc:
+                    raise StorageBackendError(
+                        "Downloaded runtime artifact could not be written atomically."
+                    ) from exc
+            if destination.exists():
+                for path in staged.rglob("*"):
+                    if path.is_file():
+                        target = destination / path.relative_to(staged)
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        os.replace(path, target)
+            else:
+                os.replace(staged, destination)
             return True
         finally:
             import shutil
@@ -454,7 +465,12 @@ def _runtime_files(root: Path) -> list[str]:
 
 def _atomic_write(path: Path, data: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    handle, temporary = tempfile.mkstemp(prefix=path.name + ".", suffix=".tmp", dir=path.parent)
+    handle, temporary_name = tempfile.mkstemp(
+        prefix=f".{path.name}.",
+        suffix=".tmp",
+        dir=str(path.parent),
+    )
+    temporary = Path(temporary_name)
     try:
         with os.fdopen(handle, "wb") as stream:
             stream.write(data)
@@ -462,8 +478,8 @@ def _atomic_write(path: Path, data: bytes) -> None:
             os.fsync(stream.fileno())
         os.replace(temporary, path)
     finally:
-        if os.path.exists(temporary):
-            os.unlink(temporary)
+        with suppress(FileNotFoundError):
+            temporary.unlink()
 
 
 def create_storage_backend(config: StorageConfig | None = None) -> StorageBackend:

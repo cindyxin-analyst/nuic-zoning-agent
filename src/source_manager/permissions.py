@@ -42,7 +42,16 @@ class AdministratorContact:
 
 
 def _setting(name: str, default: str = "") -> str:
-    return os.environ.get(name, default).strip()
+    value: object = default
+    try:
+        import streamlit as st
+        if name in st.secrets:
+            value = st.secrets[name]
+    except Exception:
+        pass
+    if name in os.environ:
+        value = os.environ[name]
+    return str(value).strip()
 
 
 def _enabled(name: str, default: bool = False) -> bool:
@@ -119,7 +128,11 @@ def resolve_current_user(
     """
     mode = auth_mode()
     environment = environment_name()
-    if environment == "production" and _enabled("NUIC_TRUST_PRIVATE_APP_VIEWERS"):
+    if (
+        environment == "production"
+        and _enabled("NUIC_TRUST_PRIVATE_APP_VIEWERS")
+        and _enabled("SOURCE_MANAGER_ENABLED", True)
+    ):
         return SourceManagerIdentity(
             authenticated_user_id or "trusted-private-app-viewer",
             authenticated_display_name or "Private app operator",
@@ -210,12 +223,24 @@ def auth_diagnostic(identity: SourceManagerIdentity) -> dict[str, str]:
         "Auth Mode": identity.auth_mode,
         "Local Bootstrap Enabled": "Yes" if identity.is_local_bootstrap else "No",
         "Trusted Private-App Viewer": "Yes" if identity.is_trusted_private_viewer else "No",
+        "Trust Private Viewers Configured": "Yes" if _enabled("NUIC_TRUST_PRIVATE_APP_VIEWERS") else "No",
+        "Source Manager Enabled": "Yes" if _enabled("SOURCE_MANAGER_ENABLED", True) else "No",
         "Resolved User": identity.display_name,
         "Resolved Role": identity.role.value,
         "Access Decision": "Allowed" if identity.role in {
             SourceManagerRole.SOURCE_MANAGER, SourceManagerRole.SYSTEM_ADMINISTRATOR
         } else "Denied",
     }
+
+
+def capability_names(identity: SourceManagerIdentity) -> tuple[str, ...]:
+    public = ("view_library", "add_source")
+    if identity.role is SourceManagerRole.VIEWER:
+        return public
+    return public + (
+        "review_queue", "verification_and_testing", "view_audit_history",
+        "activate_source", "deactivate_source",
+    )
 
 
 def auth_configuration_errors() -> tuple[str, ...]:

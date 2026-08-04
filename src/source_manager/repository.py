@@ -35,24 +35,18 @@ class SourceManagerRepository:
         self.bundled_seed_only = False
         self.persisted_source_count = 0
         if self.storage_backend.mode == "supabase" and requested_path.resolve() == DEFAULT_REGISTRY_PATH.resolve():
-            config = StorageConfig.from_sources()
-            runtime_root = config.cache_dir.resolve()
-            runtime_root.mkdir(parents=True, exist_ok=True)
+            from src.runtime_environment import prepare_cloud_runtime
+            config = getattr(self.storage_backend, "config", None) or StorageConfig.from_sources()
+            if os.environ.get("NUIC_CACHE_DIR"):
+                from dataclasses import replace
+                config = replace(config, cache_dir=Path(os.environ["NUIC_CACHE_DIR"]))
+            runtime_root, manifest = prepare_cloud_runtime(self.storage_backend, config)
             self.path = runtime_root / "data" / "zoning_registry.json"
-            try:
-                restored = self.storage_backend.pull_runtime_bundle(runtime_root)
-            except StorageBackendError:
-                if not self.path.is_file():
-                    raise
-                self.degraded_mode = True
-                restored = True
-            if not restored:
-                self.cloud_initialized = False
-                self.bundled_seed_only = True
-                self._write_bundled_seed(self.path)
+            self.runtime_manifest = manifest
             self._merge_persisted_sources()
         else:
             self.path = requested_path
+            self.runtime_manifest = None
 
     def _push_seed_runtime(self, runtime_root: Path) -> None:
         self.storage_backend.push_runtime_bundle(runtime_root)
@@ -110,6 +104,13 @@ class SourceManagerRepository:
             "active_manifest_found": self.cloud_initialized if self.storage_backend.mode == "supabase" else True,
             "production_index_hydrated": bool(index_path and index_path.is_file() and index_path.stat().st_size > 0),
             "active_index_version": production.get("version"),
+            "runtime_version": (self.runtime_manifest or {}).get("version"),
+            "registry_path": str(self.path),
+            "source_manager_root": str(self.path.parent.parent / "storage/source_manager"),
+            "staging_root": str(self.path.parent.parent / "storage/source_manager/staging"),
+            "artifact_root": str(self.path.parent.parent / "storage/source_manager/artifacts"),
+            "operation_error_path": str(self.path.parent.parent / "storage/source_manager/operation_errors.jsonl"),
+            "active_index_path": str(index_path) if index_path else None,
             "bundled_seed_only": self.bundled_seed_only,
         }
 
@@ -147,7 +148,16 @@ class SourceManagerRepository:
                         source.setdefault("document_id", document_id)
                         with self.storage_backend.operation_lock(f"sources/{document_id}"):
                             artifacts = self._persist_source_objects(document_id, source, registry)
-                            self.storage_backend.save_source(source)
+                            durable_source = deepcopy(source)
+                            durable_source.pop("local_path", None)
+                            durable_source.pop("stored_file_path", None)
+                            original = next(
+                                (item for item in artifacts if item.get("artifact_type") == "original"),
+                                None,
+                            )
+                            if original:
+                                durable_source["storage_object_path"] = original["object_path"]
+                            self.storage_backend.save_source(durable_source)
                             for artifact in artifacts:
                                 self.storage_backend.save_artifact(artifact)
                 self.storage_backend.push_runtime_bundle(self.path.parent.parent)

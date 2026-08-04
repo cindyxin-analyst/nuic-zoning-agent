@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import os
 import re
 from urllib.parse import urlsplit
 from uuid import uuid4
@@ -8,9 +9,10 @@ from uuid import uuid4
 import pandas as pd
 import streamlit as st
 
+from src.current_property_state import load_current_property_state
 from src.schemas.source_manager import ManagedRegulatorySource, SourceStatus
 from src.source_manager.errors import human_friendly_error
-from src.source_manager.permissions import SourceManagerIdentity, resolve_current_user
+from src.source_manager.permissions import SourceManagerIdentity, auth_diagnostic, capability_names, resolve_current_user
 from src.source_manager.service import SourceManagerService
 
 
@@ -53,9 +55,34 @@ def render_source_manager_page() -> None:
         st.warning("An administrator must confirm that Streamlit app access remains private while trusted operator mode is enabled.")
     else:
         st.caption("Public source upload is available. Uploads remain isolated to this browser session while processing.")
-    service = SourceManagerService()
+        if identity.role.value == "Viewer":
+            diagnostic = auth_diagnostic(identity)
+            st.info(
+                "Viewer access: trusted private-app mode is disabled, the environment is not production, "
+                "Source Manager is disabled, or the authenticated identity is not allowlisted. "
+                f"Environment: {diagnostic['Environment']}."
+            )
+    try:
+        service = SourceManagerService()
+    except Exception as exc:
+        from src.runtime_environment import RuntimeBootstrapError
+        if isinstance(exc, RuntimeBootstrapError):
+            reference = uuid4().hex[:12]
+            import logging
+            logging.getLogger(__name__).error(
+                "Cloud runtime bootstrap failed [%s], missing=%s",
+                reference, exc.filename or "unknown",
+            )
+            missing = f" Missing file: {exc.filename}." if exc.filename else ""
+            st.error(
+                "Cloud Source Store runtime could not be hydrated and validated. "
+                f"Run or verify the migration/bootstrap process.{missing} Error reference: {reference}"
+            )
+            return
+        raise
     diagnostics = _safe(service.repository.cloud_diagnostics)
     if diagnostics:
+        property_state = load_current_property_state(st.session_state)
         if diagnostics["storage_mode"] == "supabase" and (
             not diagnostics["active_manifest_found"]
             or diagnostics["persisted_source_count"] == 0
@@ -67,7 +94,12 @@ def render_source_manager_page() -> None:
             st.json({
                 **diagnostics,
                 "current_role": identity.role.value,
-                "capabilities": "full" if identity.role.value != "Viewer" else "public",
+                "capabilities": list(capability_names(identity)),
+                "deployed_commit_sha": os.environ.get("COMMIT_SHA") or os.environ.get("GIT_COMMIT") or "unavailable",
+                "current_property_state_present": property_state is not None,
+                "lookup_ready": bool(property_state and property_state.lookup_ready),
+                "rules_ready": bool(property_state and property_state.rules_ready),
+                "feasibility_ready": bool(property_state and property_state.feasibility_ready),
             })
     _render_source_manager_workspace(service, identity)
 

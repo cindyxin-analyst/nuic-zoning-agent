@@ -6,8 +6,21 @@ import json
 from pathlib import Path
 import re
 import traceback
+import tempfile
 
 ERROR_LOG_PATH = Path("storage/source_manager/operation_errors.jsonl")
+
+
+def operation_error_path() -> Path:
+    try:
+        from src.storage_backend import StorageConfig
+        config = StorageConfig.from_sources()
+        if config.mode == "supabase":
+            from src.runtime_environment import runtime_project_root
+            return runtime_project_root() / "storage/source_manager/operation_errors.jsonl"
+    except Exception:
+        return Path(tempfile.gettempdir()) / "nuic-agent" / "diagnostics" / "operation_errors.jsonl"
+    return ERROR_LOG_PATH
 
 
 def _redact(value: str) -> str:
@@ -21,8 +34,9 @@ def record_operation_error(exc: Exception, *, operation: str = "source_manager_o
              "exception_type": type(exc).__name__, "safe_message": getattr(exc, "public_message", "The source operation could not be completed."),
              "internal_traceback": _redact("".join(traceback.format_exception(type(exc), exc, exc.__traceback__))),
              "timestamp": datetime.now(timezone.utc).isoformat(), "actor": actor}
-    ERROR_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with ERROR_LOG_PATH.open("a", encoding="utf-8") as stream:
+    target = operation_error_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("a", encoding="utf-8") as stream:
         stream.write(json.dumps(entry, ensure_ascii=False) + "\n")
     return reference
 

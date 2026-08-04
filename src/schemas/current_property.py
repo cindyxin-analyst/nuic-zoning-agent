@@ -11,6 +11,7 @@ class CurrentPropertyState(BaseModel):
 
     normalized_address: str
     property_record: dict[str, Any] = Field(default_factory=dict)
+    parcel_context: dict[str, Any] = Field(default_factory=dict)
     property_context: dict[str, Any] = Field(default_factory=dict)
     zoning_context: dict[str, Any]
     base_zoning: dict[str, Any] = Field(default_factory=dict)
@@ -20,4 +21,8 @@ class CurrentPropertyState(BaseModel):
     applicable_documents: list[dict[str, Any]] = Field(default_factory=list)
     development_analysis: dict[str, Any] | None = None
     unresolved_checks: list[str] = Field(default_factory=list)
+    raw_resolved_zoning_context: dict[str, Any] = Field(default_factory=dict)
+    lookup_ready: bool = False
+    rules_ready: bool = False
+    feasibility_ready: bool = False
     resolved_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

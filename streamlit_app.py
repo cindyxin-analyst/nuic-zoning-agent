@@ -30,6 +30,14 @@ from src.document_search import (
     search_within_document,
 )
 from src.calculations.development_scenario_calculator import calculate_development_scenario
+from src.current_property_state import (
+    CURRENT_PROPERTY_STATE_KEY,
+    attach_development_analysis,
+    build_current_property_state,
+    conversation_projection,
+    load_current_property_state,
+    store_current_property_state,
+)
 from src.schemas.development_scenario import (
     DevelopmentScenarioAssumptions,
     DevelopmentScenarioInputs,
@@ -77,7 +85,6 @@ DEVELOPMENT_ANALYSIS_SECTIONS = (
 LOGGER = logging.getLogger(__name__)
 SCENARIO_FORM_KEY = "development_scenario_assumptions_form"
 PROPERTY_CONVERSATION_STATE_KEY = "property_conversation_state"
-CURRENT_PROPERTY_STATE_KEY = "current_property_state"
 SCENARIO_ASSUMPTIONS_STATE_KEY = "development_scenario_assumptions"
 SCENARIO_RESULT_STATE_KEY = "development_scenario_result"
 SCENARIO_PROPERTY_CONTEXT_KEY = "development_scenario_property_context"
@@ -171,19 +178,7 @@ def _clear_property_specific_state() -> None:
 def _build_current_property_state(
     address: str, result: dict[str, Any]
 ) -> dict[str, Any]:
-    from src.schemas.current_property import CurrentPropertyState
-
-    return CurrentPropertyState(
-        normalized_address=result["location"].get("matched_address") or address,
-        property_record=result.get("location", {}),
-        property_context=result,
-        zoning_context=result,
-        base_zoning=result.get("base_zoning", {}),
-        redevelopment_plan=result.get("redevelopment_plan", {}),
-        applicable_overlays=result.get("overlays", []),
-        historic_context=result.get("historic_district"),
-        unresolved_checks=result.get("warnings", []),
-    ).model_dump(mode="json")
+    return build_current_property_state(address, result).model_dump(mode="json")
 
 
 def clear_development_scenario_state() -> None:
@@ -521,12 +516,19 @@ def render_supporting_sources(answer: dict[str, Any]) -> None:
 
 def render_property_qa(result: dict[str, Any]) -> None:
     """Render the unified Phase 15 property Q&A panel."""
-    current = st.session_state.get(CURRENT_PROPERTY_STATE_KEY)
-    if not current:
-        st.warning("Analyze this property before asking a property-specific question.")
-        return
-    result = current["zoning_context"]
     st.header("Ask About This Property")
+    current = load_current_property_state(st.session_state)
+    if not current or not current.lookup_ready:
+        st.warning("Analyze a property first")
+        st.button("Ask", disabled=True, use_container_width=True, key="property_qa_disabled")
+        return
+    result = current.zoning_context
+    visible_base = (current.base_zoning or {}).get("zone")
+    qa_base = (result.get("base_zoning") or {}).get("zone")
+    if visible_base != qa_base:
+        LOGGER.error("Current property state synchronization invariant failed [base_zoning].")
+        st.error("Internal property state synchronization error. Run Analyze Property again.")
+        return
     st.caption(
         "Ask one zoning question. The app automatically selects applicable base zoning, "
         "redevelopment plan, overlay, and historic sources from the resolved property context."
@@ -584,9 +586,9 @@ def render_property_qa(result: dict[str, Any]) -> None:
                         st.session_state["development_analysis"] = (
                             response.development_analysis.model_dump(mode="json")
                         )
-                        if current:
-                            current["development_analysis"] = st.session_state["development_analysis"]
-                            st.session_state[CURRENT_PROPERTY_STATE_KEY] = current
+                        attach_development_analysis(
+                            st.session_state, st.session_state["development_analysis"]
+                        )
                         st.session_state.pop("property_answer", None)
                         st.session_state.pop("base_zoning_analysis", None)
                     elif response.response_type == "regulatory_route_unresolved":
@@ -1335,8 +1337,12 @@ def render_property_conversation_section(analysis: dict[str, Any] | None) -> Non
         validate_conversation_state_readiness,
     )
 
-    if analysis:
-        ensure_property_conversation_state(analysis, st.session_state)
+    current_property = load_current_property_state(st.session_state)
+    conversation_analysis = analysis or (
+        conversation_projection(current_property) if current_property and current_property.lookup_ready else None
+    )
+    if conversation_analysis:
+        ensure_property_conversation_state(conversation_analysis, st.session_state)
     with st.container(key="property_conversation_inline_container"):
         st.header("Inquire About This Property")
         st.caption("Ask a follow-up about the current property or change a planning assumption.")
@@ -1350,10 +1356,11 @@ def render_property_conversation_section(analysis: dict[str, Any] | None) -> Non
 
         state = load_canonical_state(st.session_state)
         readiness = validate_conversation_state_readiness(state)
-        conversation_ready = (
-            readiness["property_context_ready"]
-            and readiness["regulatory_context_ready"]
-        )
+        conversation_ready = bool(current_property and current_property.lookup_ready)
+        if current_property and not current_property.rules_ready:
+            st.info("Property lookup is ready; detailed regulatory rule extraction is still pending.")
+        if not conversation_ready:
+            st.warning("Property lookup is not ready. Analyze an address with at least one zoning or historic context result.")
         with st.form("property_followup_inline_form", clear_on_submit=True):
             manual_prompt = st.text_input(
                 "Ask a follow-up or change a planning assumption",
@@ -1362,6 +1369,14 @@ def render_property_conversation_section(analysis: dict[str, Any] | None) -> Non
             )
             submitted = st.form_submit_button("Send", disabled=not conversation_ready)
         prompt = selected_prompt or (manual_prompt if submitted else None)
+        if prompt:
+            requires_feasibility = any(
+                token in prompt.casefold()
+                for token in ("build more", "parking", "best value", "include affordable", "units")
+            )
+            if requires_feasibility and not current_property.feasibility_ready:
+                st.warning("This question requires completed feasibility scenarios; the property lookup remains available for zoning follow-ups.")
+                prompt = None
         if prompt:
             try:
                 with st.spinner("Analyzing this property follow-up..."):
@@ -2283,8 +2298,6 @@ def main() -> None:
         if not address.strip():
             st.error("Enter a Jersey City property address before starting the analysis.")
         else:
-            if address != st.session_state.get("analyzed_address"):
-                _clear_property_specific_state()
             try:
                 with st.spinner("Matching the address and checking Jersey City GIS layers..."):
                     result = retrieve_live_zoning_context(address)
@@ -2296,14 +2309,19 @@ def main() -> None:
                     "Please try again later."
                 )
             else:
-                st.session_state["zoning_result"] = result
-                st.session_state["analyzed_address"] = address
-                st.session_state[CURRENT_PROPERTY_STATE_KEY] = (
-                    _build_current_property_state(address, result)
+                normalized_address = (
+                    (result.get("location") or {}).get("matched_address") or address
+                )
+                previous = load_current_property_state(st.session_state)
+                if previous and previous.normalized_address != normalized_address:
+                    _clear_property_specific_state()
+                st.session_state["analyzed_address"] = normalized_address
+                store_current_property_state(
+                    st.session_state, build_current_property_state(address, result)
                 )
 
-    current_property = st.session_state.get(CURRENT_PROPERTY_STATE_KEY)
-    result = current_property.get("zoning_context") if current_property else None
+    current_property = load_current_property_state(st.session_state)
+    result = current_property.zoning_context if current_property else None
     if result:
         analyzed_address = st.session_state.get(
             "analyzed_address", result["location"]["input_address"]
@@ -2313,7 +2331,7 @@ def main() -> None:
         render_zoning_context(result)
         render_property_qa(result)
         render_property_conversation_section(
-            st.session_state.get("development_analysis")
+            current_property.development_analysis
         )
         render_deep_analysis(result, analyzed_address)
         render_raw_matches(result)
