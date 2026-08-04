@@ -14,6 +14,11 @@ from src.current_property_state import (
 )
 from src.conversation.streamlit_adapter import handle_property_followup_submission
 from src.runtime_context import get_runtime_context
+from src.schemas.property import ZoningRecord
+from src.schemas.development_analysis import DevelopmentFinding
+from src.services.development_analysis_service import _public_confidence_assessment
+from src.property_question_topics import is_development_analysis_question
+from src.conversation.service import handle_base_zoning_question
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -77,3 +82,79 @@ def test_application_runtime_exposes_one_existing_active_index():
     assert runtime.hydrated and runtime.manifest_valid
     assert runtime.active_index_path
     assert Path(runtime.active_index_path).is_file()
+
+
+@pytest.mark.parametrize("question", [
+    "What can I build here?", "What can be built here?",
+    "What is the development potential?", "Show the buildable envelope.",
+    "What development is permitted here?",
+])
+def test_all_buildable_questions_route_before_general_qa(question):
+    assert is_development_analysis_question(question)
+
+
+def test_inquire_base_zoning_uses_public_presenter_without_raw_payload():
+    from src.conversation.streamlit_adapter import ensure_property_conversation_state, load_canonical_state
+    session = {}
+    state = _r1_state()
+    store_current_property_state(session, state)
+    ensure_property_conversation_state({
+        **state.raw_zoning_context,
+        "normalized_address": state.normalized_address,
+        "property_context": state.property_record,
+        "zoning_context": state.raw_zoning_context,
+    }, session)
+    answer = handle_base_zoning_question(load_canonical_state(session), "What is the base zoning?")
+    assert "R-1 Neighborhood Housing District" in answer
+    assert "No redevelopment plan was detected" in answer
+    for forbidden in ("{", "'location':", "internal reference hidden", "layer_matches"):
+        assert forbidden not in answer
+
+
+def test_cross_property_fingerprint_discards_stale_scenarios():
+    session = {}
+    state_a = _r1_state().model_copy(update={
+        "development_scenarios": {"maximum_by_right": {"unit_range": [12, 14]}},
+        "current_scenario_fingerprint": "address-a",
+        "development_options_fingerprint": "address-a",
+        "feasibility_ready": True,
+    })
+    store_current_property_state(session, state_a)
+    restored = load_current_property_state(session)
+    assert restored.development_scenarios == {}
+    assert restored.feasibility_ready is False
+    assert "12" not in str(restored.model_dump(mode="json"))
+
+
+def test_base_zone_confidence_never_claims_controlling_rdp():
+    finding = DevelopmentFinding(
+        category="maximum_stories", finding="Three stories.", status="permitted",
+        confidence="high", rule_verified=True, source_ids=["ldo"],
+    )
+    assessment = _public_confidence_assessment(
+        zoning=ZoningRecord(base_zone="R-1"), controlling_rdp=None,
+        bundle_error=None, findings=[finding], missing=[], calculations={}, blocked=False,
+    )
+    reasons = " ".join(assessment.public_reasons)
+    assert "base zoning district was verified as R-1" in reasons
+    assert "No redevelopment plan was detected" in reasons
+    assert "controlling redevelopment-plan" not in reasons
+
+
+def test_ask_development_route_reuses_canonical_phase16_without_lookup(monkeypatch):
+    import src.unified_property_question as unified
+    from tests.test_property_question_development_analysis import _analysis
+
+    monkeypatch.setattr(
+        unified, "generate_development_analysis",
+        lambda _address: pytest.fail("canonical Phase 16 must prevent a second address lookup"),
+    )
+    response = unified.answer_unified_property_question(
+        address="130 Central Ave, Jersey City",
+        question="What can I build here?",
+        development_analysis=_analysis(),
+    )
+    assert response.response_type == "development_analysis"
+    assert response.development_analysis.analysis_title == "Preliminary Development Analysis"
+    source = (ROOT / "streamlit_app.py").read_text(encoding="utf-8")
+    assert '"Render Phase 16 inside the unified property Answer region."' not in source

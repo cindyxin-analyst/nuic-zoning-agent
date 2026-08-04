@@ -183,6 +183,8 @@ def ensure_property_conversation_state(analysis, session_state):
             if analysis.get(key) is not None
         }
     )
+    if analysis.get("property_fingerprint"):
+        property_context["property_fingerprint"] = analysis["property_fingerprint"]
     analysis_fingerprint = fingerprint(property_context)
     if existing and not property_context_changed(existing, analysis_fingerprint):
         if not existing.baseline_development_analysis:

@@ -12,6 +12,7 @@ from src.schemas.property_question_response import (
     PropertyQuestionResponse,
     QuestionResponseType,
 )
+from src.schemas.development_analysis import DevelopmentAnalysis
 from src.services.development_analysis_service import (
     compose_preliminary_development_analysis,
     generate_development_analysis,
@@ -50,6 +51,7 @@ def answer_unified_property_question(
     question: str,
     intent_override: str | None = None,
     zoning_context: dict[str, Any] | None = None,
+    development_analysis: dict[str, Any] | DevelopmentAnalysis | None = None,
 ) -> PropertyQuestionResponse:
     reset_evidence_concept_audit()
     reset_shadow_difference()
@@ -62,6 +64,19 @@ def answer_unified_property_question(
         "address": address,
         "classified_topics": classify_question_topics(question),
     }
+    # Intent selection precedes general-QA context validation. A canonical
+    # Phase 16 result is already scoped to this property and must never be
+    # replaced by a second address lookup.
+    if intent == "development_analysis" and development_analysis is not None:
+        analysis = compose_preliminary_development_analysis(
+            DevelopmentAnalysis.model_validate(development_analysis), question
+        )
+        return PropertyQuestionResponse(
+            response_type="development_analysis",
+            **common,
+            development_analysis=analysis,
+            supporting_sources=analysis.sources,
+        )
     if zoning_context is None:
         property_record, zoning_record = resolve_property_zoning(address)
     else:

@@ -3,9 +3,15 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from hashlib import sha256
+import json
 from typing import Any, MutableMapping
 
-from src.schemas.current_property import CurrentPropertyState
+from src.schemas.current_property import CurrentPropertyState, PropertyQuestionContext
+
+
+class PropertyStateSynchronizationError(RuntimeError):
+    pass
 
 
 CURRENT_PROPERTY_STATE_KEY = "current_property_state"
@@ -51,10 +57,13 @@ def build_current_property_state(address: str, result: dict[str, Any]) -> Curren
             )) or legacy_supported_analysis
         )
     )
+    normalized_address = location.get("matched_address") or address
+    parcel = deepcopy(result.get("parcel") or result.get("parcel_context") or {})
+    fingerprint = property_fingerprint(normalized_address, location, parcel, result)
     return CurrentPropertyState(
-        normalized_address=location.get("matched_address") or address,
+        normalized_address=normalized_address,
         property_record=location,
-        parcel_context=deepcopy(result.get("parcel") or result.get("parcel_context") or {}),
+        parcel_context=parcel,
         property_context=deepcopy(result),
         raw_zoning_context=deepcopy(result),
         base_zoning=base,
@@ -73,6 +82,13 @@ def build_current_property_state(address: str, result: dict[str, Any]) -> Curren
         lookup_ready=lookup_ready,
         rules_ready=rules_ready,
         feasibility_ready=feasibility_ready,
+        property_fingerprint=fingerprint,
+        development_analysis_fingerprint=fingerprint if analysis else None,
+        development_options_fingerprint=fingerprint if scenarios else None,
+        current_scenario_fingerprint=fingerprint if scenarios else None,
+        planning_assumptions_fingerprint=fingerprint if analysis and analysis.get("planning_assumptions") else None,
+        calculations_fingerprint=fingerprint if analysis and analysis.get("calculations") else None,
+        conversation_context_fingerprint=fingerprint,
     )
 
 
@@ -86,7 +102,30 @@ def store_current_property_state(session: MutableMapping[str, Any], state: Curre
 
 def load_current_property_state(session: MutableMapping[str, Any]) -> CurrentPropertyState | None:
     payload = session.get(CURRENT_PROPERTY_STATE_KEY)
-    return CurrentPropertyState.model_validate(payload) if payload else None
+    state = CurrentPropertyState.model_validate(payload) if payload else None
+    if state and state.property_fingerprint:
+        invalid_analysis = bool(
+            state.development_analysis
+            and state.development_analysis_fingerprint != state.property_fingerprint
+        )
+        invalid_scenarios = bool(
+            state.development_scenarios
+            and state.current_scenario_fingerprint != state.property_fingerprint
+        )
+        if invalid_analysis or invalid_scenarios:
+            state = state.model_copy(update={
+                "development_analysis": None if invalid_analysis else state.development_analysis,
+                "development_scenarios": {},
+                "feasibility_ready": False,
+                "missing_feasibility_inputs": ["scenarios recalculated for the current property"],
+                "development_analysis_fingerprint": None if invalid_analysis else state.development_analysis_fingerprint,
+                "development_options_fingerprint": None,
+                "current_scenario_fingerprint": None,
+                "planning_assumptions_fingerprint": None,
+                "calculations_fingerprint": None,
+            })
+            store_current_property_state(session, state)
+    return state
 
 
 def attach_development_analysis(session: MutableMapping[str, Any], analysis: dict[str, Any]) -> CurrentPropertyState:
@@ -118,6 +157,11 @@ def attach_development_analysis(session: MutableMapping[str, Any], analysis: dic
         "feasibility_ready": feasibility_ready,
         "missing_rule_inputs": [] if rules_ready else ["source-supported core zoning rules"],
         "missing_feasibility_inputs": [] if feasibility_ready else _missing_feasibility_inputs(state.parcel_context, extracted_rules, scenarios),
+        "development_analysis_fingerprint": state.property_fingerprint,
+        "development_options_fingerprint": state.property_fingerprint if scenarios else None,
+        "current_scenario_fingerprint": state.property_fingerprint if scenarios else None,
+        "planning_assumptions_fingerprint": state.property_fingerprint if analysis.get("planning_assumptions") else None,
+        "calculations_fingerprint": state.property_fingerprint if analysis.get("calculations") else None,
     })
     store_current_property_state(session, updated)
     return updated
@@ -126,6 +170,7 @@ def attach_development_analysis(session: MutableMapping[str, Any], analysis: dic
 def conversation_projection(state: CurrentPropertyState) -> dict[str, Any]:
     analysis = deepcopy(state.development_analysis or {})
     projection = {
+        "property_fingerprint": state.property_fingerprint,
         "normalized_address": state.normalized_address,
         "property_context": deepcopy(state.property_context),
         "zoning_context": deepcopy(state.zoning_context),
@@ -151,22 +196,49 @@ def conversation_projection(state: CurrentPropertyState) -> dict[str, Any]:
     return projection
 
 
-def build_property_question_context(state: CurrentPropertyState) -> dict[str, Any]:
+def build_property_question_context(state: CurrentPropertyState) -> PropertyQuestionContext:
     """Build the only Ask context and enforce the UI/QA zoning invariant."""
-    context = deepcopy(state.raw_zoning_context)
-    context["base_zoning"] = deepcopy(state.base_zoning)
-    context["redevelopment_plan"] = deepcopy(state.redevelopment_plan)
-    context["applicable_overlays"] = list(state.applicable_overlays)
-    context["overlays"] = list(state.applicable_overlays)
-    context["historic_context"] = deepcopy(state.historic_context)
-    context["historic_district"] = deepcopy(state.historic_context)
-    context["applicable_documents"] = deepcopy(state.applicable_documents)
-    context["verified_rules"] = deepcopy(state.extracted_rules)
-    qa_base = (context.get("base_zoning") or {}).get("zone")
+    base = state.base_zoning
+    if hasattr(base, "model_dump"):
+        base = base.model_dump(mode="json")
+    elif not isinstance(base, dict) and hasattr(base, "__dataclass_fields__"):
+        from dataclasses import asdict
+        base = asdict(base)
+    base = base if isinstance(base, dict) else {}
+    context = PropertyQuestionContext(
+        base_zone=base.get("zone"),
+        base_zone_name=base.get("name"),
+        redevelopment_plan=deepcopy(state.redevelopment_plan),
+        overlays=deepcopy(state.applicable_overlays),
+        historic_context=deepcopy(state.historic_context),
+        applicable_documents=deepcopy(state.applicable_documents),
+        extracted_rules=deepcopy(state.extracted_rules),
+        parcel_context=deepcopy(state.parcel_context),
+        normalized_address=state.normalized_address,
+        raw_zoning_context=deepcopy(state.raw_zoning_context),
+    )
+    qa_base = context.base_zone
     visible_base = (state.base_zoning or {}).get("zone")
     if qa_base != visible_base:
-        raise ValueError("Internal property-state synchronization error")
+        raise PropertyStateSynchronizationError("Internal property-state synchronization error")
     return context
+
+
+def property_fingerprint(address, property_record, parcel_context, zoning_context) -> str:
+    zoning = {
+        "base_zoning": zoning_context.get("base_zoning"),
+        "redevelopment_plan": zoning_context.get("redevelopment_plan"),
+        "overlays": zoning_context.get("overlays") or zoning_context.get("applicable_overlays"),
+        "historic": zoning_context.get("historic_district") or zoning_context.get("historic_context"),
+    }
+    payload = {
+        "normalized_address": str(address).strip().casefold(),
+        "block": parcel_context.get("block") or property_record.get("block"),
+        "lot": parcel_context.get("lot") or property_record.get("lot"),
+        "property_record_id": property_record.get("property_id") or property_record.get("id"),
+        "zoning": zoning,
+    }
+    return sha256(json.dumps(payload, sort_keys=True, default=str).encode("utf-8")).hexdigest()
 
 
 def ensure_rules_ready(
@@ -188,7 +260,7 @@ def ensure_rules_ready(
         runtime = get_runtime_context()
         if not runtime.hydrated:
             raise RuntimeError("active regulatory index is not hydrated")
-        context = build_property_question_context(state)
+        context = build_property_question_context(state).as_demo_result()
         property_record, zoning_record = property_context_from_demo_result(
             context, address=state.normalized_address
         )

@@ -55,6 +55,8 @@ def classify_question_topics(question: str) -> list[PropertyQuestionTopic]:
         r"\bwhat\s+can\s+be\s+built\b|"
         r"\bwhat\s+could\s+be\s+developed\b|"
         r"\bdevelopment (potential|feasibility|analysis|options|envelope)\b|"
+        r"\bshow (?:the )?buildable envelope\b|"
+        r"\bwhat development is permitted here\b|"
         r"\bpreliminary development (analysis|envelope)\b|"
         r"\bhow many units might fit\b|"
         r"\bby right potential\b|"

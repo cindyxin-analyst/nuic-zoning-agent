@@ -6,6 +6,45 @@ from typing import Any
 from pydantic import BaseModel, Field, computed_field
 
 
+class PropertyQuestionContext(BaseModel):
+    """The single typed projection consumed by every property-answer route."""
+
+    base_zone: str | None = None
+    base_zone_name: str | None = None
+    redevelopment_plan: Any = None
+    overlays: list[Any] = Field(default_factory=list)
+    historic_context: Any = None
+    applicable_documents: list[dict[str, Any]] = Field(default_factory=list)
+    extracted_rules: dict[str, Any] = Field(default_factory=dict)
+    parcel_context: dict[str, Any] = Field(default_factory=dict)
+    normalized_address: str
+    raw_zoning_context: dict[str, Any] = Field(default_factory=dict, exclude=True)
+
+    def __getitem__(self, key: str) -> Any:
+        """Read-only compatibility for callers migrating from the old dict."""
+        if key == "base_zoning":
+            return {"zone": self.base_zone, "name": self.base_zone_name}
+        return self.as_demo_result()[key]
+
+    def as_demo_result(self) -> dict[str, Any]:
+        result = dict(self.raw_zoning_context)
+        result["location"] = {
+            **(result.get("location") or {}),
+            "input_address": self.normalized_address,
+            "matched_address": self.normalized_address,
+        }
+        result["base_zoning"] = {"zone": self.base_zone, "name": self.base_zone_name}
+        result["redevelopment_plan"] = self.redevelopment_plan or {"plan": None}
+        result["overlays"] = list(self.overlays)
+        result["applicable_overlays"] = list(self.overlays)
+        result["historic_district"] = self.historic_context
+        result["historic_context"] = self.historic_context
+        result["applicable_documents"] = list(self.applicable_documents)
+        result["verified_rules"] = dict(self.extracted_rules)
+        result["parcel"] = dict(self.parcel_context)
+        return result
+
+
 class CurrentPropertyState(BaseModel):
     """Canonical session snapshot shared by Analyze, Ask, and Inquire."""
 
@@ -29,6 +68,13 @@ class CurrentPropertyState(BaseModel):
     rules_ready: bool = False
     feasibility_ready: bool = False
     resolved_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    property_fingerprint: str = ""
+    development_analysis_fingerprint: str | None = None
+    development_options_fingerprint: str | None = None
+    current_scenario_fingerprint: str | None = None
+    planning_assumptions_fingerprint: str | None = None
+    calculations_fingerprint: str | None = None
+    conversation_context_fingerprint: str | None = None
 
     @computed_field
     @property

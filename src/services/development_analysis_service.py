@@ -171,7 +171,13 @@ def _public_confidence_assessment(
     source_blockers = (
         [bundle_error] if bundle_error else []
     )
-    core_verified = bool(controlling_rdp and zoning.subdistrict and cited)
+    rdp_controls = controlling_rdp is not None
+    core_verified = bool(
+        cited and (
+            (rdp_controls and zoning.subdistrict)
+            or (not rdp_controls and zoning.base_zone)
+        )
+    )
     if blocked or not core_verified or source_blockers:
         overall = "low"
         status = "blocked"
@@ -199,11 +205,19 @@ def _public_confidence_assessment(
         for item in calculations.values()
         if item.status == "calculated" and (not item.formula or not item.source_ids)
     ]
+    if rdp_controls:
+        framework_reason = (
+            "The controlling redevelopment plan and applicable subdistrict were verified."
+            if zoning.subdistrict else
+            "A redevelopment plan controls, but its applicable subdistrict remains unresolved."
+        )
+    else:
+        framework_reason = (
+            f"The base zoning district was verified as {zoning.base_zone} using the "
+            "Jersey City Land Development Ordinance. No redevelopment plan was detected."
+        )
     public_reasons = [
-        (
-            "Current controlling redevelopment-plan source and applicable "
-            "subdistrict were verified."
-        ),
+        framework_reason,
         f"{len(cited)} reported structured findings have source citations.",
     ]
     if spatial_blockers:
@@ -218,8 +232,12 @@ def _public_confidence_assessment(
         overall_confidence=overall,
         status=status,
         source_authority=_dimension(
-            "high" if controlling_rdp else "low",
-            "The controlling source is an official current plan.",
+            "high" if core_verified else "low",
+            (
+                "The controlling source is an official current redevelopment plan."
+                if rdp_controls else
+                "The controlling source is the official Jersey City Land Development Ordinance."
+            ),
             source_blockers,
         ),
         source_currency=_dimension(
@@ -228,9 +246,15 @@ def _public_confidence_assessment(
             source_blockers,
         ),
         applicability=_dimension(
-            "high" if zoning.subdistrict else "low",
-            "The applicable plan subdistrict was resolved.",
-            [] if zoning.subdistrict else ["subdistrict unresolved"],
+            "high" if (zoning.subdistrict if rdp_controls else zoning.base_zone) else "low",
+            (
+                "The applicable plan subdistrict was resolved."
+                if rdp_controls else
+                "The applicable base zoning district was resolved."
+            ),
+            [] if (zoning.subdistrict if rdp_controls else zoning.base_zone) else [
+                "subdistrict unresolved" if rdp_controls else "base zoning unresolved"
+            ],
         ),
         extraction_validation=_dimension(
             "high" if cited else "low",

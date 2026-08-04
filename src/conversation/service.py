@@ -129,9 +129,11 @@ def handle_follow_up(state, message, *, message_id=None):
             state.current_development_analysis = rebuild_current_development_analysis(state)
         topic = _follow_up_topic(message)
         handler = FOLLOW_UP_HANDLERS.get(topic, handle_general_property_question)
+        answer = _append_structured_source_labels(handler(state, message), state)
         return state, PropertyFollowUpResponse(
             intent=intent,
-            answer=_append_structured_source_labels(handler(state, message), state),
+            answer=answer,
+            answer_payload=_build_answer_payload(state, topic, answer),
             current_version_id=state.current_version_id,
             supporting_sources=_relevant_supporting_sources(state, message),
             response_status="Answered",
@@ -161,12 +163,18 @@ def _compose_general_property_answer(state, message):
     """Compose a controlled answer exclusively from the current canonical state."""
     text = message.casefold()
     address = state.current_address
-    zone = (
+    zone_value = (
         state.zoning_context.get("base_zoning")
         or state.zoning_context.get("zone_code")
         or state.property_context.get("base_zoning")
         or "the currently resolved zoning"
     )
+    if isinstance(zone_value, dict):
+        zone = " ".join(
+            str(zone_value.get(key)) for key in ("zone", "name") if zone_value.get(key)
+        ) or "the currently resolved zoning"
+    else:
+        zone = str(zone_value)
     if "affordable" in text or "aho" in text:
         relevant = {k: v for k, v in state.verified_rules.items() if "afford" in k.casefold() or "aho" in k.casefold()}
         status = f"Current verified AHO facts: {relevant}." if relevant else "AHO applicability is not verified in the current state and requires confirmation."
@@ -187,6 +195,7 @@ def _compose_general_property_answer(state, message):
 
 def _follow_up_topic(message):
     text = message.casefold()
+    if any(token in text for token in ("base zoning", "current zoning", "zoning district")): return "base_zoning"
     if "parking" in text: return "parking"
     if "stor" in text or "height" in text: return "stories_height"
     if "affordable" in text or "aho" in text: return "affordable_housing"
@@ -195,6 +204,62 @@ def _follow_up_topic(message):
     if "best value" in text or "best option" in text: return "best_value"
     if "more units" in text or "build more" in text: return "development_capacity"
     return "general_property"
+
+
+def _public_source_labels(state):
+    analysis = state.current_development_analysis or {}
+    labels = []
+    for source in analysis.get("sources") or []:
+        title = source.get("document") or source.get("source_title")
+        if not title:
+            continue
+        label = str(title)
+        if source.get("section"):
+            label += f", {source['section']}"
+        if label not in labels:
+            labels.append(label)
+    return labels[:5]
+
+
+def _build_answer_payload(state, topic, answer):
+    from src.schemas.property_answer_payload import (
+        FeasibilityAnswerPayload,
+        LookupAnswerPayload,
+        RulesAnswerPayload,
+    )
+
+    sources = _public_source_labels(state)
+    if topic == "base_zoning":
+        return LookupAnswerPayload(
+            conclusion=answer.split("\n\n", 1)[0],
+            verified_facts=[answer],
+            unresolved_checks=list(state.warnings),
+            supporting_sources=sources or ["Jersey City Land Development Ordinance"],
+        )
+    if topic in {"development_capacity", "best_value", "affordable_housing"}:
+        options = _option_payloads(
+            (state.current_development_analysis or {}).get("development_options")
+            or state.current_scenarios
+        )
+        def describe(name):
+            item = options.get(name) or {}
+            return str(item.get("title") or name.replace("_", " ").title()) if item else None
+        return FeasibilityAnswerPayload(
+            current_capacity=answer.splitlines()[0],
+            conservative_option=describe("conservative"),
+            maximum_by_right_option=describe("maximum_by_right") or describe("by_right"),
+            upside_option=describe("upside"),
+            recommendation="Use the structured option comparison and confirm approval-dependent assumptions.",
+            approval_risks=["Upside capacity is not a formal entitlement."],
+            missing_inputs=_financial_missing_inputs(state),
+            supporting_sources=sources,
+        )
+    return RulesAnswerPayload(
+        answer=answer,
+        applicable_standards=[],
+        missing_standards=[] if state.verified_rules else ["source-supported applicable standard"],
+        supporting_sources=sources,
+    )
 
 
 def _rule(state, *names):
@@ -320,6 +385,10 @@ def _render_property_solution(solution):
     if solution.missing_inputs:
         lines.append("Missing confirmation:")
         lines.extend(f"- {item}" for item in solution.missing_inputs)
+    lines.append(
+        "Planning estimate disclaimer: capacities and option ranges are preliminary "
+        "planning estimates, not formal entitlements or investment guarantees."
+    )
     return "\n".join(lines)
 
 
@@ -387,6 +456,44 @@ def handle_stories_height_question(state, question):
     )
 
 
+def handle_base_zoning_question(state, question):
+    base = state.zoning_context.get("base_zoning") or {}
+    if isinstance(base, str):
+        zone, name = base, None
+    else:
+        zone = base.get("zone") or state.zoning_context.get("zone_code")
+        name = base.get("name")
+    district = " ".join(item for item in (str(zone or ""), str(name or "")) if item).strip()
+    if not district:
+        return "The base zoning district is not resolved in the current verified property state."
+    plan = state.zoning_context.get("redevelopment_plan") or {}
+    plan_name = plan.get("plan") if isinstance(plan, dict) else plan
+    overlays = state.zoning_context.get("applicable_overlays") or state.zoning_context.get("overlays") or []
+    historic = state.zoning_context.get("historic_context") or state.zoning_context.get("historic_district")
+    context_sentence = (
+        "No redevelopment plan was detected. " if not plan_name
+        else f"The applicable redevelopment plan is {plan_name}. "
+    )
+    if not historic and not overlays:
+        context_sentence += (
+            "No historic district or applicable overlay was matched in the "
+            "successfully queried official layers."
+        )
+    else:
+        additions = []
+        if historic:
+            additions.append(f"historic context: {historic}")
+        if overlays:
+            additions.append("applicable overlays: " + ", ".join(map(str, overlays)))
+        context_sentence += "Additional context includes " + "; ".join(additions) + "."
+    section = "§345-41" if str(zone).upper() == "R-1" else "the applicable district provisions"
+    return (
+        f"The property is in the {district} District.\n\n"
+        f"{context_sentence}\n\n"
+        f"Supporting source: Jersey City Land Development Ordinance, {section}."
+    )
+
+
 def handle_development_capacity_question(state, question):
     from src.conversation.followup_alignment import (
         ensure_current_development_analysis,
@@ -415,9 +522,15 @@ def handle_development_capacity_question(state, question):
     )
     option_rows = []
     for name, option in options_payload.items():
+        scenario_label = {
+            "conservative": "Current selected scenario",
+            "maximum_by_right": "Maximum by-right scenario",
+            "by_right": "Maximum by-right scenario",
+            "upside": "Upside / requires-review scenario",
+        }.get(name, name.replace("_", " ").title())
         option_rows.append(PropertyOptionSummary(
             option_id=name,
-            title=option.get("title") or name.replace("_", " ").title(),
+            title=f"{scenario_label}: {option.get('title') or name.replace('_', ' ').title()}",
             capacity=format_numeric_range(
                 option.get("unit_range"),
                 unit="units",
@@ -675,13 +788,16 @@ def handle_general_property_question(state, question):
     answer = _compose_general_property_answer(state, question)
     if "I used the saved property context" in answer:
         return (
-            f"For {state.current_address}, the current verified facts are {_public_value(state.property_context)}. "
-            f"The question cannot be concluded because no matching verified rule or calculation is saved; obtain the applicable municipal standard or project input. Existing analysis is preserved."
+            f"For {state.current_address}, the requested conclusion cannot be concluded from the "
+            "currently verified rules or calculations. The existing property lookup remains "
+            "available; confirm the missing municipal standard or project input. "
+            "Existing analysis is preserved."
         )
     return answer
 
 
 FOLLOW_UP_HANDLERS = {
+    "base_zoning": handle_base_zoning_question,
     "development_capacity": handle_development_capacity_question,
     "affordable_housing": handle_affordable_housing_question,
     "planning_board": handle_planning_board_question,
@@ -709,7 +825,7 @@ def _public_value(value):
         value.casefold().startswith(("http://", "https://", "file://"))
         or ":\\" in value
     ):
-        return "[internal reference hidden]"
+        return "Reference omitted"
     return value
 
 

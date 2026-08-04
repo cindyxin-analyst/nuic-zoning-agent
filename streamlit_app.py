@@ -38,6 +38,7 @@ from src.current_property_state import (
     conversation_projection,
     ensure_rules_ready,
     load_current_property_state,
+    PropertyStateSynchronizationError,
     store_current_property_state,
 )
 from src.schemas.development_scenario import (
@@ -532,13 +533,14 @@ def render_property_qa(result: dict[str, Any]) -> None:
         st.button("Ask", disabled=True, use_container_width=True, key="property_qa_disabled")
         return
     try:
-        result = build_property_question_context(current)
-    except ValueError:
+        qa_context = build_property_question_context(current)
+        result = qa_context.as_demo_result()
+    except PropertyStateSynchronizationError:
         LOGGER.exception("Current property state synchronization invariant failed.")
         st.error("Internal property-state synchronization error")
         return
     visible_base = (current.base_zoning or {}).get("zone")
-    qa_base = (result.get("base_zoning") or {}).get("zone")
+    qa_base = qa_context.base_zone
     if visible_base != qa_base:
         LOGGER.error("Current property state synchronization invariant failed [base_zoning].")
         st.error("Internal property state synchronization error. Run Analyze Property again.")
@@ -561,9 +563,6 @@ def render_property_qa(result: dict[str, Any]) -> None:
         if chip_columns[index % 3].button(example, key=f"property_qa_example_{index}"):
             st.session_state["property_question_input"] = example
             if index == 0:
-                st.session_state["property_question_intent_override"] = (
-                    "development_analysis"
-                )
                 st.session_state["property_question_auto_submit"] = True
 
     with st.form("property_question_form"):
@@ -594,6 +593,7 @@ def render_property_qa(result: dict[str, Any]) -> None:
                         zoning_context=result,
                         question=question,
                         intent_override=intent_override,
+                        development_analysis=current.development_analysis,
                     )
                     st.session_state["property_answer_mode"] = response.response_type
                     if response.response_type == "development_analysis":
@@ -734,7 +734,6 @@ def render_development_analysis(analysis: dict[str, Any]) -> None:
                 st.markdown(f"- {item.get('rule_type')}: {item.get('value')} {item.get('unit')}")
             for warning in geometry.get("warnings", []):
                 st.caption(warning)
-    """Render Phase 16 inside the unified property Answer region."""
     st.subheader(analysis["analysis_title"])
     left, right = st.columns(2)
     left.metric("Overall Confidence", analysis["overall_confidence"].title())
@@ -773,6 +772,12 @@ def render_development_analysis(analysis: dict[str, Any]) -> None:
     st.markdown(f"### {DEVELOPMENT_ANALYSIS_SECTIONS[2]}")
     for finding in analysis["development_standards"]:
         value = finding.get("value")
+        if isinstance(value, (list, tuple, set)):
+            st.markdown(f"- **{finding['category'].replace('_', ' ').title()}:**")
+            for item in value:
+                st.markdown(f"  - {_display(item)}")
+            st.caption(finding["finding"])
+            continue
         display = (
             f"{value} {finding.get('unit') or ''}".strip()
             if value is not None

@@ -95,7 +95,7 @@ def render_source_manager_page() -> None:
             qa_base = None
             if property_state:
                 try:
-                    qa_base = (build_property_question_context(property_state).get("base_zoning") or {}).get("zone")
+                    qa_base = build_property_question_context(property_state).base_zone
                 except ValueError:
                     qa_base = "synchronization_error"
             st.json({

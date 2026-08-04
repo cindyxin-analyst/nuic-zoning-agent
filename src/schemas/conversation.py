@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from src.schemas.approval_path import BuildingCodeAssumptions
 from src.schemas.financial import CostAssumptions, MarketAssumptions
 from src.schemas.property_rules import SourceCitation
+from src.schemas.property_answer_payload import PropertyAnswerPayload
 
 
 def utcnow() -> datetime:
@@ -209,6 +210,7 @@ class PropertyFollowUpResponse(BaseModel):
     supporting_sources: list[SourceCitation] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     clarification_required: str | None = None
+    answer_payload: PropertyAnswerPayload | None = None
     response_status: Literal[
         "Answered", "Recalculated", "Clarification Required", "Invalid Assumption",
         "Unsupported Change", "Requires New Property Analysis", "Partially Answered",
