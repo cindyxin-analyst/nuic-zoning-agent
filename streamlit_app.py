@@ -74,13 +74,6 @@ DEVELOPMENT_ANALYSIS_SECTIONS = (
     "5. Key Risks / Human Review",
     "6. Supporting Sources",
 )
-SAMPLES = {
-    "Base Zoning Example — 285 Liberty Ave": "285 Liberty Ave, Jersey City, NJ",
-    "Jackson Hill RDP Example — 127-129 Warner Ave": "127-129 Warner Ave, Jersey City, NJ",
-    "Journal Square 2060 Example — 2859 Kennedy Blvd": "2859 Kennedy Blvd, Jersey City, NJ",
-    "Custom address": "",
-}
-
 LOGGER = logging.getLogger(__name__)
 SCENARIO_FORM_KEY = "development_scenario_assumptions_form"
 PROPERTY_CONVERSATION_STATE_KEY = "property_conversation_state"
@@ -88,7 +81,6 @@ SCENARIO_ASSUMPTIONS_STATE_KEY = "development_scenario_assumptions"
 SCENARIO_RESULT_STATE_KEY = "development_scenario_result"
 SCENARIO_PROPERTY_CONTEXT_KEY = "development_scenario_property_context"
 DEVELOPMENT_OPTIONS_STATE_KEY = "development_options"
-SELECTED_DEVELOPMENT_OPTION_KEY = "selected_development_option"
 SCENARIO_WIDGET_KEYS = {
     "scenario_stories": "development_scenario_scenario_stories",
     "planning_efficiency_pct": "development_scenario_planning_efficiency_pct",
@@ -165,7 +157,6 @@ def _clear_property_specific_state() -> None:
     st.session_state.pop("document_preview_context_key", None)
     for key in (
         DEVELOPMENT_OPTIONS_STATE_KEY,
-        SELECTED_DEVELOPMENT_OPTION_KEY,
         "conservative_option_overrides",
         "maximum_option_overrides",
         "upside_option_overrides",
@@ -1230,21 +1221,71 @@ def render_development_analysis(analysis: dict[str, Any]) -> None:
 
     st.markdown(f"### {DEVELOPMENT_ANALYSIS_SECTIONS[5]}")
     if analysis["sources"]:
-        for source in analysis["sources"]:
-            label = source["document"]
-            if source.get("section"):
-                label += f" — {source['section']}"
-            if source.get("page"):
-                label += f" — page {source['page']}"
-            st.markdown(f"- {label}")
-            supporting_excerpt = (
-                source.get("normalized_table_excerpt") or source.get("excerpt")
-            )
-            if supporting_excerpt:
-                st.caption(supporting_excerpt)
+        _render_development_supporting_sources(analysis["sources"])
     else:
         st.caption("No verified supporting source is currently available.")
     st.warning(analysis["disclaimer"])
+
+
+def _render_development_supporting_sources(sources: list[dict[str, Any]]) -> None:
+    """Render web sections fully while preserving standard source citations."""
+    web_sources = [
+        source
+        for source in sources
+        if source.get("display_mode") == "Full Applicable Web Section"
+    ]
+    standard_sources = [
+        source
+        for source in sources
+        if source.get("display_mode") != "Full Applicable Web Section"
+    ]
+
+    if web_sources:
+        _render_non_rdp_full_supporting_sources(web_sources)
+
+    for source in standard_sources:
+        label = source["document"]
+        if source.get("section"):
+            label += f" — {source['section']}"
+        if source.get("page"):
+            label += f" — page {source['page']}"
+        st.markdown(f"- {label}")
+        supporting_excerpt = (
+            source.get("normalized_table_excerpt") or source.get("excerpt")
+        )
+        if supporting_excerpt:
+            st.caption(supporting_excerpt)
+
+
+def _render_non_rdp_full_supporting_sources(sources: list[dict[str, Any]]) -> None:
+    """Render offline reconstructed web text as plain, non-linking content."""
+    current_group = None
+    for index, source in enumerate(sources):
+        group = source.get("source_group")
+        if group and group != current_group:
+            st.markdown(f"#### {group}")
+            current_group = group
+        title = str(source.get("document") or "Official source")
+        section_title = source.get("section_title") or source.get("section")
+        with st.expander(str(section_title or title), expanded=index == 0):
+            st.write(title)
+            for heading, value in (
+                ("Publisher", source.get("publisher")),
+                ("Authority", source.get("authority_role")),
+                ("Chapter", source.get("chapter")),
+                ("Article", source.get("article")),
+                ("Section", section_title),
+                ("Valid as of", source.get("valid_as_of")),
+                ("Verification Status", source.get("verification_status")),
+            ):
+                if value:
+                    st.markdown(f"**{heading}:**")
+                    st.write(str(value))
+            if source.get("supports"):
+                st.markdown("**Supports:**")
+                st.write(", ".join(source["supports"]))
+            st.markdown("**Applicable Source Content:**")
+            st.text(source.get("full_applicable_content") or "Source content is unavailable.")
 
 
 PROPERTY_FOLLOWUP_SUGGESTIONS = (
@@ -1481,6 +1522,21 @@ def render_development_risks(
             st.caption("Affected outputs: " + ", ".join(risk.affected_outputs))
 
 
+def resolve_current_scenario_id(
+    conversation_state: dict[str, Any] | None,
+    development_analysis: dict[str, Any],
+) -> str:
+    """Resolve the canonical scenario without relying on a presentation widget."""
+    available = {"conservative", "maximum_by_right", "upside"}
+    candidates = (
+        (conversation_state or {}).get("current_scenario_id"),
+        development_analysis.get("selected_option_id"),
+        (development_analysis.get("comparison") or {}).get("recommended_option_id"),
+        "conservative",
+    )
+    return next(value for value in candidates if value in available)
+
+
 def render_development_options(
     options: dict[str, Any],
 ) -> dict[str, Any] | None:
@@ -1495,21 +1551,9 @@ def render_development_options(
     )
     option_keys = ("conservative", "maximum_by_right", "upside")
     by_id = {options[key]["option_id"]: options[key] for key in option_keys}
-    default_id = (
-        st.session_state.get(SELECTED_DEVELOPMENT_OPTION_KEY)
-        or options.get("selected_option_id")
-        or options["comparison"].get("recommended_option_id")
-        or "conservative"
-    )
-    if default_id not in by_id:
-        default_id = "conservative"
-    selected_id = st.radio(
-        "Selected development option",
-        tuple(by_id),
-        index=tuple(by_id).index(default_id),
-        format_func=lambda option_id: by_id[option_id]["title"],
-        horizontal=True,
-        key=SELECTED_DEVELOPMENT_OPTION_KEY,
+    selected_id = resolve_current_scenario_id(
+        st.session_state.get(PROPERTY_CONVERSATION_STATE_KEY),
+        options,
     )
     tabs = st.tabs([by_id[option_id]["title"] for option_id in by_id])
     for tab, option_id in zip(tabs, by_id):
@@ -2200,20 +2244,12 @@ def _render_applicable_document_preview(result: dict[str, Any]) -> None:
 
 
 def main() -> None:
-    st.set_page_config(page_title=APP_TITLE, layout="wide")
     st.title(APP_TITLE)
     st.caption(SUBTITLE)
     st.info(INFO_TEXT)
 
-    st.sidebar.header("Validation Examples")
-    st.sidebar.caption(
-        "These are optional validation examples only. Every selection uses the same live lookup."
-    )
-    selection = st.sidebar.radio("Choose an input", tuple(SAMPLES), index=0)
-    suggested_address = SAMPLES[selection]
-
     st.subheader("Analyze a Property")
-    address = st.text_input("Property Address", value=suggested_address)
+    address = st.text_input("Property Address", value="")
     analyze = st.button("Analyze Property", type="primary", use_container_width=True)
     if analyze:
         if not address.strip():
@@ -2260,5 +2296,19 @@ def main() -> None:
     st.warning(DISCLAIMER)
 
 
+def run_navigation() -> None:
+    from src.ui.pages.source_manager import render_source_manager_page
+
+    st.set_page_config(page_title=APP_TITLE, layout="wide")
+    navigation = st.navigation(
+        [
+            st.Page(main, title="Property Analysis", url_path="property-analysis", default=True),
+            st.Page(render_source_manager_page, title="Source Manager", url_path="source-manager"),
+        ],
+        position="sidebar",
+    )
+    navigation.run()
+
+
 if __name__ == "__main__":
-    main()
+    run_navigation()

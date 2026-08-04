@@ -119,6 +119,7 @@ class _Recorder:
         self.expanders = []
 
     def markdown(self, value): self.markdowns.append(value)
+    def caption(self, value): self.writes.append(value)
     def write(self, value): self.writes.append(value)
     def text(self, value): self.texts.append(value)
     def expander(self, label, **kwargs):
@@ -162,6 +163,34 @@ def test_html_is_rendered_as_plain_text_not_unsafe_markdown(monkeypatch):
 
 def test_full_content_renderer_is_confined_to_supporting_sources():
     source = Path("streamlit_app.py").read_text(encoding="utf-8")
-    call = '_render_non_rdp_full_supporting_sources(analysis["sources"])'
+    call = '_render_development_supporting_sources(analysis["sources"])'
     assert source.count(call) == 1
     assert source.index(call) > source.index("DEVELOPMENT_ANALYSIS_SECTIONS[5]")
+
+
+def test_mixed_web_and_standard_sources_use_their_own_renderers(monkeypatch):
+    recorder = _Recorder()
+    monkeypatch.setattr(streamlit_app, "st", recorder)
+    web_source = _source(
+        display_mode="Full Applicable Web Section",
+        full_applicable_content="Complete applicable web section.",
+    ).model_dump(mode="json")
+    pdf_source = {
+        "document": "Journal Square 2060 Redevelopment Plan",
+        "section": "Maximum Building Height",
+        "page": 24,
+        "excerpt": "Maximum building height is 55 feet.",
+        "display_mode": "Standard Source",
+    }
+
+    streamlit_app._render_development_supporting_sources([web_source, pdf_source])
+
+    assert [label for label, _ in recorder.expanders] == [web_source["section"]]
+    assert any(
+        "Journal Square 2060 Redevelopment Plan" in value and "page 24" in value
+        for value in recorder.markdowns
+    )
+    assert "Maximum building height is 55 feet." in recorder.writes
+    rendered = " ".join([*recorder.markdowns, *recorder.writes, *recorder.texts])
+    assert "http" not in rendered
+    assert "Download" not in rendered
