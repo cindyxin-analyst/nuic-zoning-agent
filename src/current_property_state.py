@@ -214,6 +214,8 @@ def build_property_question_context(state: CurrentPropertyState) -> PropertyQues
         applicable_documents=deepcopy(state.applicable_documents),
         extracted_rules=deepcopy(state.extracted_rules),
         parcel_context=deepcopy(state.parcel_context),
+        development_analysis=deepcopy(state.development_analysis),
+        development_scenarios=deepcopy(state.development_scenarios),
         normalized_address=state.normalized_address,
         raw_zoning_context=deepcopy(state.raw_zoning_context),
     )

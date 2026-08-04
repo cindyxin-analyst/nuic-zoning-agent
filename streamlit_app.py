@@ -62,9 +62,10 @@ from src.services.development_options_service import (
     build_development_options_from_analysis,
 )
 from src.unified_property_question import (
-    answer_unified_property_question,
     classify_property_question_intent,
 )
+from src.current_property_question import answer_current_property_question
+from src.schemas.current_property import CurrentPropertyAnswer
 APP_TITLE = "NUIC Zoning Feasibility Agent"
 SUBTITLE = "Preliminary address-based zoning context lookup for Jersey City properties."
 INFO_TEXT = (
@@ -588,15 +589,30 @@ def render_property_qa(result: dict[str, Any]) -> None:
                 with st.spinner(
                     "Resolving applicable sources and preparing the property answer..."
                 ):
-                    response = answer_unified_property_question(
-                        address=result["location"]["input_address"],
-                        zoning_context=result,
-                        question=question,
-                        intent_override=intent_override,
-                        development_analysis=current.development_analysis,
-                    )
-                    st.session_state["property_answer_mode"] = response.response_type
-                    if response.response_type == "development_analysis":
+                    # The override is retained for old test/session compatibility;
+                    # production questions always use the canonical intent-first service.
+                    if intent_override is None:
+                        response = answer_current_property_question(question, current)
+                    else:
+                        from src.unified_property_question import answer_unified_property_question
+                        response = answer_unified_property_question(
+                            address=result["location"]["input_address"],
+                            zoning_context=result,
+                            question=question,
+                            intent_override=intent_override,
+                            development_analysis=current.development_analysis,
+                        )
+                    if isinstance(response, CurrentPropertyAnswer):
+                        st.session_state["property_answer_mode"] = "current_property_answer"
+                        st.session_state["property_answer"] = response.model_dump(mode="json")
+                        st.session_state.pop("development_analysis", None)
+                        st.session_state.pop("base_zoning_analysis", None)
+                        response = None
+                    if response is None:
+                        pass
+                    else:
+                        st.session_state["property_answer_mode"] = response.response_type
+                    if response is not None and response.response_type == "development_analysis":
                         st.session_state["development_analysis"] = (
                             response.development_analysis.model_dump(mode="json")
                         )
@@ -605,7 +621,7 @@ def render_property_qa(result: dict[str, Any]) -> None:
                         )
                         st.session_state.pop("property_answer", None)
                         st.session_state.pop("base_zoning_analysis", None)
-                    elif response.response_type == "regulatory_route_unresolved":
+                    elif response is not None and response.response_type == "regulatory_route_unresolved":
                         st.session_state["property_answer"] = {
                             "answer": response.route_diagnostic,
                             "answer_status": "unresolved",
@@ -616,7 +632,7 @@ def render_property_qa(result: dict[str, Any]) -> None:
                         }
                         st.session_state.pop("development_analysis", None)
                         st.session_state.pop("base_zoning_analysis", None)
-                    else:
+                    elif response is not None:
                         st.session_state["property_answer"] = (
                             response.general_property_qa.model_dump(mode="json")
                         )
@@ -628,6 +644,20 @@ def render_property_qa(result: dict[str, Any]) -> None:
     answer_mode = st.session_state.get("property_answer_mode")
     analysis = st.session_state.get("development_analysis")
     answer = st.session_state.get("property_answer")
+    if answer_mode == "current_property_answer" and answer:
+        st.subheader("Answer")
+        st.markdown(answer["direct_answer"])
+        for label, key in (
+            ("Verified Facts", "verified_facts"),
+            ("Missing / Requires Verification", "missing_inputs"),
+            ("Risks / Human Review", "risks"),
+            ("Supporting Sources", "supporting_sources"),
+        ):
+            if answer.get(key):
+                st.markdown(f"**{label}**")
+                for item in answer[key]:
+                    st.markdown(f"- {item}")
+        return
     if answer_mode == "development_analysis" and analysis:
         st.subheader("Answer")
         render_development_analysis(analysis)
@@ -678,19 +708,6 @@ def render_property_qa(result: dict[str, Any]) -> None:
     st.subheader("Important Notes")
     for note in answer["important_notes"]:
         st.markdown(f"- {note}")
-
-    with st.expander("Developer audit details"):
-        st.json(
-            {
-                "applicable_document_ids": answer["audit_metadata"].get("applicable_document_ids", []),
-                "evidence_document_ids": answer.get("evidence_document_ids", []),
-                "excluded_document_ids": answer["audit_metadata"].get("excluded_document_ids", []),
-                "topic_results": answer["topic_results"],
-                "document_acquisitions": answer["audit_metadata"].get("document_acquisitions", []),
-            },
-            expanded=False,
-        )
-
 
 def render_development_analysis(analysis: dict[str, Any]) -> None:
     from src.conversation.streamlit_adapter import (

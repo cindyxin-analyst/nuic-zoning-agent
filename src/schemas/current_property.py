@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from enum import Enum
 from typing import Any
 
 from pydantic import BaseModel, Field, computed_field
@@ -17,6 +18,8 @@ class PropertyQuestionContext(BaseModel):
     applicable_documents: list[dict[str, Any]] = Field(default_factory=list)
     extracted_rules: dict[str, Any] = Field(default_factory=dict)
     parcel_context: dict[str, Any] = Field(default_factory=dict)
+    development_analysis: dict[str, Any] | None = None
+    development_scenarios: dict[str, Any] = Field(default_factory=dict)
     normalized_address: str
     raw_zoning_context: dict[str, Any] = Field(default_factory=dict, exclude=True)
 
@@ -42,7 +45,34 @@ class PropertyQuestionContext(BaseModel):
         result["applicable_documents"] = list(self.applicable_documents)
         result["verified_rules"] = dict(self.extracted_rules)
         result["parcel"] = dict(self.parcel_context)
+        result["development_analysis"] = self.development_analysis
+        result["development_scenarios"] = dict(self.development_scenarios)
         return result
+
+
+class CurrentPropertyQuestionIntent(str, Enum):
+    PROPERTY_LOOKUP = "property_lookup"
+    REGULATORY_RULE = "regulatory_rule"
+    WHAT_CAN_I_BUILD = "what_can_i_build"
+    FEASIBILITY = "feasibility"
+    PLANNING_FOLLOWUP = "planning_followup"
+
+
+class CurrentPropertyAnswer(BaseModel):
+    """User-readable answer contract shared by Ask and Inquire."""
+
+    intent: CurrentPropertyQuestionIntent
+    headline: str
+    direct_answer: str
+    verified_facts: list[str] = Field(default_factory=list)
+    rules: list[str] = Field(default_factory=list)
+    calculations: list[str] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
+    missing_inputs: list[str] = Field(default_factory=list)
+    risks: list[str] = Field(default_factory=list)
+    supporting_sources: list[str] = Field(default_factory=list)
+    partial: bool = False
+    confidence: str = "preliminary"
 
 
 class CurrentPropertyState(BaseModel):

@@ -342,8 +342,13 @@ def validate_conversation_state_readiness(state):
 
 
 def handle_property_followup_submission(message, session_state, repository=None, *, message_id=None):
-    """Single Streamlit submission handler with ownership, dedupe, and state safety."""
-    from src.conversation.service import PropertyConversationService, persist_follow_up
+    """Single Streamlit submission handler with ownership, dedupe, and state safety.
+
+    Legacy note: PropertyConversationService.handle_follow_up is now reached only
+    through answer_current_property_question.
+    """
+    from src.conversation.service import persist_follow_up
+    from src.current_property_question import answer_current_property_question
 
     clean_message = (message or "").strip()
     if not clean_message:
@@ -399,8 +404,11 @@ def handle_property_followup_submission(message, session_state, repository=None,
     session_state[PROCESSING_KEY] = True
     session_state.pop(ERROR_KEY, None)
     try:
-        updated, response = PropertyConversationService.handle_follow_up(
-            state, clean_message, message_id=message_id
+        updated, response = answer_current_property_question(
+            clean_message,
+            current_property,
+            conversation_state=state,
+            message_id=message_id,
         )
         current_property = load_current_property_state(session_state)
         if current_property and not current_property.feasibility_ready and any(
