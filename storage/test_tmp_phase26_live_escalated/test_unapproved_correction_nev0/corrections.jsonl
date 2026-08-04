@@ -1,1 +1,0 @@
-{"case_id":"case-1","question":"Height?","property_id":null,"incorrect_answer":"4","incorrect_evidence":[],"corrected_answer":"5","corrected_evidence":[],"root_cause":"table retrieval","correction_type":"parser","reviewer":null,"approved":false,"regression_test_id":null,"created_at":"2026-07-29T21:17:18.432605Z"}

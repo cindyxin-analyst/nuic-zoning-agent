@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from enum import Enum
+from datetime import date
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -119,6 +120,22 @@ class DevelopmentSource(BaseModel):
     raw_excerpt: str | None = None
     normalized_table_excerpt: str | None = None
     supports: list[str] = Field(default_factory=list)
+    section_id: str | None = None
+    chunk_ids: list[str] = Field(default_factory=list)
+    publisher: str | None = None
+    authority_role: str | None = None
+    chapter: str | None = None
+    article: str | None = None
+    section_number: str | None = None
+    section_title: str | None = None
+    full_applicable_content: str | None = None
+    verification_status: str | None = None
+    valid_as_of: date | None = None
+    source_type: str | None = None
+    display_mode: Literal[
+        "Full Applicable Web Section", "Short PDF Citation", "Parcel Data Summary", "Official Guidance"
+    ] | None = None
+    source_group: str | None = None
 
 
 class DevelopmentFinding(BaseModel):

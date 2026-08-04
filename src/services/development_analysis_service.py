@@ -302,6 +302,7 @@ def _source_for(assertion: Any, documents: dict[str, Any]) -> DevelopmentSource:
         document_id=assertion.source_document_id,
         document=document.title if document else assertion.source_document_id,
         section=str(section_label) if section_label is not None else None,
+        section_id=assertion.source_section_id,
         page=assertion.page_number,
         excerpt=metadata.get("excerpt") or metadata.get("supporting_text"),
         official_url=document.source_url if document else None,
@@ -1701,10 +1702,22 @@ def compose_preliminary_development_analysis(
             )
         }
     )
-    return development_analysis.model_copy(update={
+    composed = development_analysis.model_copy(update={
         "sources": list(deduplicated.values()),
         "potential_development": findings,
         "development_standards": standards,
         "land_use_areas_found": areas,
         "calculations": calculations,
     })
+    if isinstance(composed.applicable_zoning.redevelopment_plan, str):
+        from src.services.full_supporting_sources import collect_full_applicable_web_source_content
+
+        composed = composed.model_copy(update={
+            "sources": collect_full_applicable_web_source_content(
+                composed,
+                applicable_document_ids=[
+                    source.document_id for source in composed.sources if source.document_id
+                ],
+            )
+        })
+    return composed

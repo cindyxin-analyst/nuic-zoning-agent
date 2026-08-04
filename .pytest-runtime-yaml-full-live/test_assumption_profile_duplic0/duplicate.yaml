@@ -1,3 +1,0 @@
-assumption_profiles:
-  - {assumption_set_id: duplicate, enabled: false}
-  - {assumption_set_id: duplicate, enabled: false}

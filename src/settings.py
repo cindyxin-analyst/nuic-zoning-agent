@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -27,6 +27,39 @@ class Settings(BaseModel):
     """Single typed configuration boundary for server-side knowledge sources."""
 
     model_config = ConfigDict(frozen=True)
+
+    openai_api_key: SecretStr | None = Field(default=None, exclude=True, repr=False)
+    openai_project_id: str | None = None
+    openai_organization_id: str | None = None
+    openai_primary_model: str = "gpt-5-mini"
+    openai_fallback_model: str | None = None
+    openai_timeout_seconds: int = Field(default=30, gt=0)
+    openai_max_retries: int = Field(default=2, ge=0, le=10)
+    openai_enabled: bool = True
+    openai_required_for_source_processing: bool = False
+    source_manager_enabled: bool = True
+    source_manager_public_upload_enabled: bool = True
+    source_manager_require_auth_for_upload: bool = False
+    source_manager_require_admin_for_upload: bool = False
+    source_manager_require_review: bool = False
+    source_manager_auto_process: bool = True
+    source_manager_auto_test: bool = True
+    source_manager_auto_activate_on_pass: bool = True
+    source_manager_allow_incomplete_metadata: bool = True
+    source_manager_allow_unclassified_draft: bool = True
+    source_manager_provisional_activation: bool = True
+    source_manager_runtime_auto_refresh: bool = True
+    source_manager_max_file_size_mb: int = Field(default=50, gt=0)
+    source_manager_max_uploads_per_session_per_hour: int = Field(default=10, gt=0)
+    source_manager_max_uploads_per_ip_per_hour: int = Field(default=30, gt=0)
+    source_manager_max_pending_sources_per_session: int = Field(default=20, gt=0)
+    source_manager_allowed_file_types: str = "pdf,html,htm,txt,docx"
+    source_manager_staging_dir: Path = Path("storage/source_manager/staging")
+    source_manager_artifact_dir: Path = Path("storage/source_manager/artifacts")
+    source_manager_test_index_dir: Path = Path("storage/indexes/source_manager_test")
+    source_manager_production_index_dir: Path = Path("storage/indexes/zoning_documents")
+    source_manager_enable_malware_scan: bool = False
+    source_manager_enable_duplicate_detection: bool = True
 
     external_sources_enabled: bool = True
     allow_remote_document_fetch: bool = False
@@ -81,7 +114,49 @@ class Settings(BaseModel):
     @classmethod
     def from_environment(cls) -> "Settings":
         _load_local_environment()
+        legacy_names = ("OPENAI_KEY", "OPENAI_API_TOKEN", "OPENAI_SECRET_KEY")
+        legacy_present = [name for name in legacy_names if os.environ.get(name)]
+        if legacy_present and not os.environ.get("OPENAI_API_KEY"):
+            import warnings
+            warnings.warn(
+                f"{', '.join(legacy_present)} is deprecated; configure OPENAI_API_KEY instead. "
+                "Legacy values are not loaded automatically.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
         return cls(
+            openai_api_key=SecretStr(os.environ["OPENAI_API_KEY"]) if os.environ.get("OPENAI_API_KEY") else None,
+            openai_project_id=os.environ.get("OPENAI_PROJECT_ID") or None,
+            openai_organization_id=os.environ.get("OPENAI_ORGANIZATION_ID") or None,
+            openai_primary_model=os.environ.get("OPENAI_PRIMARY_MODEL") or os.environ.get("OPENAI_ZONING_MODEL") or "gpt-5-mini",
+            openai_fallback_model=os.environ.get("OPENAI_FALLBACK_MODEL") or None,
+            openai_timeout_seconds=int(os.environ.get("OPENAI_TIMEOUT_SECONDS", "30")),
+            openai_max_retries=int(os.environ.get("OPENAI_MAX_RETRIES", "2")),
+            openai_enabled=_bool("OPENAI_ENABLED", True),
+            openai_required_for_source_processing=_bool("OPENAI_REQUIRED_FOR_SOURCE_PROCESSING", False),
+            source_manager_enabled=_bool("SOURCE_MANAGER_ENABLED", True),
+            source_manager_public_upload_enabled=_bool("SOURCE_MANAGER_PUBLIC_UPLOAD_ENABLED", True),
+            source_manager_require_auth_for_upload=_bool("SOURCE_MANAGER_REQUIRE_AUTH_FOR_UPLOAD", False),
+            source_manager_require_admin_for_upload=_bool("SOURCE_MANAGER_REQUIRE_ADMIN_FOR_UPLOAD", False),
+            source_manager_require_review=_bool("SOURCE_MANAGER_REQUIRE_REVIEW", False),
+            source_manager_auto_process=_bool("SOURCE_MANAGER_AUTO_PROCESS", True),
+            source_manager_auto_test=_bool("SOURCE_MANAGER_AUTO_TEST", True),
+            source_manager_auto_activate_on_pass=_bool("SOURCE_MANAGER_AUTO_ACTIVATE_ON_PASS", True),
+            source_manager_allow_incomplete_metadata=_bool("SOURCE_MANAGER_ALLOW_INCOMPLETE_METADATA", True),
+            source_manager_allow_unclassified_draft=_bool("SOURCE_MANAGER_ALLOW_UNCLASSIFIED_DRAFT", True),
+            source_manager_provisional_activation=_bool("SOURCE_MANAGER_PROVISIONAL_ACTIVATION", True),
+            source_manager_runtime_auto_refresh=_bool("SOURCE_MANAGER_RUNTIME_AUTO_REFRESH", True),
+            source_manager_max_file_size_mb=int(os.environ.get("SOURCE_MANAGER_MAX_FILE_SIZE_MB", "50")),
+            source_manager_max_uploads_per_session_per_hour=int(os.environ.get("SOURCE_MANAGER_MAX_UPLOADS_PER_SESSION_PER_HOUR", "10")),
+            source_manager_max_uploads_per_ip_per_hour=int(os.environ.get("SOURCE_MANAGER_MAX_UPLOADS_PER_IP_PER_HOUR", "30")),
+            source_manager_max_pending_sources_per_session=int(os.environ.get("SOURCE_MANAGER_MAX_PENDING_SOURCES_PER_SESSION", "20")),
+            source_manager_allowed_file_types=os.environ.get("SOURCE_MANAGER_ALLOWED_FILE_TYPES", "pdf,html,htm,txt,docx"),
+            source_manager_staging_dir=Path(os.environ.get("SOURCE_MANAGER_STAGING_DIR", "storage/source_manager/staging")),
+            source_manager_artifact_dir=Path(os.environ.get("SOURCE_MANAGER_ARTIFACT_DIR", "storage/source_manager/artifacts")),
+            source_manager_test_index_dir=Path(os.environ.get("SOURCE_MANAGER_TEST_INDEX_DIR", "storage/indexes/source_manager_test")),
+            source_manager_production_index_dir=Path(os.environ.get("SOURCE_MANAGER_PRODUCTION_INDEX_DIR", "storage/indexes/zoning_documents")),
+            source_manager_enable_malware_scan=_bool("SOURCE_MANAGER_ENABLE_MALWARE_SCAN", False),
+            source_manager_enable_duplicate_detection=_bool("SOURCE_MANAGER_ENABLE_DUPLICATE_DETECTION", True),
             external_sources_enabled=_bool("EXTERNAL_SOURCES_ENABLED", True),
             allow_remote_document_fetch=_bool("ALLOW_REMOTE_DOCUMENT_FETCH", False),
             external_source_timeout_seconds=float(os.environ.get("EXTERNAL_SOURCE_TIMEOUT_SECONDS", "20")),

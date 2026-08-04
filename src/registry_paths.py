@@ -50,7 +50,8 @@ def common_registration_root(fixture_root: str | Path, registry_path: str | Path
         return Path(os.path.commonpath((fixture, registry_parent))).resolve()
     except ValueError as exc:
         raise RegistryPathError(
-            "Fixture and registry must be located on the same project volume."
+            "Fixture path escapes the allowed fixture root because the fixture "
+            "and registry are located on different project volumes."
         ) from exc
 
 

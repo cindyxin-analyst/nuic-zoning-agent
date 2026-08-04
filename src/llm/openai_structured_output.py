@@ -6,7 +6,6 @@ from importlib.metadata import PackageNotFoundError, version
 from time import perf_counter
 from typing import Any, Protocol
 
-from dotenv import load_dotenv
 from openai import OpenAI
 from pydantic import ValidationError
 
@@ -164,13 +163,9 @@ def create_openai_client(
     Create the production OpenAI client.
     """
 
-    load_dotenv(override=False)
-
-    resolved_api_key = (
-        api_key
-        or os.getenv("OPENAI_API_KEY")
-        or ""
-    ).strip()
+    from src.settings import get_settings
+    settings = get_settings()
+    resolved_api_key = (api_key or (settings.openai_api_key.get_secret_value() if settings.openai_api_key else "")).strip()
 
     if not resolved_api_key:
         raise LLMConfigurationError(
@@ -188,11 +183,16 @@ def create_openai_client(
             "max_retries cannot be negative."
         )
 
-    return OpenAI(
-        api_key=resolved_api_key,
-        timeout=timeout_seconds,
-        max_retries=max_retries,
-    )
+    kwargs: dict[str, Any] = {
+        "api_key": resolved_api_key,
+        "timeout": timeout_seconds if timeout_seconds != 120.0 else settings.openai_timeout_seconds,
+        "max_retries": max_retries if max_retries != 2 else settings.openai_max_retries,
+    }
+    if settings.openai_project_id:
+        kwargs["project"] = settings.openai_project_id
+    if settings.openai_organization_id:
+        kwargs["organization"] = settings.openai_organization_id
+    return OpenAI(**kwargs)
 
 
 def _safe_int(

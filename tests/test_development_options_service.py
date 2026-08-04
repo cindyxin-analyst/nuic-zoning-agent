@@ -97,7 +97,7 @@ def test_options_show_assumptions_in_option_context():
     assert "Every value above is a planning assumption" in UI_SOURCE
 
 
-def test_preliminary_envelope_uses_selected_option():
+def test_preliminary_envelope_uses_canonical_option():
     test_app = AppTest.from_string(
         """
 import streamlit_app as app
@@ -105,14 +105,10 @@ from tests.test_phase19_1_regulatory_propagation import _build
 app.render_development_analysis(_build().model_dump(mode="json"))
 """
     ).run(timeout=30)
-    test_app.radio[0].set_value("maximum_by_right")
-    test_app.run(timeout=30)
     assert not test_app.exception
-    assert (
-        test_app.session_state[app.SELECTED_DEVELOPMENT_OPTION_KEY]
-        == "maximum_by_right"
-    )
-    assert test_app.session_state["preliminary_option_summary"]["option_id"] == "maximum_by_right"
+    assert not test_app.radio
+    options = test_app.session_state[app.DEVELOPMENT_OPTIONS_STATE_KEY]
+    assert test_app.session_state["preliminary_option_summary"]["option_id"] == options["selected_option_id"]
 
 
 def test_option_switch_does_not_trigger_retrieval():
@@ -127,7 +123,6 @@ def test_option_switch_does_not_trigger_retrieval():
 def test_address_change_clears_option_state(monkeypatch):
     state = {
         app.DEVELOPMENT_OPTIONS_STATE_KEY: {"old": True},
-        app.SELECTED_DEVELOPMENT_OPTION_KEY: "upside",
         "option_comparison": {"old": True},
         "preliminary_option_summary": {"old": True},
     }

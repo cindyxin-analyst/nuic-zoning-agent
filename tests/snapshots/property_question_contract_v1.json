@@ -36,6 +36,20 @@
     "page_end",
     "raw_excerpt",
     "normalized_table_excerpt",
-    "supports"
+    "supports",
+    "section_id",
+    "chunk_ids",
+    "publisher",
+    "authority_role",
+    "chapter",
+    "article",
+    "section_number",
+    "section_title",
+    "full_applicable_content",
+    "verification_status",
+    "valid_as_of",
+    "source_type",
+    "display_mode",
+    "source_group"
   ]
 }

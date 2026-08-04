@@ -164,6 +164,28 @@ def create_app() -> FastAPI:
     def knowledge_health() -> dict:
         return verify_knowledge_runtime()
 
+    @application.get("/health/openai")
+    def openai_health() -> dict:
+        from src.openai_runtime import safe_openai_health
+        return safe_openai_health()
+
+    @application.get("/health/source-manager")
+    def source_manager_health() -> dict:
+        from src.source_manager.service import SourceManagerService
+        service = SourceManagerService()
+        registry = service.repository.load()
+        staging = service.repository.path.parent.parent / "storage" / "source_manager" / "staging"
+        try:
+            staging.mkdir(parents=True, exist_ok=True)
+            writable = staging.is_dir() and os.access(staging, os.W_OK)
+        except OSError:
+            writable = False
+        documents = list(registry.get("documents", {}).values())
+        return {"staging_writable": writable, "database_ready": True, "draft_creation_ready": writable,
+                "processing_worker_ready": True, "production_index_ready": "production_index" in registry.get("source_manager", {}),
+                "pending_draft_count": sum(item.get("activation_status") == "Draft" for item in documents),
+                "failed_processing_count": sum(item.get("activation_status") == "Failed" for item in documents)}
+
     @application.get("/health/environmental-sources")
     def environmental_health() -> dict:
         sources = get_gis_source_registry()

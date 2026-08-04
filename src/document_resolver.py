@@ -107,6 +107,14 @@ def validate_document_source(
     if document.get("ingestion_type", "pdf") != "pdf":
         return
 
+    if document.get("activation_mode") == "provisional_supplemental" and document.get("automated_test_status") == "passed":
+        return
+
+    # Managed non-production records must remain persistable so processing
+    # failures can be reviewed and corrected without weakening Active sources.
+    if document.get("activation_status") and document.get("activation_status") != "Active":
+        return
+
     if not any([download_url, dataset_id, local_file_exists]):
         raise RegistryValidationError(
             f"Document '{document_id}' has no usable PDF source. Provide "
@@ -143,9 +151,9 @@ def validate_registry(registry: dict[str, Any]) -> None:
                 f"{sorted(missing_fields)}"
             )
 
-        if document["source_type"] != "official":
+        if document["source_type"] not in {"official", "supplemental"}:
             raise RegistryValidationError(
-                f"Document '{document_id}' is not marked official."
+                f"Document '{document_id}' has an unsupported source type."
             )
 
         validate_document_source(document_id=document_id, document=document)
@@ -491,6 +499,13 @@ def _materialize_document(
 
     document = deepcopy(documents[document_id])
     document["document_id"] = document_id
+    if "activation_status" in document:
+        from src.source_manager.eligibility import production_eligible
+
+        if not production_eligible(document, registry):
+            raise RegistryLookupError(
+                f"Document '{document_id}' is not eligible for production retrieval."
+            )
     return document
 
 

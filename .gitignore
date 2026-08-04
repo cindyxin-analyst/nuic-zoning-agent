@@ -1,52 +1,82 @@
-# Environment variables and secrets
+# Environment and secrets
 .env
 .env.*
+!.env.example
 !.env.sample
 .streamlit/secrets.toml
+**/secrets.toml
 *.pem
 *.key
+credentials.json
 
-# Python virtual environments
-.venv/
-venv/
-env/
-
-# Python cache
+# Python
 __pycache__/
 *.py[cod]
+*.pyo
+*.pyd
 *$py.class
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .cache/
-
-# Test and coverage output
 .coverage
 coverage.xml
 htmlcov/
-
-# Build output
-build/
-dist/
+.venv/
+venv/
+env/
 *.egg-info/
 
-# Runtime and temporary files
-logs/
-*.log
-tmp/
-temp/
-*.tmp
-
-# Local databases
-*.db
-*.sqlite
-*.sqlite3
-
-# IDE settings
+# IDE and OS
 .vscode/
 .idea/
-
-# Operating system files
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+.tmp/
+*.tmp
+
+# Browser and test run workspaces
+.phase20-chrome-profile/
+.phase21-rollback-test-temp/
+.pytest*/
+.test-*/
+
+# Runtime uploads and caches. Canonical regulatory PDFs and the checked-in
+# knowledge artifacts under storage/raw_pdfs, storage/source_documents,
+# storage/extracted, storage/chunks, storage/indexes and
+# storage/knowledge_artifacts are intentionally not ignored.
+storage/uploads/
+storage/runtime/
+storage/cache/
+storage/tmp/
+storage/logs/
+storage/session/
+storage/downloads/
+storage/website_snapshots/
+storage/rebuilds/
+storage/source_manager/
+storage/source_documents/managed/
+storage/indexes/source_manager_test/
+storage/test_tmp*/
+
+# Local registry backups and generated demo output
+data/backups/
+data/demo_outputs/
+
+# Local database files
+*.sqlite
+*.sqlite3
+*.db
+
+# Test and generated artifacts
+test-results/
+reports/generated/
+dist/
+build/

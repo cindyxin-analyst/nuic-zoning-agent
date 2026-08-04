@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 APPROVED_OFFICIAL_DOMAINS = (
     "jerseycitynj.gov", "data.jerseycitynj.gov", "library.municode.com",
     "nj.gov", "dep.nj.gov", "fema.gov", "arcgis.com", "arcgis.com",
+    "civiclive.com",
 )
 
 
