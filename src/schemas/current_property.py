@@ -20,6 +20,12 @@ class PropertyQuestionContext(BaseModel):
     parcel_context: dict[str, Any] = Field(default_factory=dict)
     development_analysis: dict[str, Any] | None = None
     development_scenarios: dict[str, Any] = Field(default_factory=dict)
+    calculations: dict[str, Any] = Field(default_factory=dict)
+    supporting_sources: list[Any] = Field(default_factory=list)
+    unresolved_checks: list[str] = Field(default_factory=list)
+    lookup_ready: bool = False
+    rules_ready: bool = False
+    feasibility_ready: bool = False
     normalized_address: str
     raw_zoning_context: dict[str, Any] = Field(default_factory=dict, exclude=True)
 
@@ -47,6 +53,7 @@ class PropertyQuestionContext(BaseModel):
         result["parcel"] = dict(self.parcel_context)
         result["development_analysis"] = self.development_analysis
         result["development_scenarios"] = dict(self.development_scenarios)
+        result["calculations"] = dict(self.calculations)
         return result
 
 

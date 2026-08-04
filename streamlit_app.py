@@ -66,6 +66,7 @@ from src.unified_property_question import (
 )
 from src.current_property_question import answer_current_property_question
 from src.schemas.current_property import CurrentPropertyAnswer
+from src.deployment_version import public_deployment_version
 APP_TITLE = "NUIC Zoning Feasibility Agent"
 SUBTITLE = "Preliminary address-based zoning context lookup for Jersey City properties."
 INFO_TEXT = (
@@ -2334,6 +2335,11 @@ def _render_applicable_document_preview(result: dict[str, Any]) -> None:
 def main() -> None:
     st.title(APP_TITLE)
     st.caption(SUBTITLE)
+    deployment = public_deployment_version()
+    st.caption(
+        f"Deployed commit SHA: {deployment['deployed_commit_sha']} · "
+        f"Active runtime version: {deployment['active_runtime_version']}"
+    )
     st.info(INFO_TEXT)
 
     st.subheader("Analyze a Property")

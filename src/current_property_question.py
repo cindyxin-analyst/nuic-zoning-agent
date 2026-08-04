@@ -22,7 +22,8 @@ def classify_current_property_question(question: str) -> CurrentPropertyQuestion
         r"\b(base|current) zoning\b|\bzoning district\b|"
         r"\bredevelopment plan (apply|applies|applicable)\b|"
         r"\bhistoric district\b|\boverlays? (detected|apply|applicable)\b|"
-        r"\bwhich zoning contexts?\b",
+        r"\bwhich zoning contexts?\b|\bblock and lot\b|\bparcel area\b|"
+        r"\b(?:which|what) regulatory documents? (?:apply|applicable)\b",
         text,
     ):
         return CurrentPropertyQuestionIntent.PROPERTY_LOOKUP
@@ -143,6 +144,25 @@ def _answer_property_lookup(question: str, context) -> CurrentPropertyAnswer:
             if context.overlays else
             "No mapped overlay was detected in the successfully queried official layers."
         )
+    elif "block and lot" in text:
+        block = context.parcel_context.get("block")
+        lot = context.parcel_context.get("lot")
+        direct = (
+            f"The parcel is Block {block}, Lot {lot}."
+            if block and lot else "The block and lot are unresolved in the current property record."
+        )
+    elif "parcel area" in text:
+        area = context.parcel_context.get("lot_area_sqft") or context.parcel_context.get("area_sqft")
+        direct = (
+            f"The verified parcel area is {float(area):,.0f} square feet."
+            if area is not None else "The parcel area is unresolved in the current property record."
+        )
+    elif "document" in text:
+        labels = _source_labels(context.applicable_documents)
+        direct = (
+            "The applicable regulatory documents are " + "; ".join(labels) + "."
+            if labels else "No applicable regulatory document is resolved in the current property record."
+        )
     else:
         direct = facts[0] if facts else "The requested property fact is unresolved."
     return CurrentPropertyAnswer(
@@ -171,6 +191,13 @@ def _context_facts(context) -> list[str]:
         facts.append("Mapped overlays: " + ", ".join(map(str, context.overlays)) + ".")
     if context.historic_context:
         facts.append(f"Historic context: {context.historic_context}.")
+    block = context.parcel_context.get("block")
+    lot = context.parcel_context.get("lot")
+    if block or lot:
+        facts.append(f"Parcel: Block {block or 'unresolved'}, Lot {lot or 'unresolved'}.")
+    area = context.parcel_context.get("lot_area_sqft") or context.parcel_context.get("area_sqft")
+    if area is not None:
+        facts.append(f"Parcel area: {float(area):,.0f} square feet.")
     return facts
 
 

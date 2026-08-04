@@ -567,21 +567,26 @@ def _density_control_findings(
         "parcel_application_verified": True,
     }
     alternative = rule.alternative_control_method or "the governing building-envelope standards"
-    return [
-        DevelopmentFinding(
+    findings = []
+    if not rule.regulated_by_units_per_acre:
+        findings.append(DevelopmentFinding(
             category="density",
             finding=(
                 "Density is not regulated through FAR or dwelling units per acre. "
                 f"Development intensity is controlled through {alternative}."
             ),
             **common,
-        ),
-        DevelopmentFinding(
+        ))
+    if not rule.regulated_by_far:
+        findings.append(DevelopmentFinding(
             category="floor_area_ratio",
-            finding="Floor area ratio is not used as the density-control method in this zone.",
+            finding=(
+                "No separate FAR standard was identified; development intensity is controlled "
+                f"through {alternative}."
+            ),
             **common,
-        ),
-    ]
+        ))
+    return findings
 
 
 def _zoning_summary(
@@ -741,7 +746,14 @@ def _base_zone_structured_assertions(
     section_id = rows[0].get("section_id")
     assertions: list[ValidatedRegulatoryAssertion] = []
 
-    def add(field: str, value: Any, excerpt: str, *, conditions=None) -> None:
+    from src.document_resolver import load_registry
+    currency = (
+        load_registry().get("documents", {}).get("jersey_city_ldo", {})
+        .get("section_currency", {}).get(section_id, {})
+    )
+
+    def add(field: str, value: Any, excerpt: str, *, conditions=None, source_row=None, status="verified") -> None:
+        source_row = source_row or rows[0]
         assertions.append(
             ValidatedRegulatoryAssertion(
                 assertion_id=f"base_zone_bundle:jersey_city_ldo:{zone}:{field}",
@@ -749,13 +761,18 @@ def _base_zone_structured_assertions(
                 canonical_value=value,
                 source_document_id="jersey_city_ldo",
                 source_section_id=section_id,
+                page_number=source_row.get("page"),
                 regulatory_scope=zone,
                 standard_kind="verified",
                 metadata={
                     "excerpt": excerpt[:MAX_SUPPORTING_SOURCE_EXCERPT_CHARS],
                     "supports": [field],
-                    "resolution_status": "verified",
+                    "resolution_status": status,
                     "conditions": conditions or [],
+                    "chunk_id": source_row.get("chunk_id"),
+                    "source_locator": source_row.get("source_locator"),
+                    "currency_status": currency.get("currency_status", "unresolved"),
+                    "reconciliation_complete": bool(currency.get("reconciliation_complete", False)),
                 },
             )
         )
@@ -782,6 +799,95 @@ def _base_zone_structured_assertions(
         match = re.search(pattern, text, re.I)
         if match:
             add(field, converter(match.group(1).replace(",", "")), match.group(0))
+
+    density = re.search(
+        r"Residential:\s*a maximum of\s*([\d.]+)\s*units per acre,\s*or\s*one- or two-dwelling units per lot regardless of lot size",
+        text, re.I,
+    )
+    if density:
+        density_row = next((row for row in rows if "42 units per acre" in str(row.get("text"))), rows[0])
+        add(
+            "density_units_per_acre", float(density.group(1)), density.group(0),
+            conditions=["Residential alternative: one or two dwelling units per lot regardless of lot size."],
+            source_row=density_row,
+        )
+        add(
+            "density_control_method",
+            {
+                "zone_name": zone,
+                "regulated_by_far": False,
+                "regulated_by_units_per_acre": True,
+                "alternative_control_method": "42 units per acre or the one-/two-dwelling-unit-per-lot alternative, together with dimensional standards",
+                "finding": density.group(0),
+                "status": "verified",
+                "source_ids": ["jersey_city_ldo"],
+            },
+            density.group(0), source_row=density_row,
+        )
+
+    front = re.search(
+        r"Front Yard Setback Standards.*?match the Building Line of the Front Primary Façade of either lot adjacent to the subject parcel.*?same Blockfront",
+        text, re.I,
+    )
+    if front:
+        add(
+            "front_setback_control_method",
+            "Depends on the adjacent building line; if both adjacent lots are vacant, match the nearest building on the same blockfront.",
+            front.group(0),
+            conditions=["Adjacent primary-façade building line", "Lot/frontage classification"],
+            source_row=next((row for row in rows if "Match adjacent building line" in str(row.get("text"))), rows[0]),
+            status="conditional",
+        )
+
+    rear = re.search(
+        r"Rear Yard Setback, Building Height and Coverage.*?No required minimum rear yard setback for principal structures shall be greater than 45 feet",
+        text, re.I,
+    )
+    if rear:
+        rear_value = "Conditional tier: 25% or 30% of lot depth, rounded to the nearest foot, with a 45-foot maximum."
+        if lot_area_sqft is not None:
+            percentage = 30 if 1800 < float(lot_area_sqft) < 3200 else 25
+            rear_value = f"{percentage}% of verified lot depth, rounded to the nearest foot, with a 45-foot maximum."
+        add(
+            "rear_setback_control_method", rear_value, rear.group(0),
+            conditions=["Verified lot area", "Verified lot depth"],
+            source_row=next((row for row in rows if "Rear Yard Setback" in str(row.get("text"))), rows[0]),
+            status="conditional",
+        )
+
+    parking_row = next((row for row in rows if "0.3 spaces per bedroom" in str(row.get("text"))), None)
+    if parking_row:
+        parking_excerpt = re.search(
+            r"Off-street parking is prohibited on interior lots.*?0\.3 spaces per bedroom is required",
+            " ".join(str(parking_row.get("text") or "").split()), re.I,
+        )
+        add(
+            "parking_rules",
+            [
+                "Lots 50 feet wide or less: off-street parking is not required.",
+                "Lots over 50 feet wide: residential minimum is 0.3 spaces per bedroom; studios count as one bedroom.",
+                "Prohibitions and exceptions depend on lot type, lot width, ward, and blockfront conditions.",
+            ],
+            parking_excerpt.group(0) if parking_excerpt else str(parking_row.get("text") or ""),
+            conditions=["Proposed use", "Unit and bedroom count", "Verified lot width and lot type", "Ward", "Blockfront predominance and exemptions"],
+            source_row=parking_row, status="conditional",
+        )
+
+    add(
+        "open_space_control_method",
+        "No separate district-wide minimum open-space percentage was identified; conditional landscaping or open-space requirements may apply to specific uses.",
+        "Conditional landscaping requirements include a 10% landscaped area for a surface parking lot principal use.",
+        source_row=next((row for row in rows if "Minimum landscaped area" in str(row.get("text"))), rows[-1]),
+        status="not_separately_regulated",
+    )
+    building_row = next((row for row in rows if "Townhouse Lot Subdivision" in str(row.get("text"))), rows[0])
+    add(
+        "building_type",
+        "Detached, semi-detached, attached/zero-lot-line, and qualifying townhouse subdivision forms are addressed conditionally by the R-1 bulk and design provisions.",
+        "Townhouse subdivision and detached, semi-detached, attached or zero-lot-line building-form provisions.",
+        conditions=["Lot area and width", "Selected building form", "Applicable design and Building Code provisions"],
+        source_row=building_row, status="conditional",
+    )
     side = re.search(
         r"Minimum setback for one side:\s*([A-Za-z]+|\d+(?:\.\d+)?)\s*feet",
         text,
@@ -981,10 +1087,11 @@ def build_development_analysis(
         ]
         standards.extend(tier_findings)
     if density_findings:
+        density_categories = {item.category for item in density_findings}
         standards = [
             item
             for item in standards
-            if item.category not in {"density", "floor_area_ratio"}
+            if item.category not in density_categories
         ]
         standards.extend(density_findings)
     coverage_controls = by_field.get("lot_coverage_control_method", [])
@@ -1017,6 +1124,24 @@ def build_development_analysis(
                 }
             )
         )
+    for field, category in (
+        ("front_setback_control_method", "front_setback"),
+        ("rear_setback_control_method", "rear_setback"),
+    ):
+        controls = by_field.get(field, [])
+        if not controls:
+            continue
+        standards = [item for item in standards if item.category != category]
+        control = _finding_for(controls[0], documents, confidence)
+        standards.append(control.model_copy(update={
+            "category": category,
+            "finding": str(controls[0].canonical_value),
+            "value": None,
+            "status": "conditional",
+            "display_status": "verified_conditional",
+            "parcel_application_verified": False,
+            "notes": list((controls[0].metadata or {}).get("conditions") or []),
+        }))
     for assertion in by_field.get("building_stepbacks", []):
         standards.append(
             _finding_for(assertion, documents, confidence).model_copy(

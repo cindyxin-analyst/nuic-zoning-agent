@@ -14,9 +14,12 @@ from src.schemas.property_question_response import (
 )
 from src.schemas.development_analysis import DevelopmentAnalysis
 from src.services.development_analysis_service import (
+    build_development_analysis,
     compose_preliminary_development_analysis,
     generate_development_analysis,
 )
+from src.document_resolver import resolve_applicable_documents
+from src.validation import ValidationResult, ValidationStatus
 from src.property_qa import property_context_from_demo_result
 from src.regulatory_routing import determine_regulatory_route
 from src.schemas.regulatory_routing import RegulatoryRoute
@@ -33,6 +36,7 @@ from src.evidence_shadow import (
 )
 from src.golden_gate import evaluate_production_golden_gate
 import os
+import re
 
 
 def classify_property_question_intent(
@@ -68,8 +72,16 @@ def answer_unified_property_question(
     # Phase 16 result is already scoped to this property and must never be
     # replaced by a second address lookup.
     if intent == "development_analysis" and development_analysis is not None:
+        existing = DevelopmentAnalysis.model_validate(development_analysis)
+        current_address = _address_key(address)
+        analysis_address = _address_key(existing.property_summary.normalized_address)
+        if current_address != analysis_address:
+            raise ValueError(
+                "EXISTING_DEVELOPMENT_ANALYSIS_ADDRESS_MISMATCH: the saved analysis "
+                "does not belong to the current property"
+            )
         analysis = compose_preliminary_development_analysis(
-            DevelopmentAnalysis.model_validate(development_analysis), question
+            existing, question
         )
         return PropertyQuestionResponse(
             response_type="development_analysis",
@@ -97,8 +109,31 @@ def answer_unified_property_question(
     )
     concept_allowed = concept_v1_enabled and gate.decision == "allowed"
     if intent == "development_analysis" and gate.decision != "blocked":
+        if zoning_context is not None:
+            resolution = resolve_applicable_documents(
+                property_record=property_record,
+                zoning_record=zoning_record,
+            )
+            generated = build_development_analysis(
+                address=address,
+                property_record=property_record,
+                zoning_record=zoning_record,
+                applicable_documents=resolution,
+                validation_result=ValidationResult(
+                    status=ValidationStatus.PASSED_WITH_WARNINGS,
+                    report_generation_allowed=True,
+                    blocking_issue_count=0,
+                    warning_count=1,
+                    verified_fields=["parcel", "lot_area_sqft"] if property_record.lot_area_sqft is not None else [],
+                    verified_assertions=[],
+                    verified_assertion_ids=[],
+                ),
+                include_indexed_base_zone_assertions=True,
+            )
+        else:
+            generated = generate_development_analysis(address)
         analysis = compose_preliminary_development_analysis(
-            generate_development_analysis(address), question
+            generated, question
         )
         if shadow_mode_enabled():
             run_shadow_comparison(
@@ -138,3 +173,8 @@ def answer_unified_property_question(
         answer=general.answer,
         general_property_qa=general,
     )
+
+
+def _address_key(value: str) -> str:
+    """Compare public address labels without weakening property ownership checks."""
+    return re.sub(r"[^a-z0-9]+", " ", value.casefold()).strip()

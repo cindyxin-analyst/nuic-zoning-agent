@@ -196,9 +196,14 @@ def _compose_general_property_answer(state, message):
 def _follow_up_topic(message):
     text = message.casefold()
     if any(token in text for token in ("base zoning", "current zoning", "zoning district")): return "base_zoning"
+    if "redevelopment plan" in text: return "redevelopment_plan"
+    if "historic district" in text or "historic status" in text: return "historic_status"
+    if "affordable" in text or "aho" in text: return "affordable_housing"
+    if "overlay" in text: return "overlay_status"
+    if "regulatory document" in text or "applicable document" in text: return "applicable_documents"
+    if any(token in text for token in ("block and lot", "parcel area", "lot area")): return "parcel_fact"
     if "parking" in text: return "parking"
     if "stor" in text or "height" in text: return "stories_height"
-    if "affordable" in text or "aho" in text: return "affordable_housing"
     if "planning board" in text: return "planning_board"
     if "variance" in text or "deviation" in text: return "variance"
     if "best value" in text or "best option" in text: return "best_value"
@@ -229,7 +234,10 @@ def _build_answer_payload(state, topic, answer):
     )
 
     sources = _public_source_labels(state)
-    if topic == "base_zoning":
+    if topic in {
+        "base_zoning", "redevelopment_plan", "overlay_status", "historic_status",
+        "applicable_documents", "parcel_fact",
+    }:
         return LookupAnswerPayload(
             conclusion=answer.split("\n\n", 1)[0],
             verified_facts=[answer],
@@ -491,6 +499,63 @@ def handle_base_zoning_question(state, question):
         f"The property is in the {district} District.\n\n"
         f"{context_sentence}\n\n"
         f"Supporting source: Jersey City Land Development Ordinance, {section}."
+    )
+
+
+def handle_redevelopment_plan_question(state, question):
+    plan = state.zoning_context.get("redevelopment_plan") or {}
+    name = plan.get("plan") if isinstance(plan, dict) else plan
+    return (
+        f"The applicable redevelopment plan for {state.current_address} is {name}."
+        if name else
+        f"No redevelopment plan was detected for {state.current_address} in the successfully queried official layers."
+    )
+
+
+def handle_overlay_status_question(state, question):
+    overlays = state.zoning_context.get("applicable_overlays") or state.zoning_context.get("overlays") or []
+    return (
+        f"The mapped overlays for {state.current_address} are " + ", ".join(map(str, overlays)) + "."
+        if overlays else
+        f"No mapped overlay was detected for {state.current_address} in the successfully queried official layers."
+    )
+
+
+def handle_historic_status_question(state, question):
+    historic = state.zoning_context.get("historic_context") or state.zoning_context.get("historic_district")
+    return (
+        f"The resolved historic district for {state.current_address} is {historic}."
+        if historic else
+        f"No historic district was detected for {state.current_address} in the successfully queried official layers."
+    )
+
+
+def handle_applicable_documents_question(state, question):
+    labels = _public_source_labels(state)
+    if not labels:
+        labels = list(state.applicable_document_ids)
+    return (
+        f"The applicable regulatory documents for {state.current_address} are " + "; ".join(labels) + "."
+        if labels else
+        f"No applicable regulatory document is resolved for {state.current_address}."
+    )
+
+
+def handle_parcel_fact_question(state, question):
+    parcel = state.property_context.get("parcel") or state.property_context.get("parcel_context") or state.property_context
+    text = question.casefold()
+    if "area" in text:
+        area = parcel.get("lot_area_sqft") or parcel.get("area_sqft")
+        return (
+            f"The verified parcel area for {state.current_address} is {float(area):,.0f} square feet."
+            if area is not None else
+            f"The parcel area for {state.current_address} is unresolved in the current property record."
+        )
+    block, lot = parcel.get("block"), parcel.get("lot")
+    return (
+        f"{state.current_address} is Block {block}, Lot {lot}."
+        if block and lot else
+        f"The block and lot for {state.current_address} are unresolved in the current property record."
     )
 
 
@@ -798,6 +863,11 @@ def handle_general_property_question(state, question):
 
 FOLLOW_UP_HANDLERS = {
     "base_zoning": handle_base_zoning_question,
+    "redevelopment_plan": handle_redevelopment_plan_question,
+    "overlay_status": handle_overlay_status_question,
+    "historic_status": handle_historic_status_question,
+    "applicable_documents": handle_applicable_documents_question,
+    "parcel_fact": handle_parcel_fact_question,
     "development_capacity": handle_development_capacity_question,
     "affordable_housing": handle_affordable_housing_question,
     "planning_board": handle_planning_board_question,

@@ -150,7 +150,7 @@ def test_ask_development_route_reuses_canonical_phase16_without_lookup(monkeypat
         lambda _address: pytest.fail("canonical Phase 16 must prevent a second address lookup"),
     )
     response = unified.answer_unified_property_question(
-        address="130 Central Ave, Jersey City",
+        address="x",
         question="What can I build here?",
         development_analysis=_analysis(),
     )
@@ -158,3 +158,42 @@ def test_ask_development_route_reuses_canonical_phase16_without_lookup(monkeypat
     assert response.development_analysis.analysis_title == "Preliminary Development Analysis"
     source = (ROOT / "streamlit_app.py").read_text(encoding="utf-8")
     assert '"Render Phase 16 inside the unified property Answer region."' not in source
+
+
+def test_ask_rejects_existing_phase16_for_another_address(monkeypatch):
+    import src.unified_property_question as unified
+    from tests.test_property_question_development_analysis import _analysis
+
+    monkeypatch.setattr(
+        unified, "generate_development_analysis",
+        lambda _address: pytest.fail("an address mismatch must fail closed before a new lookup"),
+    )
+    with pytest.raises(ValueError, match="EXISTING_DEVELOPMENT_ANALYSIS_ADDRESS_MISMATCH"):
+        unified.answer_unified_property_question(
+            address="130 Central Ave, Jersey City",
+            question="What can I build here?",
+            development_analysis=_analysis(),
+        )
+
+
+def test_ask_builds_partial_phase16_from_resolved_context_without_address_lookup(monkeypatch):
+    import src.unified_property_question as unified
+
+    monkeypatch.setattr(
+        unified, "generate_development_analysis",
+        lambda _address: pytest.fail("resolved canonical context must prevent address-only analysis"),
+    )
+    response = unified.answer_unified_property_question(
+        address="130 Central Ave",
+        question="What can I build here?",
+        zoning_context={
+            "location": {"matched_address": "130 Central Ave", "input_address": "130 Central Ave"},
+            "parcel": {"lot_area_sqft": 2500},
+            "base_zoning": {"zone": "R-1", "name": "Neighborhood Housing"},
+            "redevelopment_plan": {"plan": None},
+            "overlays": [],
+            "historic_district": None,
+        },
+    )
+    assert response.response_type == "development_analysis"
+    assert response.development_analysis.applicable_zoning.base_zoning == "R-1"

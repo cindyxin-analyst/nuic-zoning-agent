@@ -74,6 +74,30 @@ def test_raw_list_not_rendered():
     assert "[16, 18]" not in answer
 
 
+def test_property_fact_topics_use_deterministic_handlers():
+    session, state = _ready()
+    state.zoning_context = {
+        "base_zoning": {"zone": "R-1", "name": "Neighborhood Housing"},
+        "redevelopment_plan": {"plan": None},
+        "overlays": [],
+        "historic_district": None,
+    }
+    state.property_context = {"parcel": {"block": "1", "lot": "2", "lot_area_sqft": 5000}}
+    questions = {
+        "Does a redevelopment plan apply?": "No redevelopment plan",
+        "Which overlays apply?": "No mapped overlay",
+        "Is this property in a historic district?": "No historic district",
+        "What is the block and lot?": "Block 1, Lot 2",
+        "What is the parcel area?": "5,000 square feet",
+    }
+    from src.conversation.service import PropertyConversationService
+    for question, fragment in questions.items():
+        _, response = PropertyConversationService.handle_follow_up(state, question)
+        assert fragment in response.answer
+        assert "cannot be concluded" not in response.answer
+        assert "{" not in response.answer
+
+
 def test_numeric_range_formatted():
     assert format_numeric_range([17, 32], unit="units", basis="the current layout") == (
         "Approximately 17–32 units under the current layout"

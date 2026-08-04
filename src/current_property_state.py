@@ -216,6 +216,12 @@ def build_property_question_context(state: CurrentPropertyState) -> PropertyQues
         parcel_context=deepcopy(state.parcel_context),
         development_analysis=deepcopy(state.development_analysis),
         development_scenarios=deepcopy(state.development_scenarios),
+        calculations=deepcopy((state.development_analysis or {}).get("calculations") or {}),
+        supporting_sources=deepcopy((state.development_analysis or {}).get("sources") or []),
+        unresolved_checks=list(state.unresolved_checks),
+        lookup_ready=state.lookup_ready,
+        rules_ready=state.rules_ready,
+        feasibility_ready=state.feasibility_ready,
         normalized_address=state.normalized_address,
         raw_zoning_context=deepcopy(state.raw_zoning_context),
     )

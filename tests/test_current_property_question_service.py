@@ -13,6 +13,7 @@ from src.schemas.current_property import CurrentPropertyAnswer, CurrentPropertyQ
 def _state():
     return build_current_property_state("130 Central Ave", {
         "location": {"matched_address": "130 Central Ave"},
+        "parcel": {"block": "1903", "lot": "24", "lot_area_sqft": 2500},
         "base_zoning": {"zone": "R-1", "name": "Neighborhood Housing"},
         "redevelopment_plan": {"plan": None},
         "overlays": [],
@@ -48,6 +49,20 @@ def test_lookup_answer_is_public_natural_language_not_state_repr():
     serialized = answer.direct_answer
     for forbidden in ("{", "'location'", "latitude", "internal reference hidden"):
         assert forbidden not in serialized
+
+
+@pytest.mark.parametrize(("question", "fragment"), [
+    ("Does a redevelopment plan apply?", "No redevelopment plan"),
+    ("Which overlays apply?", "No mapped overlay"),
+    ("Is this property in a historic district?", "No historic district"),
+    ("What is the block and lot?", "Block 1903, Lot 24"),
+    ("What is the parcel area?", "2,500 square feet"),
+])
+def test_property_facts_are_answered_without_rules_or_scenarios(question, fragment):
+    state = _state().model_copy(update={"rules_ready": False, "feasibility_ready": False})
+    answer = answer_current_property_question(question, state)
+    assert fragment in answer.direct_answer
+    assert "{" not in answer.direct_answer
 
 
 def test_ask_and_inquire_adapters_use_canonical_service():
