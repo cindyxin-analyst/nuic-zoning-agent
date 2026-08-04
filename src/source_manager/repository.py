@@ -123,23 +123,7 @@ class SourceManagerRepository:
 
     def save(self, registry: dict[str, Any]) -> None:
         validate_registry(registry)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        if self.path.exists():
-            backup_dir = self.path.parent / "backups"
-            backup_dir.mkdir(parents=True, exist_ok=True)
-            stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-            shutil.copy2(self.path, backup_dir / f"{self.path.stem}.{stamp}.json")
-        payload = json.dumps(registry, ensure_ascii=False, indent=2) + "\n"
-        handle, temporary_name = tempfile.mkstemp(prefix=self.path.name + ".", suffix=".tmp", dir=self.path.parent)
-        try:
-            with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as stream:
-                stream.write(payload)
-                stream.flush()
-                os.fsync(stream.fileno())
-            os.replace(temporary_name, self.path)
-        finally:
-            if os.path.exists(temporary_name):
-                os.unlink(temporary_name)
+        self._write_registry(registry)
         if self.storage_backend.mode == "supabase":
             with self.storage_backend.operation_lock("runtime/publish"):
                 for document_id, raw in registry.get("documents", {}).items():
@@ -161,6 +145,39 @@ class SourceManagerRepository:
                             for artifact in artifacts:
                                 self.storage_backend.save_artifact(artifact)
                 self.storage_backend.push_runtime_bundle(self.path.parent.parent)
+
+    def save_metadata_only(self, registry: dict[str, Any], source_id: str) -> None:
+        """Persist one managed row without changing the active runtime manifest."""
+        validate_registry(registry)
+        record = registry.get("documents", {}).get(source_id)
+        if record is None:
+            raise KeyError(source_id)
+        self._write_registry(registry)
+        durable = deepcopy(record)
+        durable.setdefault("document_id", source_id)
+        durable.pop("local_path", None)
+        durable.pop("stored_file_path", None)
+        with self.storage_backend.operation_lock(f"sources/{source_id}"):
+            self.storage_backend.save_source(durable)
+
+    def _write_registry(self, registry: dict[str, Any]) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        if self.path.exists():
+            backup_dir = self.path.parent / "backups"
+            backup_dir.mkdir(parents=True, exist_ok=True)
+            stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+            shutil.copy2(self.path, backup_dir / f"{self.path.stem}.{stamp}.json")
+        payload = json.dumps(registry, ensure_ascii=False, indent=2) + "\n"
+        handle, temporary_name = tempfile.mkstemp(prefix=self.path.name + ".", suffix=".tmp", dir=self.path.parent)
+        try:
+            with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary_name, self.path)
+        finally:
+            if os.path.exists(temporary_name):
+                os.unlink(temporary_name)
 
     def storage_usage(self) -> dict[str, int]:
         usage = self.storage_backend.usage()

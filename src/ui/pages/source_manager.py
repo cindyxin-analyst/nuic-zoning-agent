@@ -26,12 +26,16 @@ STATUS_ACTIONS = {
 }
 
 
-def _safe(operation):
+def _safe(operation, *, operation_type="source_manager_operation", stage="unknown", source_id=None, runtime_version=None, content_hash=None):
     try:
         return operation()
     except Exception as exc:
-        message, reference = human_friendly_error(exc)
-        st.error(f"{message} Error reference: {reference}")
+        message, reference = human_friendly_error(
+            exc, operation=operation_type, stage=stage, source_id=source_id,
+            runtime_version=runtime_version, content_hash=content_hash,
+        )
+        code = getattr(exc, "code", "SOURCE_MANAGER_FAILED")
+        st.error(f"{message} Error code: {code}. Error reference: {reference}")
         return None
 
 
@@ -144,7 +148,12 @@ def _render_source_manager_workspace(service: SourceManagerService, identity: So
 
 def _library(service, identity):
     st.subheader("Source Library")
+    if st.session_state.pop("source_manager_deactivation_success", None):
+        st.success("Source deactivated successfully. Deactivate is a reversible soft delete; artifacts and audit history were retained.")
+    show_inactive = st.toggle("Show inactive sources", value=False, key="source_manager_show_inactive")
     rows = service.library()
+    if not show_inactive:
+        rows = [item for item in rows if item.get("display_status") not in {"Inactive", "Superseded"}]
     if not rows:
         st.info("No sources are currently registered. Add a new source from the Add New Source page.")
         return
@@ -163,6 +172,13 @@ def _library(service, identity):
         "Warnings": ", ".join((item.get("automated_test_result") or {}).get("warnings", [])) or "Not available",
         "Last Updated": item.get("updated_at") or item.get("last_verified") or "Not available",
         "Uploaded By": item.get("uploaded_by") or "Legacy registry", "Used by Agent": "Yes" if item["used_by_agent"] else "No",
+        "Source Origin": "Runtime managed" if item.get("source_origin") == "runtime_managed" else "Bundled canonical",
+        "Retrieval Status": ("Used in production retrieval" if item.get("retrieval_contributor") else "Not currently used in production retrieval"),
+        "Duplicate": "Duplicate content" if item.get("duplicate_content") else "Unique content",
+        "Deactivated At": item.get("deactivated_at") or "—",
+        "Deactivation Reason": item.get("deactivation_reason") or "—",
+        "Deactivated By": item.get("deactivated_by") or "—",
+        "Previous Runtime": item.get("previous_runtime_version") or "—",
         "Actions": STATUS_ACTIONS[item["display_status"]],
     } for item in rows]
     st.dataframe(pd.DataFrame(table), hide_index=True, use_container_width=True)
@@ -178,15 +194,30 @@ def _library(service, identity):
             st.warning("Storage is approaching the conservative free-tier planning threshold. Review the Supabase dashboard before adding more sources.")
     if identity.role.value == "Viewer":
         return
-    managed = [item for item in rows if not item["legacy_metadata_warning"]]
+    managed = [item for item in rows if item.get("source_origin") == "runtime_managed"]
     if managed:
-        selected = st.selectbox("Manage source", [item["document_id"] for item in managed], key="library_manage_source")
+        labels = {
+            item["document_id"]: (
+                f"{item.get('document_title') or item['document_id']} · "
+                + ("Duplicate content · " if item.get("duplicate_content") else "")
+                + ("Used in production retrieval" if item.get("retrieval_contributor") else "Not currently used in production retrieval")
+            ) for item in managed
+        }
+        selected = st.selectbox("Manage source", list(labels), format_func=labels.get, key="library_manage_source")
         source = next(item for item in managed if item["document_id"] == selected)
         if source["display_status"] == "Active":
             reason = st.selectbox("Deactivation reason", ["Incorrect document", "Wrong jurisdiction", "Outdated", "Duplicate", "Incorrect zoning binding", "Parsing error", "Legal status uncertain", "Other"])
             confirmed = st.checkbox("I confirm this source should leave production retrieval", key="deactivate_confirmation")
             if st.button("Deactivate", disabled=not confirmed):
-                if _safe(lambda: service.transition(selected, SourceStatus.INACTIVE, user=identity.user_id, role=identity.role, reason=reason)): st.rerun()
+                result = _safe(
+                    lambda: service.deactivate_source(selected, user=identity.user_id, role=identity.role, reason=reason),
+                    operation_type="deactivate_source", stage="deactivation_transaction", source_id=selected,
+                    runtime_version=(service.repository.load().get("source_manager", {}).get("production_index", {}).get("version")),
+                    content_hash=source.get("current_content_hash") or source.get("content_hash"),
+                )
+                if result:
+                    st.session_state.source_manager_deactivation_success = result.get("message") or True
+                    st.rerun()
         if source["display_status"] in {"Inactive", "Superseded"}:
             confirmed = st.checkbox("I confirm restoration of this previous version", key="restore_confirmation")
             if st.button("Restore Previous Version", disabled=not confirmed):
@@ -327,4 +358,4 @@ def _history(service):
     st.subheader("Version History & Audit Log")
     events = service.list_all_audit_events()
     st.dataframe(pd.DataFrame(events), hide_index=True, use_container_width=True)
-    st.caption("Audit events are append-only. Permanent Delete is not available.")
+    st.caption("Deactivate is a soft delete. Audit history and source artifacts are retained. Permanent Delete is not available.")

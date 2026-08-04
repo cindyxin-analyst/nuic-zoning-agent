@@ -99,15 +99,27 @@ class SourceManagerService:
         self._current_source_id: str | None = None
         self._instance_audit_event_ids: set[str] = set()
 
-    def library(self) -> list[dict[str, Any]]:
+    def library(self, *, include_inactive: bool = True) -> list[dict[str, Any]]:
         registry = self.repository.load()
         output = []
+        contributors = set(registry["source_manager"]["production_index"].get("document_ids", []))
+        hash_counts: dict[str, int] = {}
+        for raw in registry["documents"].values():
+            digest = self._content_hash(raw)
+            if digest:
+                hash_counts[digest] = hash_counts.get(digest, 0) + 1
         for document_id, raw in registry["documents"].items():
             item = deepcopy(raw)
             item["document_id"] = document_id
             item["display_status"] = _status(item).value
+            if not include_inactive and _status(item) in {SourceStatus.INACTIVE, SourceStatus.SUPERSEDED}:
+                continue
             item["used_by_agent"] = production_eligible(item, registry)
             item["legacy_metadata_warning"] = "activation_status" not in item
+            item["source_origin"] = "runtime_managed" if self._is_managed_source(item) else "bundled_canonical"
+            item["retrieval_contributor"] = document_id in contributors
+            item["duplicate_content"] = bool(self._content_hash(item) and hash_counts.get(self._content_hash(item), 0) > 1)
+            item["canonical_document_key"] = self._canonical_document_key(document_id, item)
             output.append(item)
         return sorted(output, key=lambda item: str(item.get("document_title", "")).casefold())
 
@@ -435,6 +447,8 @@ class SourceManagerService:
     def transition(self, document_id: str, target: SourceStatus, *, user: str, role=SourceManagerRole.SOURCE_MANAGER, reason: str | None = None):
         if not (target is SourceStatus.PROCESSING and get_settings().source_manager_public_upload_enabled):
             require_source_manager(role)
+        if target is SourceStatus.INACTIVE:
+            return self.deactivate_source(document_id, user=user, role=role, reason=reason)
         registry = self.repository.load()
         record = self._record(registry, document_id)
         current = _status(record)
@@ -453,6 +467,203 @@ class SourceManagerService:
         self._audit(registry, document_id, user, role, "status_changed", current, target, "success", reason=reason)
         self.repository.save(registry)
         return deepcopy(record)
+
+    def deactivate_source(self, document_id: str, *, user: str, role=SourceManagerRole.SOURCE_MANAGER, reason: str | None) -> dict[str, Any]:
+        """Soft-delete a managed source without rebuilding unless corpus content changes."""
+        require_source_manager(role)
+        if not reason:
+            raise SourceManagerError("Select a deactivation reason before continuing.", code="DEACTIVATE_SOURCE_REASON_REQUIRED")
+        registry = self.repository.load()
+        original_registry = deepcopy(registry)
+        record = self._record(registry, document_id)
+        if not self._is_managed_source(record):
+            raise SourceManagerError(
+                "Bundled canonical sources cannot be deactivated from Source Manager.",
+                code="DEACTIVATE_SOURCE_BUNDLED_CANONICAL",
+            )
+        previous = _status(record)
+        production = registry["source_manager"]["production_index"]
+        contributors = set(production.get("document_ids", []))
+        digest = self._content_hash(record)
+        active_duplicates = sorted(
+            source_id for source_id, candidate in registry["documents"].items()
+            if source_id != document_id
+            and digest and self._content_hash(candidate) == digest
+            and _status(candidate) is SourceStatus.ACTIVE
+        )
+        if previous is SourceStatus.INACTIVE:
+            result = deepcopy(record)
+            result.update({
+                "operation_status": "committed",
+                "deactivation_mode": "metadata_only",
+                "message": "Source was already inactive. The production retrieval corpus was unchanged.",
+            })
+            return result
+
+        record.update({
+            "operation_status": "validating",
+            "deactivation_reason": reason,
+            "deactivated_by": user,
+            "previous_runtime_version": production.get("version"),
+        })
+        try:
+            with self.repository.storage_backend.operation_lock(f"deactivate/{document_id}"):
+                if document_id not in contributors:
+                    return self._commit_metadata_deactivation(
+                        registry, document_id, record, previous, user, role, reason,
+                        message=("Source deactivated. The production retrieval corpus was unchanged because "
+                                 "this source was not an active unique contributor."),
+                    )
+                if active_duplicates:
+                    replacement = active_duplicates[0]
+                    production["document_ids"] = sorted((contributors - {document_id}) | {replacement})
+                    record["replacement_contributor_id"] = replacement
+                    registry["documents"][replacement]["replaces_contributor_id"] = document_id
+                    return self._commit_metadata_deactivation(
+                        registry, document_id, record, previous, user, role, reason,
+                        message=("Source deactivated. Duplicate content remains available through "
+                                 f"replacement contributor {replacement}; the retrieval corpus was unchanged."),
+                        save_runtime=True,
+                    )
+                record["operation_status"] = "rebuilding"
+                self._rebuild_without_source(registry, document_id)
+                record["operation_status"] = "publishing"
+                self._mark_inactive(record, user, reason)
+                self._remove_from_bindings(registry, document_id)
+                self._audit(registry, document_id, user, role, "source_deactivated", previous, SourceStatus.INACTIVE,
+                            "success", reason=reason, index_version=registry["source_manager"]["production_index"].get("version"))
+                record["operation_status"] = "committed"
+                record["deactivation_mode"] = "retrieval_changing"
+                try:
+                    self.repository.save(registry)
+                except Exception as exc:
+                    # The manifest publisher is the commit boundary. Restore the
+                    # hydrated local view so a failed publish cannot look active.
+                    self.repository._write_registry(original_registry)
+                    raise SourceManagerError(
+                        "The candidate runtime could not be published. The previous production runtime remains active.",
+                        code="DEACTIVATE_SOURCE_MANIFEST_PUBLISH_FAILED",
+                    ) from exc
+                result = deepcopy(record)
+                result["message"] = "Source deactivated. A validated production retrieval runtime was published."
+                return result
+        except SourceManagerError:
+            record["operation_status"] = "failed"
+            raise
+        except Exception as exc:
+            record["operation_status"] = "failed"
+            raise SourceManagerError(
+                "Source deactivation failed before commit. The previous production runtime remains active.",
+                code="DEACTIVATE_SOURCE_CANDIDATE_BUILD_FAILED",
+            ) from exc
+
+    def _commit_metadata_deactivation(self, registry, document_id, record, previous, user, role, reason, *, message, save_runtime=False):
+        self._mark_inactive(record, user, reason)
+        self._audit(registry, document_id, user, role, "source_deactivated", previous, SourceStatus.INACTIVE,
+                    "success", reason=reason, index_version=registry["source_manager"]["production_index"].get("version"))
+        record["operation_status"] = "committed"
+        record["deactivation_mode"] = "metadata_only"
+        if save_runtime:
+            self.repository.save(registry)
+        else:
+            self.repository.save_metadata_only(registry, document_id)
+        result = deepcopy(record)
+        result["message"] = message
+        return result
+
+    @staticmethod
+    def _mark_inactive(record, user, reason):
+        record.update({
+            "activation_status": SourceStatus.INACTIVE.value,
+            "status": "inactive",
+            "is_active": False,
+            "available_to_agent": False,
+            "runtime_availability_status": "Not Available",
+            "deactivation_reason": reason,
+            "deactivated_by": user,
+            "deactivated_at": _now().isoformat(),
+            "updated_at": _now().isoformat(),
+        })
+
+    def _rebuild_without_source(self, registry: dict[str, Any], document_id: str) -> None:
+        contributors = set(registry["source_manager"]["production_index"].get("document_ids", []))
+        contributors.discard(document_id)
+        version = f"prod-{uuid4().hex[:12]}"
+        root = self.repository.path.parent.parent
+        production_dir = root / "storage" / "source_manager" / "production_indexes" / version
+        chunks_dir = production_dir / "candidate_chunks"
+        chunks_dir.mkdir(parents=True, exist_ok=True)
+        bundled = root / "storage" / "chunks"
+        if bundled.is_dir():
+            for path in bundled.glob("*.jsonl"):
+                shutil.copy2(path, chunks_dir / path.name)
+        for source_id in sorted(contributors):
+            candidate = registry["documents"].get(source_id, {})
+            value = (candidate.get("processing_result") or {}).get("chunks_path")
+            copied = False
+            if value:
+                for path in (root / value).glob("*.jsonl"):
+                    shutil.copy2(path, chunks_dir / f"{source_id}-{path.name}")
+                    copied = True
+            if not copied:
+                # Cloud rebuilds hydrate verified chunks from Storage and never
+                # depend on a stale uploader-machine local_path.
+                prefix = f"sources/{source_id}/chunks"
+                for object_path in self.repository.storage_backend.list_objects(prefix):
+                    if not object_path.endswith(".jsonl"):
+                        continue
+                    data = self.repository.storage_backend.read_bytes(object_path)
+                    if not data.strip():
+                        continue
+                    target = chunks_dir / f"{source_id}-{Path(object_path).name}"
+                    target.write_bytes(data)
+                    copied = True
+        if not any(chunks_dir.glob("*.jsonl")):
+            raise SourceManagerError(
+                "Verified chunks for the remaining retrieval corpus are unavailable.",
+                code="DEACTIVATE_SOURCE_ARTIFACTS_MISSING",
+            )
+        index_path = production_dir / "zoning_chunks.sqlite3"
+        from src.zoning_retrieval import rebuild_index
+        rebuild_index(chunks_dir, index_path)
+        import sqlite3
+        with sqlite3.connect(index_path) as connection:
+            count = connection.execute("SELECT COUNT(*) FROM zoning_chunks").fetchone()[0]
+            target_count = connection.execute(
+                "SELECT COUNT(*) FROM zoning_chunks WHERE document_id = ?", (document_id,)
+            ).fetchone()[0]
+        if count < 1 or target_count:
+            raise SourceManagerError(
+                "The candidate production index failed deactivation validation.",
+                code="DEACTIVATE_SOURCE_CANDIDATE_VALIDATION_FAILED",
+            )
+        registry["source_manager"]["previous_production_index"] = deepcopy(registry["source_manager"]["production_index"])
+        registry["source_manager"]["production_index"] = {
+            "version": version,
+            "document_ids": sorted(contributors),
+            "activated_at": _now().isoformat(),
+            "path": index_path.relative_to(root).as_posix(),
+        }
+
+    @staticmethod
+    def _content_hash(record: dict[str, Any]) -> str | None:
+        return record.get("current_content_hash") or record.get("content_hash") or record.get("file_hash")
+
+    @staticmethod
+    def _is_managed_source(record: dict[str, Any]) -> bool:
+        return bool(record.get("upload_id") or record.get("uploader_session_id") or record.get("source_origin") in {"runtime_managed", "persisted"})
+
+    @classmethod
+    def _canonical_document_key(cls, source_id: str, record: dict[str, Any]) -> str:
+        url = record.get("canonical_url") or record.get("final_source_url") or record.get("document_url") or record.get("source_url")
+        if url:
+            parsed = urlsplit(str(url).strip())
+            return f"url:{parsed.scheme.casefold()}://{parsed.netloc.casefold()}{parsed.path.rstrip('/')}"
+        identity = record.get("verified_document_identity") or record.get("canonical_document_id")
+        if identity:
+            return f"document:{identity}"
+        digest = cls._content_hash(record)
+        return f"sha256:{digest}" if digest else f"source:{source_id}"
 
     def process(self, document_id: str, *, user: str, role=SourceManagerRole.SOURCE_MANAGER):
         self._require_owner_or_manager(self._record(self.repository.load(), document_id), user, role)
@@ -961,7 +1172,7 @@ class SourceManagerService:
         instance. An explicit source ID reads that source's persisted history.
         Administrators must use ``list_all_audit_events`` for a global view.
         """
-        events = self.repository.load()["source_manager"]["audit_log"]
+        events = self._durable_audit_events(self.repository.load())
         selected_source_id = source_id or self._current_source_id
         if selected_source_id is None:
             return []
@@ -974,10 +1185,18 @@ class SourceManagerService:
 
     def list_all_audit_events(self, source_id: str | None = None) -> list[dict[str, Any]]:
         """Return the persisted administrator audit stream, optionally scoped."""
-        events = self.repository.load()["source_manager"]["audit_log"]
+        events = self._durable_audit_events(self.repository.load())
         if source_id is not None:
             events = [event for event in events if event.get("document_id") == source_id]
         return deepcopy(events)
+
+    @staticmethod
+    def _durable_audit_events(registry: dict[str, Any]) -> list[dict[str, Any]]:
+        events = list(registry.get("source_manager", {}).get("audit_log", []))
+        for record in registry.get("documents", {}).values():
+            events.extend(record.get("lifecycle_audit_events") or [])
+        unique = {event.get("event_id"): event for event in events if event.get("event_id")}
+        return sorted(unique.values(), key=lambda event: str(event.get("timestamp") or event.get("created_at") or ""))
 
     @staticmethod
     def _extract_candidates(document_id: str, record: dict[str, Any], chunks: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -1062,5 +1281,8 @@ class SourceManagerService:
                            previous_state=previous.value if hasattr(previous, "value") else previous, new_state=new.value if hasattr(new, "value") else new,
                            reason=reason, result=result, related_index_version=index_version, changed_fields=changed_fields or [])
         registry.setdefault("source_manager", {}).setdefault("audit_log", []).append(event.model_dump(mode="json"))
+        record = registry.get("documents", {}).get(document_id)
+        if record is not None and self._is_managed_source(record):
+            record.setdefault("lifecycle_audit_events", []).append(event.model_dump(mode="json"))
         self._current_source_id = document_id
         self._instance_audit_event_ids.add(event.event_id)
