@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from functools import lru_cache
+import json
 from pathlib import Path
-import shutil
 
 from src.storage_backend import StorageBackendError, StorageConfig, create_storage_backend
 
@@ -31,8 +31,16 @@ def runtime_project_root() -> Path:
         raise
     if not restored:
         registry.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(PROJECT_ROOT / "data" / "zoning_registry.json", registry)
-        backend.push_runtime_bundle(root)
+        seed = json.loads((PROJECT_ROOT / "data" / "zoning_registry.json").read_text(encoding="utf-8"))
+        seed.pop("source_manager", None)
+        seed["documents"] = {
+            document_id: record
+            for document_id, record in seed.get("documents", {}).items()
+            if not record.get("upload_id")
+            and not record.get("uploader_session_id")
+            and record.get("storage_mode") != "local_staging"
+        }
+        registry.write_text(json.dumps(seed, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return root
 
 

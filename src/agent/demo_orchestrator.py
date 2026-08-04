@@ -12,6 +12,8 @@ GEOCODER_URL = (
     "World/GeocodeServer/findAddressCandidates"
 )
 REQUEST_TIMEOUT_SECONDS = 20
+ARCGIS_TIMEOUT_SECONDS = float(os.getenv("NUIC_ARCGIS_TIMEOUT_SECONDS", "30"))
+ARCGIS_MAX_ATTEMPTS = max(1, min(2, int(os.getenv("NUIC_ARCGIS_MAX_ATTEMPTS", "2"))))
 MINIMUM_GEOCODING_SCORE = 90.0
 
 LAYER_CONFIGS = (
@@ -137,6 +139,7 @@ def query_arcgis_point_layer(
     latitude: float,
     longitude: float,
     session: Any = requests,
+    timeout_seconds: float | None = None,
 ) -> list[dict[str, Any]]:
     """Return point-intersecting attributes from one public ArcGIS layer."""
     params = {
@@ -149,13 +152,25 @@ def query_arcgis_point_layer(
         "outFields": layer["out_fields"],
         "returnGeometry": "false",
     }
-    response = session.get(
-        f"{layer['url'].rstrip('/')}/query",
-        params=params,
-        timeout=REQUEST_TIMEOUT_SECONDS,
-    )
-    response.raise_for_status()
-    payload = response.json()
+    last_timeout: requests.Timeout | None = None
+    for attempt in range(ARCGIS_MAX_ATTEMPTS):
+        try:
+            response = session.get(
+                f"{layer['url'].rstrip('/')}/query",
+                params=params,
+                timeout=timeout_seconds or ARCGIS_TIMEOUT_SECONDS,
+            )
+            response.raise_for_status()
+            payload = response.json()
+            break
+        except requests.Timeout as exc:
+            last_timeout = exc
+            if attempt + 1 == ARCGIS_MAX_ATTEMPTS:
+                raise DemoLookupError(
+                    f"{layer['name']} timed out after {ARCGIS_MAX_ATTEMPTS} attempts."
+                ) from exc
+    else:  # pragma: no cover - loop always returns or raises
+        raise DemoLookupError(f"{layer['name']} timed out.") from last_timeout
     if not isinstance(payload, dict) or payload.get("error"):
         raise DemoLookupError(f"{layer['name']} returned an invalid GIS response.")
     features = payload.get("features", [])
@@ -186,6 +201,7 @@ def retrieve_live_zoning_context(
     matches: dict[str, list[dict[str, Any]]] = {}
     layer_rows: list[dict[str, Any]] = []
     warnings: list[str] = []
+    spatial_query_status: dict[str, str] = {}
     for layer in LAYER_CONFIGS:
         try:
             records = query_arcgis_point_layer(
@@ -195,6 +211,7 @@ def retrieve_live_zoning_context(
                 session=session,
             )
             matches[layer["key"]] = records
+            spatial_query_status[layer["key"]] = "resolved"
             layer_rows.append(
                 {
                     "Layer": layer["name"],
@@ -204,6 +221,7 @@ def retrieve_live_zoning_context(
             )
         except (requests.RequestException, ValueError, DemoLookupError) as exc:
             matches[layer["key"]] = []
+            spatial_query_status[layer["key"]] = "query_failed"
             warnings.append(f"{layer['name']} could not be checked: {exc}")
             layer_rows.append(
                 {
@@ -238,6 +256,7 @@ def retrieve_live_zoning_context(
         "overlays": overlays,
         "layer_matches": layer_rows,
         "warnings": warnings,
+        "spatial_query_status": spatial_query_status,
     }
 
 

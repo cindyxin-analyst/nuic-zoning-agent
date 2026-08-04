@@ -31,6 +31,7 @@ class SourceManagerIdentity:
     auth_mode: str
     email: str | None = None
     is_local_bootstrap: bool = False
+    is_trusted_private_viewer: bool = False
 
 
 @dataclass(frozen=True)
@@ -118,6 +119,16 @@ def resolve_current_user(
     """
     mode = auth_mode()
     environment = environment_name()
+    if environment == "production" and _enabled("NUIC_TRUST_PRIVATE_APP_VIEWERS"):
+        return SourceManagerIdentity(
+            authenticated_user_id or "trusted-private-app-viewer",
+            authenticated_display_name or "Private app operator",
+            SourceManagerRole.SYSTEM_ADMINISTRATOR,
+            True,
+            "trusted_private_app_viewer",
+            email=authenticated_email,
+            is_trusted_private_viewer=True,
+        )
     if mode is AuthMode.LOCAL_BOOTSTRAP:
         if environment not in {"development", "test"}:
             LOGGER.critical("local_bootstrap is forbidden outside development and test.")
@@ -198,6 +209,7 @@ def auth_diagnostic(identity: SourceManagerIdentity) -> dict[str, str]:
         "Environment": environment_name(),
         "Auth Mode": identity.auth_mode,
         "Local Bootstrap Enabled": "Yes" if identity.is_local_bootstrap else "No",
+        "Trusted Private-App Viewer": "Yes" if identity.is_trusted_private_viewer else "No",
         "Resolved User": identity.display_name,
         "Resolved Role": identity.role.value,
         "Access Decision": "Allowed" if identity.role in {
@@ -215,4 +227,9 @@ def auth_configuration_errors() -> tuple[str, ...]:
             errors.append("local_bootstrap is forbidden in production")
         if not administrator_contact().email:
             errors.append("NUIC_SOURCE_MANAGER_ADMIN_EMAIL is required in production")
+        if _enabled("NUIC_TRUST_PRIVATE_APP_VIEWERS"):
+            errors.append(
+                "Trusted private-app operator mode requires an administrator to confirm "
+                "that Streamlit app access remains private"
+            )
     return tuple(errors)

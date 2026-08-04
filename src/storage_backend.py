@@ -58,6 +58,7 @@ class StorageBackend(Protocol):
     def pull_runtime_bundle(self, destination: Path) -> bool: ...
     def push_runtime_bundle(self, source: Path) -> dict[str, Any]: ...
     def usage(self) -> dict[str, int]: ...
+    def artifact_count(self) -> int: ...
     def operation_lock(self, key: str): ...
 
 
@@ -224,6 +225,9 @@ class LocalStorageBackend:
             "source_count": len(self.list_sources()),
         }
 
+    def artifact_count(self) -> int:
+        return 0
+
     @contextmanager
     def operation_lock(self, key: str):
         yield
@@ -364,7 +368,10 @@ class SupabaseStorageBackend:
         try:
             for item in files:
                 relative = safe_object_path(str(item["path"]))
-                data = self.read_bytes(f"runtime/files/{relative}")
+                object_path = safe_object_path(
+                    str(item.get("object_path") or f"runtime/files/{relative}")
+                )
+                data = self.read_bytes(object_path)
                 if sha256(data).hexdigest() != item["sha256"]:
                     raise StorageBackendError("Downloaded runtime artifact failed SHA-256 validation.")
                 target = staged / relative
@@ -404,6 +411,13 @@ class SupabaseStorageBackend:
         sources = self.list_sources()
         manifest = json.loads(self.read_bytes(RUNTIME_MANIFEST)) if self.exists(RUNTIME_MANIFEST) else {"files": []}
         return {"object_count": len(manifest["files"]), "total_bytes": sum(int(item.get("size", 0)) for item in manifest["files"]), "source_count": len(sources)}
+
+    def artifact_count(self) -> int:
+        response = self._request(
+            "GET",
+            f"{self.config.supabase_url}/rest/v1/source_artifacts?select=object_path",
+        )
+        return len(response.json())
 
     @contextmanager
     def operation_lock(self, key: str):

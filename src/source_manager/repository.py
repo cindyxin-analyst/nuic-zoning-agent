@@ -31,6 +31,9 @@ class SourceManagerRepository:
         self.storage_backend = storage_backend or create_storage_backend()
         self.storage_backend.initialize()
         self.degraded_mode = False
+        self.cloud_initialized = True
+        self.bundled_seed_only = False
+        self.persisted_source_count = 0
         if self.storage_backend.mode == "supabase" and requested_path.resolve() == DEFAULT_REGISTRY_PATH.resolve():
             config = StorageConfig.from_sources()
             runtime_root = config.cache_dir.resolve()
@@ -44,14 +47,71 @@ class SourceManagerRepository:
                 self.degraded_mode = True
                 restored = True
             if not restored:
-                self.path.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(DEFAULT_REGISTRY_PATH, self.path)
-                self._push_seed_runtime(runtime_root)
+                self.cloud_initialized = False
+                self.bundled_seed_only = True
+                self._write_bundled_seed(self.path)
+            self._merge_persisted_sources()
         else:
             self.path = requested_path
 
     def _push_seed_runtime(self, runtime_root: Path) -> None:
         self.storage_backend.push_runtime_bundle(runtime_root)
+
+    @staticmethod
+    def _bundled_seed() -> dict[str, Any]:
+        seed = load_registry(DEFAULT_REGISTRY_PATH)
+        seed.pop("source_manager", None)
+        seed["documents"] = {
+            document_id: record
+            for document_id, record in seed.get("documents", {}).items()
+            if not record.get("upload_id")
+            and not record.get("uploader_session_id")
+            and record.get("storage_mode") != "local_staging"
+        }
+        return seed
+
+    def _write_bundled_seed(self, target: Path) -> None:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            json.dumps(self._bundled_seed(), ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+
+    def _merge_persisted_sources(self) -> None:
+        persisted = self.storage_backend.list_sources()
+        self.persisted_source_count = len(persisted)
+        if not persisted:
+            return
+        registry = load_registry(self.path)
+        documents = registry.setdefault("documents", {})
+        for row in persisted:
+            record = row.get("metadata_json") if isinstance(row.get("metadata_json"), dict) else row
+            document_id = str(record.get("document_id") or row.get("source_id") or "")
+            if document_id:
+                documents[document_id] = deepcopy(record)
+                documents[document_id].setdefault("document_id", document_id)
+        self.path.write_text(
+            json.dumps(registry, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+
+    def cloud_diagnostics(self) -> dict[str, Any]:
+        registry = self.load()
+        production = registry.get("source_manager", {}).get("production_index", {})
+        index_value = production.get("path")
+        index_path = self.path.parent.parent / str(index_value) if index_value else None
+        usage = self.storage_usage()
+        return {
+            "storage_mode": self.storage_backend.mode,
+            "supabase_configured": self.storage_backend.mode == "supabase",
+            "bucket_name": getattr(getattr(self.storage_backend, "config", None), "bucket", "local"),
+            "persisted_source_count": self.persisted_source_count if self.storage_backend.mode == "supabase" else usage["source_count"],
+            "artifact_count": self.storage_backend.artifact_count(),
+            "active_manifest_found": self.cloud_initialized if self.storage_backend.mode == "supabase" else True,
+            "production_index_hydrated": bool(index_path and index_path.is_file() and index_path.stat().st_size > 0),
+            "active_index_version": production.get("version"),
+            "bundled_seed_only": self.bundled_seed_only,
+        }
 
     def load(self) -> dict[str, Any]:
         data = load_registry(self.path)

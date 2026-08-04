@@ -1,0 +1,150 @@
+from __future__ import annotations
+
+import json
+
+import pytest
+import requests
+
+import streamlit_app
+from src.agent.demo_orchestrator import LAYER_CONFIGS, retrieve_live_zoning_context
+from src.schemas.source_manager import SourceManagerRole
+from src.source_manager.permissions import auth_configuration_errors, resolve_current_user
+from src.source_manager.repository import SourceManagerRepository
+from src.source_manager.permissions import SourceManagerIdentity
+from src.ui.pages import source_manager as source_manager_page
+from tests.test_storage_backend import MemorySupabase
+
+
+def test_trusted_private_viewer_defaults_fail_closed(monkeypatch):
+    monkeypatch.setenv("NUIC_ENVIRONMENT", "production")
+    monkeypatch.setenv("NUIC_AUTH_MODE", "disabled")
+    monkeypatch.delenv("NUIC_TRUST_PRIVATE_APP_VIEWERS", raising=False)
+    assert resolve_current_user().role is SourceManagerRole.VIEWER
+
+
+def test_trusted_private_viewer_receives_full_operator_role(monkeypatch):
+    monkeypatch.setenv("NUIC_ENVIRONMENT", "production")
+    monkeypatch.setenv("NUIC_AUTH_MODE", "disabled")
+    monkeypatch.setenv("NUIC_TRUST_PRIVATE_APP_VIEWERS", "true")
+    identity = resolve_current_user()
+    assert identity.role is SourceManagerRole.SYSTEM_ADMINISTRATOR
+    assert identity.is_trusted_private_viewer
+    assert any("remains private" in item for item in auth_configuration_errors())
+
+
+def test_cloud_public_and_trusted_operator_tab_sets(monkeypatch):
+    labels_seen = []
+
+    class Tab:
+        def __enter__(self): return self
+        def __exit__(self, *_args): return False
+
+    class St:
+        def tabs(self, labels):
+            labels_seen.append(labels)
+            return [Tab() for _ in labels]
+
+    monkeypatch.setattr(source_manager_page, "st", St())
+    for name in ("_library", "_add_source", "_review", "_verification", "_history"):
+        monkeypatch.setattr(source_manager_page, name, lambda *_args: None)
+    viewer = SourceManagerIdentity(None, "Public", SourceManagerRole.VIEWER, False, "disabled")
+    operator = SourceManagerIdentity(
+        "trusted", "Operator", SourceManagerRole.SYSTEM_ADMINISTRATOR, True,
+        "trusted_private_app_viewer", is_trusted_private_viewer=True,
+    )
+    source_manager_page._render_source_manager_workspace(object(), viewer)
+    source_manager_page._render_source_manager_workspace(object(), operator)
+    assert labels_seen[0] == ["Source Library", "Add New Source"]
+    assert labels_seen[1] == [
+        "Source Library", "Add New Source", "Review Queue",
+        "Verification & Testing", "Version History & Audit Log",
+    ]
+
+
+def test_missing_cloud_manifest_uses_unpublished_canonical_metadata(tmp_path, monkeypatch):
+    backend = MemorySupabase()
+    cache = tmp_path / "runtime"
+    monkeypatch.setenv("NUIC_CACHE_DIR", str(cache))
+    repository = SourceManagerRepository(storage_backend=backend)
+    diagnostics = repository.cloud_diagnostics()
+    assert diagnostics["persisted_source_count"] == 0
+    assert diagnostics["active_manifest_found"] is False
+    assert diagnostics["production_index_hydrated"] is False
+    assert diagnostics["bundled_seed_only"] is True
+    assert "source_manager" not in json.loads(repository.path.read_text(encoding="utf-8"))
+    assert "runtime/manifest.json" not in backend.objects
+
+
+def test_persisted_cloud_sources_merge_with_canonical_seed(tmp_path, monkeypatch):
+    backend = MemorySupabase()
+    backend.sources["cloud_source"] = {
+        "document_id": "cloud_source",
+        "document_title": "Cloud source",
+        "document_type": "ordinance",
+        "source_type": "official",
+        "ingestion_type": "html",
+        "document_url": "https://example.test/source",
+        "legal_status": "effective",
+        "last_verified": "2026-08-03",
+        "amendment_ids": [],
+        "status": "active",
+    }
+    monkeypatch.setenv("NUIC_CACHE_DIR", str(tmp_path / "runtime"))
+    repository = SourceManagerRepository(storage_backend=backend)
+    documents = repository.load()["documents"]
+    assert "jersey_city_ldo" in documents
+    assert documents["cloud_source"]["document_title"] == "Cloud source"
+
+
+def test_current_property_state_preserves_partial_verified_context():
+    result = {
+        "location": {"matched_address": "1 Test St", "input_address": "1 Test St"},
+        "base_zoning": {"zone": "R-1", "name": "Neighborhood Housing"},
+        "redevelopment_plan": {"plan": None},
+        "historic_district": None,
+        "overlays": [],
+        "warnings": ["Palisade Preservation Overlay could not be checked: timeout"],
+    }
+    state = streamlit_app._build_current_property_state("1 Test St", result)
+    assert state["zoning_context"]["base_zoning"]["zone"] == "R-1"
+    assert state["unresolved_checks"] == result["warnings"]
+
+
+def test_address_bound_clear_removes_canonical_property_state(monkeypatch):
+    class St:
+        session_state = {
+            streamlit_app.CURRENT_PROPERTY_STATE_KEY: {"normalized_address": "old"},
+            "zoning_result": {"base_zoning": {"zone": "R-1"}},
+        }
+
+    monkeypatch.setattr(streamlit_app, "st", St())
+    streamlit_app._clear_property_specific_state()
+    assert streamlit_app.CURRENT_PROPERTY_STATE_KEY not in St.session_state
+    assert "zoning_result" not in St.session_state
+
+
+def test_overlay_timeout_is_bounded_and_preserves_base_zoning():
+    class Response:
+        def __init__(self, payload): self.payload = payload
+        def raise_for_status(self): return None
+        def json(self): return self.payload
+
+    class Session:
+        def __init__(self): self.overlay_attempts = 0
+        def get(self, url, *, params, timeout):
+            if "GeocodeServer" in url:
+                return Response({"candidates": [{"address": "1 Test St", "score": 99, "location": {"x": -74.05, "y": 40.74}}]})
+            layer = next(item for item in LAYER_CONFIGS if item["url"] in url)
+            if layer["key"] == "palisade_preservation_overlay":
+                self.overlay_attempts += 1
+                raise requests.Timeout("timeout")
+            if layer["key"] == "base_zoning":
+                return Response({"features": [{"attributes": {"ZONE": "R-1", "NAME": "Neighborhood Housing", "REPLAN": "No"}}]})
+            return Response({"features": []})
+
+    session = Session()
+    result = retrieve_live_zoning_context("1 Test St", session=session)
+    assert session.overlay_attempts == 2
+    assert result["base_zoning"]["zone"] == "R-1"
+    assert result["spatial_query_status"]["palisade_preservation_overlay"] == "query_failed"
+    assert any("Palisade Preservation Overlay" in item for item in result["warnings"])

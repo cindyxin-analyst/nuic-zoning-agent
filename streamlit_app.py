@@ -77,6 +77,7 @@ DEVELOPMENT_ANALYSIS_SECTIONS = (
 LOGGER = logging.getLogger(__name__)
 SCENARIO_FORM_KEY = "development_scenario_assumptions_form"
 PROPERTY_CONVERSATION_STATE_KEY = "property_conversation_state"
+CURRENT_PROPERTY_STATE_KEY = "current_property_state"
 SCENARIO_ASSUMPTIONS_STATE_KEY = "development_scenario_assumptions"
 SCENARIO_RESULT_STATE_KEY = "development_scenario_result"
 SCENARIO_PROPERTY_CONTEXT_KEY = "development_scenario_property_context"
@@ -145,6 +146,7 @@ def _clear_property_specific_state() -> None:
     st.session_state.pop("development_analysis", None)
     st.session_state.pop("development_scenario_assumptions", None)
     st.session_state.pop(PROPERTY_CONVERSATION_STATE_KEY, None)
+    st.session_state.pop(CURRENT_PROPERTY_STATE_KEY, None)
     st.session_state.pop("property_conversation_id", None)
     st.session_state.pop("development_scenario_result", None)
     st.session_state.pop("scenario_warnings", None)
@@ -164,6 +166,24 @@ def _clear_property_specific_state() -> None:
         "preliminary_option_summary",
     ):
         st.session_state.pop(key, None)
+
+
+def _build_current_property_state(
+    address: str, result: dict[str, Any]
+) -> dict[str, Any]:
+    from src.schemas.current_property import CurrentPropertyState
+
+    return CurrentPropertyState(
+        normalized_address=result["location"].get("matched_address") or address,
+        property_record=result.get("location", {}),
+        property_context=result,
+        zoning_context=result,
+        base_zoning=result.get("base_zoning", {}),
+        redevelopment_plan=result.get("redevelopment_plan", {}),
+        applicable_overlays=result.get("overlays", []),
+        historic_context=result.get("historic_district"),
+        unresolved_checks=result.get("warnings", []),
+    ).model_dump(mode="json")
 
 
 def clear_development_scenario_state() -> None:
@@ -501,6 +521,11 @@ def render_supporting_sources(answer: dict[str, Any]) -> None:
 
 def render_property_qa(result: dict[str, Any]) -> None:
     """Render the unified Phase 15 property Q&A panel."""
+    current = st.session_state.get(CURRENT_PROPERTY_STATE_KEY)
+    if not current:
+        st.warning("Analyze this property before asking a property-specific question.")
+        return
+    result = current["zoning_context"]
     st.header("Ask About This Property")
     st.caption(
         "Ask one zoning question. The app automatically selects applicable base zoning, "
@@ -559,6 +584,9 @@ def render_property_qa(result: dict[str, Any]) -> None:
                         st.session_state["development_analysis"] = (
                             response.development_analysis.model_dump(mode="json")
                         )
+                        if current:
+                            current["development_analysis"] = st.session_state["development_analysis"]
+                            st.session_state[CURRENT_PROPERTY_STATE_KEY] = current
                         st.session_state.pop("property_answer", None)
                         st.session_state.pop("base_zoning_analysis", None)
                     elif response.response_type == "regulatory_route_unresolved":
@@ -2270,8 +2298,12 @@ def main() -> None:
             else:
                 st.session_state["zoning_result"] = result
                 st.session_state["analyzed_address"] = address
+                st.session_state[CURRENT_PROPERTY_STATE_KEY] = (
+                    _build_current_property_state(address, result)
+                )
 
-    result = st.session_state.get("zoning_result")
+    current_property = st.session_state.get(CURRENT_PROPERTY_STATE_KEY)
+    result = current_property.get("zoning_context") if current_property else None
     if result:
         analyzed_address = st.session_state.get(
             "analyzed_address", result["location"]["input_address"]

@@ -35,13 +35,40 @@ def _safe(operation):
 
 def render_source_manager_page() -> None:
     _render_header()
-    identity = resolve_current_user()
+    try:
+        user = st.user
+    except Exception:
+        user = None
+    identity = resolve_current_user(
+        authenticated_user_id=getattr(user, "sub", None),
+        authenticated_email=getattr(user, "email", None),
+        authenticated_display_name=getattr(user, "name", None),
+    )
     if "source_manager_public_session_id" not in st.session_state:
         st.session_state.source_manager_public_session_id = uuid4().hex
     if not identity.authenticated:
         identity = SourceManagerIdentity(st.session_state.source_manager_public_session_id, "Public uploader", identity.role, False, identity.auth_mode)
-    st.caption("Public source upload is available. Uploads remain isolated to this browser session while processing.")
+    if identity.is_trusted_private_viewer:
+        st.info("Trusted private-app operator mode")
+        st.warning("An administrator must confirm that Streamlit app access remains private while trusted operator mode is enabled.")
+    else:
+        st.caption("Public source upload is available. Uploads remain isolated to this browser session while processing.")
     service = SourceManagerService()
+    diagnostics = _safe(service.repository.cloud_diagnostics)
+    if diagnostics:
+        if diagnostics["storage_mode"] == "supabase" and (
+            not diagnostics["active_manifest_found"]
+            or diagnostics["persisted_source_count"] == 0
+            or not diagnostics["production_index_hydrated"]
+        ):
+            st.error("Cloud Source Store is not initialized. Run the migration/bootstrap process before production queries.")
+            st.caption("Bundled canonical source metadata")
+        with st.expander("Cloud runtime diagnostics"):
+            st.json({
+                **diagnostics,
+                "current_role": identity.role.value,
+                "capabilities": "full" if identity.role.value != "Viewer" else "public",
+            })
     _render_source_manager_workspace(service, identity)
 
 
