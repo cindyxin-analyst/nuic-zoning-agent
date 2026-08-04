@@ -34,7 +34,9 @@ from src.current_property_state import (
     CURRENT_PROPERTY_STATE_KEY,
     attach_development_analysis,
     build_current_property_state,
+    build_property_question_context,
     conversation_projection,
+    ensure_rules_ready,
     load_current_property_state,
     store_current_property_state,
 )
@@ -120,6 +122,13 @@ SCENARIO_RESULT_DISPLAY_ORDER = (
     "required_open_space",
     "height_check",
 )
+
+
+@st.cache_resource
+def _get_app_runtime_context():
+    """Initialize one runtime bundle for every page and workflow."""
+    from src.runtime_context import get_runtime_context
+    return get_runtime_context()
 
 
 def _display(value: Any, fallback: str = "Not detected") -> str:
@@ -522,7 +531,12 @@ def render_property_qa(result: dict[str, Any]) -> None:
         st.warning("Analyze a property first")
         st.button("Ask", disabled=True, use_container_width=True, key="property_qa_disabled")
         return
-    result = current.zoning_context
+    try:
+        result = build_property_question_context(current)
+    except ValueError:
+        LOGGER.exception("Current property state synchronization invariant failed.")
+        st.error("Internal property-state synchronization error")
+        return
     visible_base = (current.base_zoning or {}).get("zone")
     qa_base = (result.get("base_zoning") or {}).get("zone")
     if visible_base != qa_base:
@@ -1318,7 +1332,19 @@ def _render_non_rdp_full_supporting_sources(sources: list[dict[str, Any]]) -> No
             st.text(source.get("full_applicable_content") or "Source content is unavailable.")
 
 
-PROPERTY_FOLLOWUP_SUGGESTIONS = (
+LOOKUP_FOLLOWUP_SUGGESTIONS = (
+    "What is the base zoning?",
+    "Which regulatory documents apply?",
+    "Does a redevelopment plan apply?",
+    "Are there unresolved overlay or historic checks?",
+)
+RULE_FOLLOWUP_SUGGESTIONS = (
+    "How many stories are allowed?",
+    "What uses are permitted?",
+    "What parking rules apply?",
+    "Would a variance likely be required?",
+)
+FEASIBILITY_FOLLOWUP_SUGGESTIONS = (
     "How can I build more units here?",
     "Can I use the Affordable Housing Overlay?",
     "Would I have to go to the Planning Board?",
@@ -1348,7 +1374,12 @@ def render_property_conversation_section(analysis: dict[str, Any] | None) -> Non
         st.caption("Ask a follow-up about the current property or change a planning assumption.")
         columns = st.columns(3)
         selected_prompt = None
-        for index, suggestion in enumerate(PROPERTY_FOLLOWUP_SUGGESTIONS):
+        suggestions = list(LOOKUP_FOLLOWUP_SUGGESTIONS)
+        if current_property and current_property.rules_ready:
+            suggestions.extend(RULE_FOLLOWUP_SUGGESTIONS)
+        if current_property and current_property.feasibility_ready:
+            suggestions.extend(FEASIBILITY_FOLLOWUP_SUGGESTIONS)
+        for index, suggestion in enumerate(suggestions):
             if columns[index % 3].button(
                 suggestion, key=f"property_followup_suggestion_{index}"
             ):
@@ -1369,14 +1400,6 @@ def render_property_conversation_section(analysis: dict[str, Any] | None) -> Non
             )
             submitted = st.form_submit_button("Send", disabled=not conversation_ready)
         prompt = selected_prompt or (manual_prompt if submitted else None)
-        if prompt:
-            requires_feasibility = any(
-                token in prompt.casefold()
-                for token in ("build more", "parking", "best value", "include affordable", "units")
-            )
-            if requires_feasibility and not current_property.feasibility_ready:
-                st.warning("This question requires completed feasibility scenarios; the property lookup remains available for zoning follow-ups.")
-                prompt = None
         if prompt:
             try:
                 with st.spinner("Analyzing this property follow-up..."):
@@ -2319,6 +2342,9 @@ def main() -> None:
                 store_current_property_state(
                     st.session_state, build_current_property_state(address, result)
                 )
+                # Rule extraction is best-effort: failures remain visible as
+                # unresolved checks while the successful lookup is preserved.
+                ensure_rules_ready(st.session_state)
 
     current_property = load_current_property_state(st.session_state)
     result = current_property.zoning_context if current_property else None
@@ -2350,6 +2376,12 @@ def run_navigation() -> None:
     from src.ui.pages.source_manager import render_source_manager_page
 
     st.set_page_config(page_title=APP_TITLE, layout="wide")
+    try:
+        runtime = _get_app_runtime_context()
+        if not runtime.hydrated:
+            st.error("Runtime bootstrap error: the active regulatory index is not hydrated.")
+    except Exception as exc:
+        st.error(f"Runtime bootstrap error: {exc}")
     navigation = st.navigation(
         [
             st.Page(main, title="Property Analysis", url_path="property-analysis", default=True),

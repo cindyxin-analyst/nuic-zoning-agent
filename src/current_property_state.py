@@ -22,25 +22,54 @@ def build_current_property_state(address: str, result: dict[str, Any]) -> Curren
     lookup_ready = bool(
         location.get("matched_address") or location.get("input_address")
     ) and bool(base.get("zone") or plan.get("plan") or overlays or historic)
-    rules_ready = bool(documents or (analysis or {}).get("sources") or result.get("verified_rules"))
+    extracted_rules = deepcopy(
+        result.get("extracted_rules") or result.get("verified_rules") or {}
+    )
+    if not extracted_rules and analysis:
+        extracted_rules = {
+            item.get("category", f"rule_{index}"): deepcopy(item)
+            for index, item in enumerate(analysis.get("development_standards") or [])
+            if item.get("source_ids") or item.get("sources")
+        }
+    scenarios = deepcopy(
+        (analysis or {}).get("development_scenarios")
+        or (analysis or {}).get("development_options")
+        or result.get("development_scenarios")
+        or {}
+    )
+    # A completed analysis option is itself downstream evidence that the
+    # orchestrator had source-backed rule inputs, even for older serialized
+    # analyses that predate the extracted_rules field.
+    legacy_supported_analysis = bool(
+        analysis and analysis.get("sources") and scenarios
+    )
+    rules_ready = bool(documents and (extracted_rules or legacy_supported_analysis))
     feasibility_ready = bool(
-        analysis
-        and ((analysis.get("development_options") or analysis.get("development_scenarios")))
+        scenarios and (
+            (_has_calculable_rule(extracted_rules) and _has_scenario_parcel_facts(
+                result.get("parcel") or result.get("parcel_context") or {}
+            )) or legacy_supported_analysis
+        )
     )
     return CurrentPropertyState(
         normalized_address=location.get("matched_address") or address,
         property_record=location,
         parcel_context=deepcopy(result.get("parcel") or result.get("parcel_context") or {}),
         property_context=deepcopy(result),
-        zoning_context=deepcopy(result),
-        raw_resolved_zoning_context=deepcopy(result),
+        raw_zoning_context=deepcopy(result),
         base_zoning=base,
         redevelopment_plan=plan,
         applicable_overlays=overlays,
         historic_context=historic,
         applicable_documents=documents,
+        extracted_rules=extracted_rules,
         development_analysis=analysis,
+        development_scenarios=scenarios,
         unresolved_checks=list(result.get("warnings") or result.get("unresolved_checks") or []),
+        missing_rule_inputs=[] if rules_ready else ["source-supported core zoning rules"],
+        missing_feasibility_inputs=[] if feasibility_ready else _missing_feasibility_inputs(
+            result.get("parcel") or result.get("parcel_context") or {}, extracted_rules, scenarios
+        ),
         lookup_ready=lookup_ready,
         rules_ready=rules_ready,
         feasibility_ready=feasibility_ready,
@@ -64,10 +93,31 @@ def attach_development_analysis(session: MutableMapping[str, Any], analysis: dic
     state = load_current_property_state(session)
     if state is None:
         raise ValueError("CURRENT_PROPERTY_STATE_NOT_READY")
+    extracted_rules = {
+        item.get("category", f"rule_{index}"): deepcopy(item)
+        for index, item in enumerate(analysis.get("development_standards") or [])
+        if item.get("source_ids") or item.get("sources")
+    }
+    extracted_rules.update(deepcopy(analysis.get("verified_rules") or analysis.get("extracted_rules") or {}))
+    documents = deepcopy(state.applicable_documents)
+    if not documents:
+        documents = [
+            {"document_id": item["document_id"]}
+            for item in analysis.get("sources") or [] if item.get("document_id")
+        ]
+    scenarios = deepcopy(analysis.get("development_scenarios") or analysis.get("development_options") or {})
+    legacy_supported_analysis = bool(analysis.get("sources") and scenarios)
+    rules_ready = bool(documents and (extracted_rules or legacy_supported_analysis))
+    feasibility_ready = bool(scenarios and ((_has_calculable_rule(extracted_rules) and _has_scenario_parcel_facts(state.parcel_context)) or legacy_supported_analysis))
     updated = state.model_copy(update={
         "development_analysis": deepcopy(analysis),
-        "rules_ready": bool(analysis.get("sources") or analysis.get("development_standards")),
-        "feasibility_ready": bool(analysis.get("development_options") or analysis.get("development_scenarios")),
+        "applicable_documents": documents,
+        "extracted_rules": extracted_rules,
+        "development_scenarios": scenarios,
+        "rules_ready": rules_ready,
+        "feasibility_ready": feasibility_ready,
+        "missing_rule_inputs": [] if rules_ready else ["source-supported core zoning rules"],
+        "missing_feasibility_inputs": [] if feasibility_ready else _missing_feasibility_inputs(state.parcel_context, extracted_rules, scenarios),
     })
     store_current_property_state(session, updated)
     return updated
@@ -85,7 +135,7 @@ def conversation_projection(state: CurrentPropertyState) -> dict[str, Any]:
         "historic_status": deepcopy(state.historic_context),
         "applicable_documents": deepcopy(state.applicable_documents),
         "verified_rules": deepcopy(
-            state.raw_resolved_zoning_context.get("verified_rules") or {}
+            state.extracted_rules
         ),
         "development_standards": deepcopy(analysis.get("development_standards") or []),
         "development_options": deepcopy(analysis.get("development_options") or {}),
@@ -99,3 +149,119 @@ def conversation_projection(state: CurrentPropertyState) -> dict[str, Any]:
         "sources": deepcopy(analysis.get("sources") or []),
     }
     return projection
+
+
+def build_property_question_context(state: CurrentPropertyState) -> dict[str, Any]:
+    """Build the only Ask context and enforce the UI/QA zoning invariant."""
+    context = deepcopy(state.raw_zoning_context)
+    context["base_zoning"] = deepcopy(state.base_zoning)
+    context["redevelopment_plan"] = deepcopy(state.redevelopment_plan)
+    context["applicable_overlays"] = list(state.applicable_overlays)
+    context["overlays"] = list(state.applicable_overlays)
+    context["historic_context"] = deepcopy(state.historic_context)
+    context["historic_district"] = deepcopy(state.historic_context)
+    context["applicable_documents"] = deepcopy(state.applicable_documents)
+    context["verified_rules"] = deepcopy(state.extracted_rules)
+    qa_base = (context.get("base_zoning") or {}).get("zone")
+    visible_base = (state.base_zoning or {}).get("zone")
+    if qa_base != visible_base:
+        raise ValueError("Internal property-state synchronization error")
+    return context
+
+
+def ensure_rules_ready(
+    session: MutableMapping[str, Any], *, question: str = "How many stories are allowed?"
+) -> CurrentPropertyState:
+    """Advance a lookup snapshot through local-index rule extraction."""
+    state = load_current_property_state(session)
+    if state is None:
+        raise ValueError("CURRENT_PROPERTY_STATE_NOT_READY")
+    if state.rules_ready:
+        return state
+    unresolved = list(state.unresolved_checks)
+    try:
+        from src.property_qa import answer_property_question, property_context_from_demo_result
+        from src.schemas.in_memory_documents import DocumentAcquisitionMode
+        from src.document_resolver import resolve_applicable_documents
+        from src.runtime_context import get_runtime_context
+
+        runtime = get_runtime_context()
+        if not runtime.hydrated:
+            raise RuntimeError("active regulatory index is not hydrated")
+        context = build_property_question_context(state)
+        property_record, zoning_record = property_context_from_demo_result(
+            context, address=state.normalized_address
+        )
+        resolution = resolve_applicable_documents(
+            property_record=property_record, zoning_record=zoning_record
+        )
+        documents = [item.model_dump(mode="json") for item in resolution.applicable_documents]
+        response = answer_property_question(
+            address=state.normalized_address,
+            question=question,
+            property_record=property_record,
+            zoning_record=zoning_record,
+            acquisition_mode=DocumentAcquisitionMode.LOCAL_INDEX,
+        )
+        rules = {
+            f"claim_{index}": item.model_dump(mode="json")
+            for index, item in enumerate(response.answer_claims)
+            if item.source_indexes
+        }
+        unresolved.extend(response.audit_metadata.blocking_diagnostics)
+        ready = bool(documents and rules and runtime.hydrated)
+        state = state.model_copy(update={
+            "applicable_documents": documents,
+            "extracted_rules": rules,
+            "rules_ready": ready,
+            "missing_rule_inputs": [] if ready else ["source-supported core zoning rules"],
+            "unresolved_checks": list(dict.fromkeys(unresolved)),
+        })
+    except Exception as exc:
+        unresolved.append(f"rule_extraction:{type(exc).__name__}: {exc}")
+        state = state.model_copy(update={
+            "rules_ready": False,
+            "missing_rule_inputs": ["source-supported core zoning rules"],
+            "unresolved_checks": list(dict.fromkeys(unresolved)),
+        })
+    store_current_property_state(session, state)
+    return state
+
+
+def ensure_feasibility_ready(session: MutableMapping[str, Any]) -> CurrentPropertyState:
+    """Report feasibility gaps without discarding valid lookup/rule state."""
+    state = ensure_rules_ready(session)
+    ready = bool(
+        state.rules_ready
+        and state.development_scenarios
+        and _has_calculable_rule(state.extracted_rules)
+        and _has_scenario_parcel_facts(state.parcel_context)
+    )
+    state = state.model_copy(update={
+        "feasibility_ready": ready,
+        "missing_feasibility_inputs": [] if ready else _missing_feasibility_inputs(
+            state.parcel_context, state.extracted_rules, state.development_scenarios
+        ),
+    })
+    store_current_property_state(session, state)
+    return state
+
+
+def _has_calculable_rule(rules: dict[str, Any]) -> bool:
+    dimensional = ("height", "stories", "coverage", "setback", "density", "far")
+    return any(any(token in key.casefold() for token in dimensional) for key in rules)
+
+
+def _has_scenario_parcel_facts(parcel: dict[str, Any]) -> bool:
+    return bool(parcel.get("lot_area_sqft") or parcel.get("area_sqft") or parcel.get("parcel_geometry"))
+
+
+def _missing_feasibility_inputs(parcel, rules, scenarios) -> list[str]:
+    missing = []
+    if not _has_calculable_rule(rules):
+        missing.append("calculable dimensional rules")
+    if not _has_scenario_parcel_facts(parcel):
+        missing.append("parcel area or geometry")
+    if not scenarios:
+        missing.append("generated development scenarios")
+    return missing

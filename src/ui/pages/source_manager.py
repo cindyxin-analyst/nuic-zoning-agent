@@ -9,7 +9,7 @@ from uuid import uuid4
 import pandas as pd
 import streamlit as st
 
-from src.current_property_state import load_current_property_state
+from src.current_property_state import build_property_question_context, load_current_property_state
 from src.schemas.source_manager import ManagedRegulatorySource, SourceStatus
 from src.source_manager.errors import human_friendly_error
 from src.source_manager.permissions import SourceManagerIdentity, auth_diagnostic, capability_names, resolve_current_user
@@ -91,15 +91,33 @@ def render_source_manager_page() -> None:
             st.error("Cloud Source Store is not initialized. Run the migration/bootstrap process before production queries.")
             st.caption("Bundled canonical source metadata")
         with st.expander("Cloud runtime diagnostics"):
+            visible_base = (property_state.base_zoning or {}).get("zone") if property_state else None
+            qa_base = None
+            if property_state:
+                try:
+                    qa_base = (build_property_question_context(property_state).get("base_zoning") or {}).get("zone")
+                except ValueError:
+                    qa_base = "synchronization_error"
             st.json({
                 **diagnostics,
                 "current_role": identity.role.value,
                 "capabilities": list(capability_names(identity)),
                 "deployed_commit_sha": os.environ.get("COMMIT_SHA") or os.environ.get("GIT_COMMIT") or "unavailable",
                 "current_property_state_present": property_state is not None,
+                "normalized_address": property_state.normalized_address if property_state else None,
+                "visible_base_zone": visible_base,
+                "qa_context_base_zone": qa_base,
                 "lookup_ready": bool(property_state and property_state.lookup_ready),
                 "rules_ready": bool(property_state and property_state.rules_ready),
                 "feasibility_ready": bool(property_state and property_state.feasibility_ready),
+                "applicable_document_ids": [
+                    item.get("document_id") for item in (property_state.applicable_documents if property_state else [])
+                    if item.get("document_id")
+                ],
+                "active_index_path_exists": bool(
+                    diagnostics.get("active_index_path")
+                    and Path(diagnostics["active_index_path"]).is_file()
+                ),
             })
     _render_source_manager_workspace(service, identity)
 

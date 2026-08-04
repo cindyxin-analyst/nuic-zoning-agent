@@ -350,13 +350,23 @@ def handle_property_followup_submission(message, session_state, repository=None,
         return None
     # CurrentPropertyState is the sole Analyze -> Ask/Inquire hand-off.  The
     # older conversation keys are projections retained for existing sessions.
-    from src.current_property_state import conversation_projection, load_current_property_state
+    from src.current_property_state import (
+        conversation_projection,
+        ensure_feasibility_ready,
+        ensure_rules_ready,
+        load_current_property_state,
+    )
 
     current_property = load_current_property_state(session_state)
     if current_property is not None:
         if not current_property.lookup_ready:
             session_state[ERROR_KEY] = "Analyze a property first."
             return None
+        lowered = clean_message.casefold()
+        if any(token in lowered for token in ("best value", "more units", "include affordable", "what can i build")):
+            current_property = ensure_feasibility_ready(session_state)
+        elif any(token in lowered for token in ("stories", "height", "permitted", "parking", "variance", "rule")):
+            current_property = ensure_rules_ready(session_state, question=clean_message)
         ensure_property_conversation_state(
             conversation_projection(current_property), session_state
         )
@@ -390,6 +400,14 @@ def handle_property_followup_submission(message, session_state, repository=None,
         updated, response = PropertyConversationService.handle_follow_up(
             state, clean_message, message_id=message_id
         )
+        current_property = load_current_property_state(session_state)
+        if current_property and not current_property.feasibility_ready and any(
+            token in clean_message.casefold()
+            for token in ("best value", "more units", "include affordable", "what can i build")
+        ):
+            missing = current_property.missing_feasibility_inputs
+            response.answer += " Pending inputs: " + ", ".join(missing or ["completed feasibility inputs"]) + "."
+            response.response_status = "Partially Answered"
         persist_follow_up(repository, updated, response, clean_message, message_id)
         store_canonical_state(session_state, updated)
         return updated, response
