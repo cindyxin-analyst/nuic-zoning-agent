@@ -190,6 +190,8 @@ class AuditEvent(BaseModel):
 
 class SourceManagerRole(str, Enum):
     VIEWER = "Viewer"
+    PUBLIC_CONTRIBUTOR = "Public Contributor"
+    SYSTEM_PROCESSOR = "System Processor"
     SOURCE_MANAGER = "Source Manager"
     SYSTEM_ADMINISTRATOR = "System Administrator"
 

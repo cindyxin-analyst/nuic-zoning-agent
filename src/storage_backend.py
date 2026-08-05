@@ -446,20 +446,29 @@ class SupabaseStorageBackend:
             existing_payload = self.read_bytes(RUNTIME_MANIFEST)
             existing = json.loads(existing_payload)
         normalized = normalize_runtime_manifest(existing)
+        _validate_candidate_runtime(source)
         prior = {item["path"]: item for item in normalized["files"]}
         files: list[dict[str, Any]] = []
         for relative in _runtime_files(source):
             data = (source / relative).read_bytes()
             digest = sha256(data).hexdigest()
-            item = {"path": relative, "sha256": digest, "size": len(data), "content_type": mimetypes.guess_type(relative)[0] or "application/octet-stream"}
+            object_path = f"runtime/files/{relative}"
+            item = {"path": relative, "object_path": object_path, "sha256": digest, "size": len(data), "content_type": mimetypes.guess_type(relative)[0] or "application/octet-stream"}
             files.append(item)
-            if prior.get(relative, {}).get("sha256") != digest:
-                self.write_bytes(f"runtime/files/{relative}", data, item["content_type"], overwrite=True)
+            if prior.get(relative, {}).get("sha256") != digest or not self.exists(object_path):
+                self.write_bytes(object_path, data, item["content_type"], overwrite=True)
+            uploaded = self.read_bytes(object_path)
+            if len(uploaded) != len(data) or sha256(uploaded).hexdigest() != digest:
+                raise StorageBackendError("Uploaded runtime artifact failed SHA-256 verification.")
         if not files:
             raise StorageBackendError("Refusing to publish an empty runtime bundle.")
+        candidate_registry = json.loads((source / "data/zoning_registry.json").read_text(encoding="utf-8"))
+        candidate_version = candidate_registry.get("source_manager", {}).get("production_index", {}).get("version")
+        if not isinstance(candidate_version, str) or not re.fullmatch(r"runtime-[A-Za-z0-9._-]+", candidate_version):
+            candidate_version = None
         manifest = {"manifest_schema_version": RUNTIME_MANIFEST_SCHEMA_VERSION,
                     "revision": normalized["revision"] + 1,
-                    "runtime_version": normalized["runtime_version"],
+                    "runtime_version": candidate_version or normalized["runtime_version"],
                     "updated_at": _utc_now(), "files": files}
         payload = json.dumps(manifest, separators=(",", ":")).encode()
         # Validate a temporary object before replacing the active pointer.  A
@@ -529,6 +538,42 @@ def _runtime_files(root: Path) -> list[str]:
         elif path.is_dir():
             output.update(item.relative_to(root).as_posix() for item in path.rglob("*") if item.is_file())
     return sorted(output)
+
+
+def _validate_candidate_runtime(root: Path) -> None:
+    """Fail closed before uploading a referenced production SQLite index."""
+    registry_path = root / "data" / "zoning_registry.json"
+    if not registry_path.is_file():
+        return
+    try:
+        registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError) as exc:
+        raise StorageBackendError("Candidate runtime registry is invalid.") from exc
+    production = registry.get("source_manager", {}).get("production_index", {})
+    index_value = production.get("path")
+    if not index_value:
+        return
+    index_path = root / safe_object_path(str(index_value))
+    if not index_path.is_file():
+        raise StorageBackendError("Candidate runtime production index is missing.")
+    import sqlite3
+    try:
+        with sqlite3.connect(index_path) as connection:
+            quick_check = connection.execute("PRAGMA quick_check").fetchone()
+            if not quick_check or quick_check[0] != "ok":
+                raise StorageBackendError("Candidate runtime SQLite quick_check failed.")
+            row_count = int(connection.execute("SELECT COUNT(*) FROM zoning_chunks").fetchone()[0])
+            if row_count < 1:
+                raise StorageBackendError("Candidate runtime production index is empty.")
+            required = set(production.get("document_ids") or [])
+            if required:
+                present = {str(row[0]) for row in connection.execute("SELECT DISTINCT document_id FROM zoning_chunks")}
+                if not required.issubset(present):
+                    raise StorageBackendError("Candidate runtime production index is missing required documents.")
+    except StorageBackendError:
+        raise
+    except Exception as exc:
+        raise StorageBackendError("Candidate runtime production index validation failed.") from exc
 
 
 def _atomic_write(path: Path, data: bytes) -> None:

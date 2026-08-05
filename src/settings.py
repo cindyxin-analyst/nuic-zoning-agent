@@ -52,6 +52,8 @@ class Settings(BaseModel):
     source_manager_max_file_size_mb: int = Field(default=50, gt=0)
     source_manager_max_uploads_per_session_per_hour: int = Field(default=10, gt=0)
     source_manager_max_uploads_per_ip_per_hour: int = Field(default=30, gt=0)
+    source_manager_max_uploads_global_per_hour: int = Field(default=100, gt=0)
+    source_manager_max_uploads_global_per_day: int = Field(default=500, gt=0)
     source_manager_max_pending_sources_per_session: int = Field(default=20, gt=0)
     source_manager_allowed_file_types: str = "pdf,html,htm,txt,docx"
     source_manager_staging_dir: Path = Path("storage/source_manager/staging")
@@ -149,6 +151,8 @@ class Settings(BaseModel):
             source_manager_max_file_size_mb=int(os.environ.get("NUIC_MAX_UPLOAD_MB", os.environ.get("SOURCE_MANAGER_MAX_FILE_SIZE_MB", "50"))),
             source_manager_max_uploads_per_session_per_hour=int(os.environ.get("SOURCE_MANAGER_MAX_UPLOADS_PER_SESSION_PER_HOUR", "10")),
             source_manager_max_uploads_per_ip_per_hour=int(os.environ.get("SOURCE_MANAGER_MAX_UPLOADS_PER_IP_PER_HOUR", "30")),
+            source_manager_max_uploads_global_per_hour=int(os.environ.get("NUIC_PUBLIC_SOURCE_GLOBAL_HOURLY_LIMIT", "100")),
+            source_manager_max_uploads_global_per_day=int(os.environ.get("NUIC_PUBLIC_SOURCE_GLOBAL_DAILY_LIMIT", "500")),
             source_manager_max_pending_sources_per_session=int(os.environ.get("SOURCE_MANAGER_MAX_PENDING_SOURCES_PER_SESSION", "20")),
             source_manager_allowed_file_types=os.environ.get("SOURCE_MANAGER_ALLOWED_FILE_TYPES", "pdf,html,htm,txt,docx"),
             source_manager_staging_dir=Path(os.environ.get("SOURCE_MANAGER_STAGING_DIR", "storage/source_manager/staging")),

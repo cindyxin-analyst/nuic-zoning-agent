@@ -8,6 +8,8 @@ import os
 from pathlib import Path
 import re
 import shutil
+import secrets
+import hmac
 import tempfile
 from threading import Lock
 from typing import Any
@@ -130,10 +132,15 @@ class SourceManagerService:
         staged_directory: Path | None = None
         persisted_object_path: str | None = None
         persisted_object_created = False
+        submission_token = secrets.token_urlsafe(32) if role in {SourceManagerRole.VIEWER, SourceManagerRole.PUBLIC_CONTRIBUTOR} else None
+        if submission_token:
+            source = source.model_copy(update={"submission_token_hash": sha256(submission_token.encode()).hexdigest()})
         try:
             if data is not None:
                 if not filename:
                     raise SourceManagerError("The uploaded filename is missing.", code="FILE_TYPE_NOT_ALLOWED")
+                if role is SourceManagerRole.PUBLIC_CONTRIBUTOR and Path(filename).suffix.casefold() != ".pdf":
+                    raise SourceManagerError("Public file submissions must be PDF documents.", code="FILE_TYPE_NOT_ALLOWED")
                 candidate_name = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(filename).name)
                 candidate_object_path = source_object_path(source.document_id, "original", candidate_name)
                 object_existed_before = self.repository.storage_backend.exists(candidate_object_path)
@@ -159,6 +166,9 @@ class SourceManagerService:
             result = self.create_draft(source, role=role)
             if staged_directory and result.get("document_id") != source.document_id and staged_directory.is_dir():
                 shutil.rmtree(staged_directory)
+            result.pop("submission_token_hash", None)
+            if submission_token and result.get("created"):
+                result["submission_token"] = submission_token
             return result
         except Exception as exc:
             reference = record_operation_error(
@@ -226,6 +236,12 @@ class SourceManagerService:
         recent = [item for item in registry["documents"].values() if item.get("uploader_session_id") == session_id and datetime.fromisoformat(str(item.get("created_at"))).timestamp() >= recent_cutoff]
         if len(recent) >= settings.source_manager_max_uploads_per_session_per_hour:
             raise SourceManagerError("Upload limit reached. Try again later.", code="UPLOAD_RATE_LIMITED")
+        managed_records = [item for item in registry["documents"].values() if item.get("upload_id")]
+        global_hour = [item for item in managed_records if datetime.fromisoformat(str(item.get("created_at"))).timestamp() >= recent_cutoff]
+        global_day_cutoff = _now().timestamp() - 86400
+        global_day = [item for item in managed_records if datetime.fromisoformat(str(item.get("created_at"))).timestamp() >= global_day_cutoff]
+        if len(global_hour) >= settings.source_manager_max_uploads_global_per_hour or len(global_day) >= settings.source_manager_max_uploads_global_per_day:
+            raise SourceManagerError("Public source submission capacity has been reached. Try again later.", code="GLOBAL_UPLOAD_RATE_LIMITED")
         if source.has_applicability:
             self._validate_bindings(source, registry)
         if source.document_id in registry["documents"]:
@@ -362,7 +378,9 @@ class SourceManagerService:
             if extension == "pdf":
                 if not data.startswith(b"%PDF"): raise ValueError("signature")
                 with pymupdf.open(stream=data, filetype="pdf") as pdf:
-                    if pdf.is_encrypted or pdf.page_count < 1: raise ValueError("encrypted or empty")
+                    limits = RemoteDocumentLimits()
+                    if pdf.is_encrypted or pdf.page_count < 1 or pdf.page_count > limits.max_pdf_pages: raise ValueError("encrypted, empty, or too many pages")
+                    if getattr(pdf, "embfile_count", lambda: 0)() > 0: raise ValueError("embedded files are not allowed")
             elif extension in {"html", "htm", "txt"}:
                 text = data.decode("utf-8")
                 if not text.strip() or "\x00" in text: raise ValueError("empty or binary")
@@ -1057,6 +1075,69 @@ class SourceManagerService:
             return self.activate(document_id, user=user, confirmed=True, role=role, automated=True)
         return self._record(self.repository.load(), document_id)
 
+    @staticmethod
+    def _submission_token_matches(record: dict[str, Any], token: str) -> bool:
+        expected = str(record.get("submission_token_hash") or "")
+        supplied = sha256(str(token).encode()).hexdigest()
+        return bool(expected) and hmac.compare_digest(expected, supplied)
+
+    def public_submission_status(self, document_id: str, token: str) -> dict[str, Any]:
+        record = self._record(self.repository.load(), document_id)
+        if not self._submission_token_matches(record, token):
+            raise SourceManagerError("The submission token is invalid.", code="SUBMISSION_TOKEN_INVALID")
+        return {"draft_id": document_id, "document_title": record.get("document_title"),
+                "processing_status": record.get("processing_status") or record.get("ingestion_status"),
+                "validation_status": record.get("validation_status"), "activation_status": record.get("activation_status"),
+                "available_to_agent": bool(record.get("available_to_agent")),
+                "error_reference": (record.get("processing_result") or {}).get("error_reference")}
+
+    def run_public_submission_pipeline(self, document_id: str) -> dict[str, Any]:
+        registry = self.repository.load(); record = self._record(registry, document_id)
+        processor = "system-processor"
+        processed = self.process(document_id, user=processor, role=SourceManagerRole.SYSTEM_PROCESSOR)
+        if processed.get("activation_status") != SourceStatus.READY_FOR_TESTING.value:
+            return processed
+        failures = []
+        if processed.get("document_type") in {None, "", "unclassified"}:
+            failures.append("document_classification")
+        if processed.get("text_retrieval_available") is not False and int(processed.get("indexed_chunk_count") or 0) < 1:
+            failures.append("searchable_chunks")
+        if processed.get("relationship_type") == RelationshipType.AMENDMENT.value and processed.get("amendment_relationship_status") != "verified":
+            failures.append("amendment_relationship")
+        if not self._has_applicability(processed) and processed.get("document_type") not in MAP_DOCUMENT_TYPES:
+            failures.append("document_scope")
+        normalized_title = " ".join(str(processed.get("document_title") or "").casefold().split())
+        for other_id, other in registry.get("documents", {}).items():
+            if other_id == document_id or _status(other) is not SourceStatus.ACTIVE:
+                continue
+            same_title = normalized_title and normalized_title == " ".join(str(other.get("document_title") or "").casefold().split())
+            same_amendment = (processed.get("amendment_number") and
+                              processed.get("amendment_number") == other.get("amendment_number"))
+            different_hash = processed.get("content_hash") != other.get("content_hash")
+            if different_hash and (same_title or same_amendment):
+                failures.append("version_conflict")
+                break
+        if failures:
+            registry = self.repository.load(); record = self._record(registry, document_id)
+            record.update({"activation_status": SourceStatus.NEEDS_REVIEW.value, "status": "needs_review",
+                           "processing_status": "needs_review", "available_to_agent": False,
+                           "automated_gate_failures": failures})
+            self.repository.save(registry)
+            return deepcopy(record)
+        tested = self.test_candidate_source(document_id, user=processor, role=SourceManagerRole.SYSTEM_PROCESSOR)
+        if tested["activation_eligible"] and get_settings().source_manager_auto_activate_on_pass:
+            return self.activate(document_id, user=processor, confirmed=True, role=SourceManagerRole.SYSTEM_PROCESSOR, automated=True)
+        return deepcopy(self._record(self.repository.load(), document_id))
+
+    def retry_public_submission(self, document_id: str, token: str) -> dict[str, Any]:
+        record = self._record(self.repository.load(), document_id)
+        if not self._submission_token_matches(record, token):
+            raise SourceManagerError("The submission token is invalid.", code="SUBMISSION_TOKEN_INVALID")
+        if _status(record) not in {SourceStatus.FAILED, SourceStatus.NEEDS_REVIEW, SourceStatus.DRAFT}:
+            return self.public_submission_status(document_id, token)
+        self.run_public_submission_pipeline(document_id)
+        return self.public_submission_status(document_id, token)
+
     # Explicit transaction-boundary names used by the UI and operational tools.
     def process_source(self, document_id: str, *, user: str, role=SourceManagerRole.SOURCE_MANAGER):
         return self.process(document_id, user=user, role=role)
@@ -1437,7 +1518,7 @@ class SourceManagerService:
     @staticmethod
     def _require_owner_or_manager(record, user, role):
         role_value = role.value if hasattr(role, "value") else str(role)
-        if role_value in {SourceManagerRole.SOURCE_MANAGER.value, SourceManagerRole.SYSTEM_ADMINISTRATOR.value}:
+        if role_value in {SourceManagerRole.SOURCE_MANAGER.value, SourceManagerRole.SYSTEM_ADMINISTRATOR.value, SourceManagerRole.SYSTEM_PROCESSOR.value}:
             return
         if record.get("uploader_session_id") != user:
             raise SourceManagerError("This upload belongs to another browser session.", code="SOURCE_SESSION_FORBIDDEN")

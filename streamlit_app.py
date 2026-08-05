@@ -2384,8 +2384,9 @@ def main() -> None:
 
 
 def run_navigation() -> None:
+    import os
+    os.environ.setdefault("NUIC_APP_SURFACE", "public_full_app")
     from src.ui.pages.source_manager import render_source_manager_page
-
     st.set_page_config(page_title=APP_TITLE, layout="wide")
     try:
         runtime = _get_app_runtime_context()
@@ -2396,7 +2397,7 @@ def run_navigation() -> None:
     navigation = st.navigation(
         [
             st.Page(main, title="Property Analysis", url_path="property-analysis", default=True),
-            st.Page(render_source_manager_page, title="Source Manager", url_path="source-manager"),
+            st.Page(render_source_manager_page, title="Source Library & Add Source", url_path="sources"),
         ],
         position="sidebar",
     )

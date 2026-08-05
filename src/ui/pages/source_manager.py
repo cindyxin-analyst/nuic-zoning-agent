@@ -10,9 +10,9 @@ import pandas as pd
 import streamlit as st
 
 from src.current_property_state import build_property_question_context, load_current_property_state
-from src.schemas.source_manager import ManagedRegulatorySource, SourceStatus
+from src.schemas.source_manager import ManagedRegulatorySource, SourceManagerRole, SourceStatus
 from src.source_manager.errors import human_friendly_error
-from src.source_manager.permissions import SourceManagerIdentity, auth_diagnostic, capability_names, resolve_current_user
+from src.source_manager.permissions import SourceManagerIdentity, app_surface, auth_diagnostic, capability_names, resolve_current_user
 from src.source_manager.service import SourceManagerService
 
 
@@ -53,10 +53,13 @@ def render_source_manager_page() -> None:
     if "source_manager_public_session_id" not in st.session_state:
         st.session_state.source_manager_public_session_id = uuid4().hex
     if not identity.authenticated:
-        identity = SourceManagerIdentity(st.session_state.source_manager_public_session_id, "Public uploader", identity.role, False, identity.auth_mode)
+        public_role = SourceManagerRole.PUBLIC_CONTRIBUTOR if app_surface() == "public_full_app" else identity.role
+        identity = SourceManagerIdentity(st.session_state.source_manager_public_session_id, "Public contributor", public_role, False, identity.auth_mode)
     if identity.is_trusted_private_viewer:
         st.info("Trusted private-app operator mode")
         st.warning("An administrator must confirm that Streamlit app access remains private while trusted operator mode is enabled.")
+    elif identity.role is SourceManagerRole.PUBLIC_CONTRIBUTOR:
+        st.info("Public source submissions are automatically quarantined, processed, tested, and activated only when all automated checks pass.")
     else:
         st.caption("Public source upload is available. Uploads remain isolated to this browser session while processing.")
         if identity.role.value == "Viewer":
@@ -71,20 +74,22 @@ def render_source_manager_page() -> None:
     except Exception as exc:
         from src.runtime_environment import RuntimeBootstrapError
         if isinstance(exc, RuntimeBootstrapError):
-            reference = uuid4().hex[:12]
-            import logging
-            logging.getLogger(__name__).error(
-                "Cloud runtime bootstrap failed [%s], missing=%s",
-                reference, exc.filename or "unknown",
+            from src.storage_backend import StorageConfig
+            config = StorageConfig.from_sources()
+            _, reference = human_friendly_error(
+                exc, operation="hydrate_cloud_runtime", stage="validate_runtime_objects",
+                runtime_version=exc.runtime_version, source_type="cloud_runtime",
+                storage_bucket=config.bucket, object_path=exc.object_path or exc.filename,
             )
             missing = f" Missing file: {exc.filename}." if exc.filename else ""
             st.error(
                 "Cloud Source Store runtime could not be hydrated and validated. "
-                f"Run or verify the migration/bootstrap process.{missing} Error reference: {reference}"
+                f"Source submission is temporarily unavailable.{missing} Error reference: {reference}"
             )
             return
         raise
-    diagnostics = _safe(service.repository.cloud_diagnostics)
+    privileged = identity.role in {SourceManagerRole.SOURCE_MANAGER, SourceManagerRole.SYSTEM_ADMINISTRATOR}
+    diagnostics = _safe(service.repository.cloud_diagnostics) if privileged else None
     if diagnostics:
         property_state = load_current_property_state(st.session_state)
         if diagnostics["storage_mode"] == "supabase" and (
@@ -128,18 +133,21 @@ def render_source_manager_page() -> None:
 
 def _render_header() -> None:
     st.title("Source Manager")
-    st.caption("Manage, review, test, activate, replace, and deactivate regulatory sources without editing code.")
+    st.caption("View public sources and submit an official document for automated review.")
     st.info("New sources are safely staged, automatically processed and tested, and activated only after automated checks pass.")
 
 
 def _render_source_manager_workspace(service: SourceManagerService, identity: SourceManagerIdentity) -> None:
-    public_only = identity.role.value == "Viewer"
-    labels = ["Source Library", "Add New Source"] if public_only else ["Source Library", "Add New Source", "Review Queue", "Verification & Testing", "Version History & Audit Log"]
+    public_only = identity.role in {SourceManagerRole.VIEWER, SourceManagerRole.PUBLIC_CONTRIBUTOR}
+    labels = ["Source Library", "Add New Source", "Submission Status"] if identity.role is SourceManagerRole.PUBLIC_CONTRIBUTOR else ["Source Library"] if public_only else ["Source Library", "Add New Source", "Review Queue", "Verification & Testing", "Version History & Audit Log"]
     tabs = st.tabs(labels)
     with tabs[0]:
         _library(service, identity)
-    with tabs[1]:
-        _add_source(service, identity)
+    if identity.role is not SourceManagerRole.VIEWER:
+        with tabs[1]:
+            _add_source(service, identity)
+    if identity.role is SourceManagerRole.PUBLIC_CONTRIBUTOR:
+        with tabs[2]: _submission_status(service)
     if not public_only:
         with tabs[2]: _review(service, identity)
         with tabs[3]: _verification(service, identity)
@@ -181,8 +189,17 @@ def _library(service, identity):
         "Previous Runtime": item.get("previous_runtime_version") or "—",
         "Actions": STATUS_ACTIONS[item["display_status"]],
     } for item in rows]
+    if identity.role in {SourceManagerRole.VIEWER, SourceManagerRole.PUBLIC_CONTRIBUTOR}:
+        public_columns = (
+            "Document Name", "Document Type", "Authority", "Effective Date",
+            "Applicable Area", "Status", "Processing Status",
+            "Automated Test Status", "Used by Agent",
+        )
+        table = [{key: row[key] for key in public_columns} for row in table]
     st.dataframe(pd.DataFrame(table), hide_index=True, use_container_width=True)
     st.caption("Sources with incomplete legacy metadata remain available but are marked for administrator follow-up.")
+    if identity.role in {SourceManagerRole.VIEWER, SourceManagerRole.PUBLIC_CONTRIBUTOR}:
+        return
     usage = _safe(service.repository.storage_usage)
     if usage:
         total_mb = usage["total_bytes"] / 1024 / 1024
@@ -192,8 +209,6 @@ def _library(service, identity):
         )
         if total_mb >= 800:
             st.warning("Storage is approaching the conservative free-tier planning threshold. Review the Supabase dashboard before adding more sources.")
-    if identity.role.value == "Viewer":
-        return
     managed = [item for item in rows if item.get("source_origin") == "runtime_managed"]
     if managed:
         labels = {
@@ -245,7 +260,7 @@ def _render_upload_result(service, identity, result):
     st.write(f"Draft ID: {result['document_id']}")
     st.info("Automatic processing started...")
     try:
-        processed = service.run_automatic_pipeline(result["document_id"], user=identity.user_id, role=identity.role)
+        processed = service.run_public_submission_pipeline(result["document_id"])
     except Exception as exc:
         _, reference = human_friendly_error(exc)
         st.error("Automatic processing could not be completed. The uploaded source and Draft have been preserved. " f"Error reference: {reference}")
@@ -273,7 +288,7 @@ def _add_source(service, identity):
     st.session_state.sm_previous_input_mode = mode
     result = None
     if mode == "Upload PDF":
-        uploaded = st.file_uploader("Public source file", type=["pdf", "html", "htm", "txt", "docx"], key="sm_pdf_upload")
+        uploaded = st.file_uploader("Public source file", type=["pdf"], key="sm_pdf_upload")
         name = st.text_input("Document Name", help="Optional for Draft.", key="sm_pdf_document_name")
         if uploaded is not None:
             st.markdown("#### Step 3 — Confirm Upload")
@@ -302,8 +317,30 @@ def _add_source(service, identity):
                 result = _safe(lambda: service.create_draft_source(model, role=identity.role),
                                operation_type="create_draft_source", stage="push_runtime_bundle", source_id=document_id)
     if result:
+        if result.get("submission_token"):
+            st.session_state.setdefault("source_submission_tokens", {})[result["document_id"]] = result["submission_token"]
         st.session_state.sm_last_operation_result = result
         _render_upload_result(service, identity, result)
+
+
+def _submission_status(service):
+    st.subheader("Submission Status")
+    tokens = st.session_state.get("source_submission_tokens", {})
+    if not tokens:
+        st.info("No submissions are linked to this browser session.")
+        return
+    selected = st.selectbox("Submission", list(tokens), key="public_submission_status_id")
+    status = _safe(lambda: service.public_submission_status(selected, tokens[selected]),
+                   operation_type="view_submission_status", stage="token_authorization", source_id=selected)
+    if not status:
+        return
+    st.json(status)
+    if status["activation_status"] in {"Draft", "Needs Review", "Failed"}:
+        if st.button("Retry Processing", key="public_retry_processing"):
+            retried = _safe(lambda: service.retry_public_submission(selected, tokens[selected]),
+                            operation_type="retry_public_submission", stage="token_authorization", source_id=selected)
+            if retried:
+                st.rerun()
 
 
 def _review(service, identity):

@@ -65,7 +65,11 @@ def log_source_manager_exception(
     draft_id: str | None = None,
     source_type: str | None = None,
     source_url: str | None = None,
+    storage_bucket: str | None = None,
+    object_path: str | None = None,
 ) -> None:
+    safe_bucket = storage_bucket if storage_bucket and re.fullmatch(r"[A-Za-z0-9._-]+", storage_bucket) else None
+    safe_object = object_path if object_path and re.fullmatch(r"[A-Za-z0-9._/-]+", object_path) and ".." not in object_path else None
     url_fields = safe_source_url(source_url)
     safe_message = _redact(str(exception))
     safe_traceback = _redact("".join(traceback.format_exception(type(exception), exception, exception.__traceback__)))
@@ -76,10 +80,10 @@ def log_source_manager_exception(
     LOGGER.error(
         "Source Manager operation failed error_reference=%s operation=%s processing_stage=%s "
         "draft_id=%s source_type=%s source_scheme=%s source_host=%s source_path_sha256=%s "
-        "exception_type=%s exception_message=%s traceback=%s",
+        "storage_bucket=%s object_path=%s exception_type=%s exception_message=%s traceback=%s",
         error_reference, operation, processing_stage, draft_id, source_type,
         url_fields["source_scheme"], url_fields["source_host"], url_fields["source_path_sha256"],
-        type(exception).__name__, safe_message, safe_traceback,
+        safe_bucket, safe_object, type(exception).__name__, safe_message, safe_traceback,
         exc_info=(type(safe_exception), safe_exception, None),
     )
 
@@ -96,13 +100,16 @@ def log_source_manager_stage(*, operation: str, processing_stage: str, status: s
     )
 
 
-def record_operation_error(exc: Exception, *, operation: str = "source_manager_operation", stage: str = "unknown", source_id: str | None = None, actor: str | None = None, runtime_version: str | None = None, content_hash: str | None = None, source_type: str | None = None, source_url: str | None = None) -> str:
+def record_operation_error(exc: Exception, *, operation: str = "source_manager_operation", stage: str = "unknown", source_id: str | None = None, actor: str | None = None, runtime_version: str | None = None, content_hash: str | None = None, source_type: str | None = None, source_url: str | None = None, storage_bucket: str | None = None, object_path: str | None = None) -> str:
     reference = getattr(exc, "error_reference", None) or uuid4().hex[:12]
     log_source_manager_exception(error_reference=reference, operation=operation, processing_stage=stage,
-                                 draft_id=source_id, source_type=source_type, source_url=source_url, exception=exc)
+                                 draft_id=source_id, source_type=source_type, source_url=source_url,
+                                 storage_bucket=storage_bucket, object_path=object_path, exception=exc)
     entry = {"error_reference": reference, "operation": operation, "source_id": source_id, "stage": stage,
              "exception_type": type(exc).__name__, "error_code": getattr(exc, "code", "SOURCE_MANAGER_FAILED"),
              "runtime_version": runtime_version, "content_hash": content_hash,
+             "storage_bucket": storage_bucket if storage_bucket and re.fullmatch(r"[A-Za-z0-9._-]+", storage_bucket) else None,
+             "object_path": object_path if object_path and re.fullmatch(r"[A-Za-z0-9._/-]+", object_path) and ".." not in object_path else None,
              "safe_message": getattr(exc, "public_message", "The source operation could not be completed."),
              "internal_traceback": _redact("".join(traceback.format_exception(type(exc), exc, exc.__traceback__))),
              "timestamp": datetime.now(timezone.utc).isoformat(), "actor": actor}

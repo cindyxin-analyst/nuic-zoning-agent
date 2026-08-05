@@ -14,6 +14,17 @@ APPROVED_OFFICIAL_DOMAINS = (
 )
 
 
+def approved_official_domains() -> tuple[str, ...]:
+    configured = os.getenv("NUIC_PUBLIC_SOURCE_ALLOWED_DOMAINS", "")
+    if not configured.strip():
+        return APPROVED_OFFICIAL_DOMAINS
+    return tuple(
+        value.strip().rstrip(".").casefold()
+        for value in configured.split(",")
+        if value.strip()
+    )
+
+
 class RemoteDocumentSecurityError(ValueError):
     pass
 
@@ -36,7 +47,7 @@ def validate_remote_url(url: str, *, resolver=socket.getaddrinfo) -> str:
     if parsed.username or parsed.password:
         raise RemoteDocumentSecurityError("URL credentials are forbidden.")
     host = parsed.hostname.rstrip(".").casefold()
-    if not any(host == domain or host.endswith("." + domain) for domain in APPROVED_OFFICIAL_DOMAINS):
+    if not any(host == domain or host.endswith("." + domain) for domain in approved_official_domains()):
         raise RemoteDocumentSecurityError("Domain is not on the official-source allowlist.")
     try:
         addresses = {item[4][0] for item in resolver(host, 443, type=socket.SOCK_STREAM)}

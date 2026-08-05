@@ -4,8 +4,11 @@ from __future__ import annotations
 
 from functools import lru_cache
 import json
+import os
 from pathlib import Path
 import re
+import shutil
+from uuid import uuid4
 from typing import Any
 
 from src.storage_backend import RUNTIME_MANIFEST, StorageBackend, StorageBackendError, StorageConfig, create_storage_backend, normalize_runtime_manifest
@@ -17,8 +20,11 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 class RuntimeBootstrapError(StorageBackendError):
     """Raised when the authoritative cloud runtime cannot be hydrated safely."""
 
-    def __init__(self, message: str, *, filename: str | None = None):
+    def __init__(self, message: str, *, filename: str | None = None, object_path: str | None = None,
+                 runtime_version: str | None = None):
         self.filename = filename
+        self.object_path = object_path
+        self.runtime_version = runtime_version
         detail = f" Missing required runtime file: {filename}." if filename else ""
         super().__init__(message + detail)
 
@@ -56,6 +62,54 @@ def _prepare_writable_runtime_directories(root: Path) -> None:
     (root / "storage/source_manager/operation_errors.jsonl").parent.mkdir(parents=True, exist_ok=True)
 
 
+def _repair_missing_production_index(
+    backend: StorageBackend, config: StorageConfig, manifest: dict[str, Any], missing_logical: str
+) -> dict[str, Any]:
+    """Rebuild a missing active SQLite object without mutating the dangling runtime."""
+    if not missing_logical.endswith("zoning_chunks.sqlite3"):
+        raise RuntimeBootstrapError("Only a missing production index can be rebuilt automatically.", filename=missing_logical)
+    repair_id = f"runtime-{uuid4().hex[:12]}"
+    repair_root = config.cache_dir.resolve() / f"repair-{repair_id}"
+    chunks_root = repair_root / "repair_chunks"
+    try:
+        with backend.operation_lock("runtime-self-heal"):
+            for item in manifest.get("files") or []:
+                logical = str(item.get("path") or "")
+                if logical == missing_logical:
+                    continue
+                object_path = str(item.get("object_path") or f"runtime/files/{logical}")
+                if not backend.exists(object_path):
+                    raise RuntimeBootstrapError("Runtime repair input is missing.", filename=logical,
+                                                object_path=object_path, runtime_version=str(manifest.get("runtime_version")))
+                data = backend.read_bytes(object_path)
+                from hashlib import sha256
+                if sha256(data).hexdigest() != item.get("sha256"):
+                    raise RuntimeBootstrapError("Runtime repair input failed SHA-256 validation.", filename=logical)
+                target = repair_root / logical
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(data)
+            registry_path = repair_root / "data/zoning_registry.json"
+            registry = json.loads(registry_path.read_text(encoding="utf-8"))
+            chunks_root.mkdir(parents=True, exist_ok=True)
+            chunk_files = [
+                path for path in repair_root.rglob("*.jsonl")
+                if path.name != "operation_errors.jsonl" and (path.name == "chunks.jsonl" or "chunks" in path.parts)
+            ]
+            if not chunk_files:
+                raise RuntimeBootstrapError("Runtime repair has no verified chunk artifacts.")
+            for index, path in enumerate(chunk_files):
+                shutil.copy2(path, chunks_root / f"{index:06d}-{path.name}")
+            production = registry.setdefault("source_manager", {}).setdefault("production_index", {})
+            new_index = f"storage/source_manager/production_indexes/{repair_id}/zoning_chunks.sqlite3"
+            production.update({"version": repair_id, "path": new_index})
+            registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2), encoding="utf-8")
+            from src.zoning_retrieval import rebuild_index
+            rebuild_index(chunks_root, repair_root / new_index)
+            return backend.push_runtime_bundle(repair_root)
+    finally:
+        shutil.rmtree(repair_root, ignore_errors=True)
+
+
 def prepare_cloud_runtime(backend: StorageBackend, config: StorageConfig) -> tuple[Path, dict[str, Any]]:
     """Hydrate a versioned cache completely before Source Manager construction."""
     manifest = _active_manifest(backend)
@@ -66,7 +120,16 @@ def prepare_cloud_runtime(backend: StorageBackend, config: StorageConfig) -> tup
         logical = str(item.get("path") or "")
         object_path = str(item.get("object_path") or f"runtime/files/{logical}")
         if not backend.exists(object_path):
-            raise RuntimeBootstrapError("Cloud Source Store runtime object is missing.", filename=logical)
+            if os.getenv("NUIC_RUNTIME_SELF_HEAL_ENABLED", "true").strip().casefold() in {"1", "true", "yes", "on"}:
+                try:
+                    _repair_missing_production_index(backend, config, manifest, logical)
+                    return prepare_cloud_runtime(backend, config)
+                except Exception as exc:
+                    raise RuntimeBootstrapError("Cloud Source Store runtime object is missing and automatic repair failed.",
+                                                filename=logical, object_path=object_path,
+                                                runtime_version=str(cache_version)) from exc
+            raise RuntimeBootstrapError("Cloud Source Store runtime object is missing.", filename=logical,
+                                        object_path=object_path, runtime_version=str(cache_version))
     try:
         restored = backend.pull_runtime_bundle(root)
     except StorageBackendError as exc:

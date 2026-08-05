@@ -67,6 +67,14 @@ def environment_name() -> str:
     return _setting("NUIC_ENVIRONMENT", "development").casefold()
 
 
+def app_surface() -> str:
+    return _setting("NUIC_APP_SURFACE", "public_full_app").casefold()
+
+
+def private_app_confirmed() -> bool:
+    return _enabled("NUIC_PRIVATE_APP_CONFIRMED")
+
+
 def auth_mode() -> AuthMode:
     raw = _setting("NUIC_AUTH_MODE", "disabled").casefold()
     if raw == "deny_all":
@@ -132,6 +140,8 @@ def resolve_current_user(
         environment == "production"
         and _enabled("NUIC_TRUST_PRIVATE_APP_VIEWERS")
         and _enabled("SOURCE_MANAGER_ENABLED", True)
+        and app_surface() == "private_source_manager"
+        and private_app_confirmed()
     ):
         return SourceManagerIdentity(
             authenticated_user_id or "trusted-private-app-viewer",
@@ -225,6 +235,8 @@ def auth_diagnostic(identity: SourceManagerIdentity) -> dict[str, str]:
         "Trusted Private-App Viewer": "Yes" if identity.is_trusted_private_viewer else "No",
         "Trust Private Viewers Configured": "Yes" if _enabled("NUIC_TRUST_PRIVATE_APP_VIEWERS") else "No",
         "Source Manager Enabled": "Yes" if _enabled("SOURCE_MANAGER_ENABLED", True) else "No",
+        "App Surface": app_surface(),
+        "Private Access Confirmed": "Yes" if private_app_confirmed() else "No",
         "Resolved User": identity.display_name,
         "Resolved Role": identity.role.value,
         "Access Decision": "Allowed" if identity.role in {
@@ -234,10 +246,15 @@ def auth_diagnostic(identity: SourceManagerIdentity) -> dict[str, str]:
 
 
 def capability_names(identity: SourceManagerIdentity) -> tuple[str, ...]:
-    public = ("view_library", "add_source")
+    public = ("analyze_property", "ask_follow_up", "view_supporting_sources", "view_public_source_library")
     if identity.role is SourceManagerRole.VIEWER:
         return public
+    if identity.role is SourceManagerRole.PUBLIC_CONTRIBUTOR:
+        return public + ("create_source_submission", "retry_owned_submission_by_token", "view_submission_status_by_token")
+    if identity.role is SourceManagerRole.SYSTEM_PROCESSOR:
+        return ("process_submission", "validate_submission", "run_automated_tests", "publish_validated_candidate")
     return public + (
+        "create_source_submission",
         "review_queue", "verification_and_testing", "view_audit_history",
         "activate_source", "deactivate_source",
     )
@@ -253,8 +270,8 @@ def auth_configuration_errors() -> tuple[str, ...]:
         if not administrator_contact().email:
             errors.append("NUIC_SOURCE_MANAGER_ADMIN_EMAIL is required in production")
         if _enabled("NUIC_TRUST_PRIVATE_APP_VIEWERS"):
-            errors.append(
-                "Trusted private-app operator mode requires an administrator to confirm "
-                "that Streamlit app access remains private"
-            )
+            if app_surface() != "private_source_manager":
+                errors.append("Trusted operator mode is forbidden on the public property app")
+            elif not private_app_confirmed():
+                errors.append("Trusted private-app operator mode requires confirmed private Streamlit access")
     return tuple(errors)
