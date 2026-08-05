@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import replace
 from decimal import Decimal
 import json
+import os
 from pathlib import Path
 import shutil
 
@@ -24,6 +25,28 @@ from src.knowledge_runtime import (
 from src.regulatory_precedence import resolve_regulatory_precedence
 from src.schemas.regulatory_precedence import RegulatoryRule
 from src.settings import Settings
+
+
+@pytest.fixture(scope="module", autouse=True)
+def isolated_knowledge_runtime(tmp_path_factory):
+    root = tmp_path_factory.mktemp("phase23-knowledge-runtime")
+    previous = {
+        name: os.environ.get(name)
+        for name in ("KNOWLEDGE_ARTIFACT_DIR", "KNOWLEDGE_INDEX_DIR")
+    }
+    os.environ["KNOWLEDGE_ARTIFACT_DIR"] = str(root / "artifacts")
+    os.environ["KNOWLEDGE_INDEX_DIR"] = str(root / "index")
+    settings = Settings(
+        knowledge_artifact_dir=root / "artifacts",
+        knowledge_index_dir=root / "index",
+    )
+    ingest_regulatory_document(DOCUMENT_ID, settings=settings)
+    yield settings
+    for name, value in previous.items():
+        if value is None:
+            os.environ.pop(name, None)
+        else:
+            os.environ[name] = value
 
 
 def test_residential_guide_registered():
@@ -62,20 +85,21 @@ def test_residential_guide_content_hash_created():
     assert len(load_registered_document(DOCUMENT_ID).content_hash) == 64
 
 
-def test_residential_guide_artifacts_created():
-    root = Path("storage/knowledge_artifacts") / DOCUMENT_ID
+def test_residential_guide_artifacts_created(isolated_knowledge_runtime):
+    root = isolated_knowledge_runtime.knowledge_artifact_dir / DOCUMENT_ID
     assert {"manifest.json", "pages.json", "chunks.json", "structured_rules.json",
             "validation_report.json", "ingestion_log.json"} <= {p.name for p in root.iterdir()}
 
 
-def test_residential_guide_index_created():
-    assert Path("storage/indexes/zoning_documents/zoning_chunks.sqlite3").is_file()
+def test_residential_guide_index_created(isolated_knowledge_runtime):
+    assert (isolated_knowledge_runtime.knowledge_index_dir / "zoning_chunks.sqlite3").is_file()
     assert verify_knowledge_runtime()["index_status"] == "ready"
 
 
 def _rules():
+    settings = Settings.from_environment()
     return json.loads(
-        (Path("storage/knowledge_artifacts") / DOCUMENT_ID / "structured_rules.json").read_text("utf-8")
+        (settings.knowledge_artifact_dir / DOCUMENT_ID / "structured_rules.json").read_text("utf-8")
     )
 
 

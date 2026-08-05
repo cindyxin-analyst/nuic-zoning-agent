@@ -20,3 +20,14 @@ jobs:
       - run: python scripts/preflight_github.py
       - run: python -m pytest -q
       - run: python scripts/report_property_calculation_acceptance.py
+      - name: Isolated offline production knowledge startup
+        env:
+          NUIC_ENVIRONMENT: production
+          NUIC_STORAGE_MODE: local
+          KNOWLEDGE_ARTIFACT_DIR: ${{ runner.temp }}/nuic-knowledge-artifacts
+          KNOWLEDGE_INDEX_DIR: ${{ runner.temp }}/nuic-knowledge-index
+          OPENAI_ENABLED: "false"
+          ALLOW_REMOTE_DOCUMENT_FETCH: "false"
+        run: |
+          python -m scripts.ingest_regulatory_document jersey_city_residential_property_guide
+          python -m scripts.smoke_knowledge_startup

@@ -7,8 +7,8 @@ import pytest
 
 # Offline tests must not inherit cloud persistence from a developer's .env.
 # Backend tests opt into mocked Supabase explicitly with monkeypatch.
-os.environ["NUIC_STORAGE_MODE"] = "local"
-os.environ["NUIC_ENVIRONMENT"] = "test"
+os.environ.setdefault("NUIC_STORAGE_MODE", "local")
+os.environ.setdefault("NUIC_ENVIRONMENT", "test")
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:

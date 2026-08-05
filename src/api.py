@@ -28,6 +28,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from src.planning_precedents.repository import (
     DEFAULT_PRECEDENT_INDEX, initialize_precedent_index, load_precedent_cases,
 )
+import os
 import sqlite3
 
 
@@ -148,9 +149,28 @@ class TopographyAnalyzeRequest(BaseModel):
         return payload
 
 
-def create_app() -> FastAPI:
+def _enforce_knowledge_runtime_policy(explicit: bool | None) -> bool:
+    """Resolve startup enforcement without weakening production defaults."""
+    if explicit is not None:
+        return explicit
+    configured = os.environ.get("NUIC_ENFORCE_KNOWLEDGE_STARTUP")
+    if configured is not None:
+        normalized = configured.strip().casefold()
+        if normalized in {"1", "true", "yes", "on"}:
+            return True
+        if normalized in {"0", "false", "no", "off"}:
+            return False
+        raise ValueError(
+            "NUIC_ENFORCE_KNOWLEDGE_STARTUP must be true or false."
+        )
+    environment = os.environ.get("NUIC_ENVIRONMENT", "development").strip().casefold()
+    return environment != "test"
+
+
+def create_app(*, enforce_knowledge_runtime: bool | None = None) -> FastAPI:
     """Create the production ASGI application and register public API routers."""
-    enforce_knowledge_startup()
+    if _enforce_knowledge_runtime_policy(enforce_knowledge_runtime):
+        enforce_knowledge_startup()
     application = FastAPI(title="NUIC Zoning Agent")
     application.include_router(development_analysis_router)
     application.include_router(property_question_router)
