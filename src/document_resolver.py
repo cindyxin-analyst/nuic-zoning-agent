@@ -286,20 +286,33 @@ def _text_retrieval_available(document: dict[str, Any]) -> bool:
         return True
     extracted = PROJECT_ROOT / "storage" / "extracted" / f"{document_id}.json"
     chunks = PROJECT_ROOT / "storage" / "chunks" / f"{document_id}.jsonl"
-    index = PROJECT_ROOT / "storage" / "indexes" / "zoning_chunks.sqlite3"
-    if not extracted.exists() or not chunks.exists() or not index.exists():
+    if not extracted.exists() or not chunks.exists():
         return False
-    connection = sqlite3.connect(index)
-    try:
-        count = connection.execute(
-            "SELECT COUNT(*) FROM zoning_chunks WHERE document_id = ?",
-            (document_id,),
-        ).fetchone()[0]
-    except sqlite3.Error:
-        return False
-    finally:
-        connection.close()
-    return count > 0
+    from src.runtime_context import get_runtime_context
+    from src.zoning_retrieval import DEFAULT_INDEX_PATH
+
+    active_index = get_runtime_context().active_index_path
+    candidates = [Path(active_index)] if active_index else []
+    if DEFAULT_INDEX_PATH not in candidates:
+        candidates.append(DEFAULT_INDEX_PATH)
+    for index in candidates:
+        if not index.is_file():
+            continue
+        connection: sqlite3.Connection | None = None
+        try:
+            connection = sqlite3.connect(f"file:{index.as_posix()}?mode=ro", uri=True)
+            count = connection.execute(
+                "SELECT COUNT(*) FROM zoning_chunks WHERE document_id = ?",
+                (document_id,),
+            ).fetchone()[0]
+            if count > 0:
+                return True
+        except sqlite3.Error:
+            continue
+        finally:
+            if connection is not None:
+                connection.close()
+    return False
 
 
 def _candidate(

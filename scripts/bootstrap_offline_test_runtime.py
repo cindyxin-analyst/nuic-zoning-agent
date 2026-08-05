@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import socket
 import sqlite3
 import sys
@@ -16,6 +17,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 DEFAULT_RUNTIME_ROOT = PROJECT_ROOT / ".test-runtime"
+DEFAULT_INDEX_PATH = PROJECT_ROOT / "storage" / "indexes" / "zoning_chunks.sqlite3"
+TRACKED_DEMO_ROOT = PROJECT_ROOT / "tests" / "fixtures" / "demo_outputs"
+LEGACY_DEMO_ROOT = PROJECT_ROOT / "data" / "demo_outputs"
 REQUIRED_DOCUMENT_IDS = (
     "jersey_city_ldo",
     "jackson_hill_rdp",
@@ -58,7 +62,7 @@ def _input_hash(registry_path: Path, chunks: list[Path]) -> str:
         digest.update(path.name.encode())
         digest.update(path.read_bytes())
     for name in DEMO_FILENAMES:
-        fixture = PROJECT_ROOT / "tests" / "fixtures" / "demo_outputs" / name
+        fixture = TRACKED_DEMO_ROOT / name
         digest.update(name.encode())
         digest.update(fixture.read_bytes())
     return digest.hexdigest()
@@ -84,6 +88,37 @@ def _validate_index(index_path: Path) -> tuple[int, list[str]]:
     return row_count, document_ids
 
 
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _materialize_legacy_compatibility(index_path: Path) -> tuple[str, list[str]]:
+    """Materialize ignored paths still consumed by legacy test-only code."""
+    if os.environ.get("NUIC_ENVIRONMENT", "").casefold() != "test":
+        raise OfflineBootstrapError("Legacy compatibility is restricted to test environment")
+    DEFAULT_INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
+    if index_path != DEFAULT_INDEX_PATH and (
+        not DEFAULT_INDEX_PATH.is_file() or _sha256(DEFAULT_INDEX_PATH) != _sha256(index_path)
+    ):
+        shutil.copyfile(index_path, DEFAULT_INDEX_PATH)
+    canonical_sha = _sha256(index_path)
+    if canonical_sha != _sha256(DEFAULT_INDEX_PATH):
+        raise OfflineBootstrapError("Canonical and fallback index SHA-256 values differ")
+    _validate_index(DEFAULT_INDEX_PATH)
+
+    LEGACY_DEMO_ROOT.mkdir(parents=True, exist_ok=True)
+    materialized = []
+    for name in DEMO_FILENAMES:
+        source = TRACKED_DEMO_ROOT / name
+        target = LEGACY_DEMO_ROOT / name
+        if not target.is_file() or target.read_bytes() != source.read_bytes():
+            shutil.copyfile(source, target)
+        if target.read_bytes() != source.read_bytes():
+            raise OfflineBootstrapError(f"Legacy demo fixture differs from tracked fixture: {name}")
+        materialized.append(name)
+    return canonical_sha, materialized
+
+
 def bootstrap(runtime_root: Path | None = None) -> dict:
     _require_offline_test_environment()
     root = (runtime_root or Path(os.environ.get("NUIC_LOCAL_DATA_DIR", DEFAULT_RUNTIME_ROOT))).resolve()
@@ -93,7 +128,7 @@ def bootstrap(runtime_root: Path | None = None) -> dict:
         if not path.is_file():
             raise OfflineBootstrapError(f"Tracked offline fixture is missing: {path.relative_to(PROJECT_ROOT)}")
     for name in DEMO_FILENAMES:
-        path = PROJECT_ROOT / "tests" / "fixtures" / "demo_outputs" / name
+        path = TRACKED_DEMO_ROOT / name
         if not path.is_file():
             raise OfflineBootstrapError(f"Tracked demo fixture is missing: {name}")
 
@@ -114,6 +149,7 @@ def bootstrap(runtime_root: Path | None = None) -> dict:
         rebuild_index(PROJECT_ROOT / "storage" / "chunks", index_path)
 
     row_count, indexed_ids = _validate_index(index_path)
+    index_sha, materialized_demo_files = _materialize_legacy_compatibility(index_path)
     registry = json.loads(registry_source.read_text(encoding="utf-8"))
     registry["source_manager"] = {
         "audit_log": [], "test_indexes": {},
@@ -122,7 +158,7 @@ def bootstrap(runtime_root: Path | None = None) -> dict:
             "document_ids": indexed_ids,
             "activated_at": "offline-test-bootstrap",
             "path": index_relative,
-            "sha256": hashlib.sha256(index_path.read_bytes()).hexdigest(),
+            "sha256": index_sha,
         },
     }
     registry_path.parent.mkdir(parents=True, exist_ok=True)
@@ -142,7 +178,7 @@ def bootstrap(runtime_root: Path | None = None) -> dict:
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
     os.environ["NUIC_LOCAL_DATA_DIR"] = str(root)
-    os.environ["NUIC_DEMO_OUTPUT_ROOT"] = str(PROJECT_ROOT / "tests" / "fixtures" / "demo_outputs")
+    os.environ["NUIC_DEMO_OUTPUT_ROOT"] = str(TRACKED_DEMO_ROOT)
     from src.runtime_environment import clear_runtime_project_root_cache
     clear_runtime_project_root_cache()
     from src.runtime_context import get_runtime_context
@@ -157,7 +193,63 @@ def bootstrap(runtime_root: Path | None = None) -> dict:
         )
         if not results:
             raise OfflineBootstrapError(f"Search smoke returned no rows for {document_id}")
-    return {**manifest, "runtime_root": str(root), "index_path": str(index_path)}
+    from src.document_resolver import resolve_applicable_documents
+    from src.schemas.property import PropertyRecord, ZoningRecord
+    property_record = PropertyRecord(
+        normalized_address="Offline bootstrap validation, Jersey City, NJ",
+        source_name="Tracked offline fixture",
+    )
+    resolutions = {
+        "r1": resolve_applicable_documents(
+            property_record=property_record, zoning_record=ZoningRecord(base_zone="R-1")
+        ),
+        "jackson_hill": resolve_applicable_documents(
+            property_record=property_record,
+            zoning_record=ZoningRecord(
+                redevelopment_plan="Jackson Hill",
+                subdistrict="Zone 1 - Neighborhood Mixed Use",
+            ),
+        ),
+        "journal_square": resolve_applicable_documents(
+            property_record=property_record,
+            zoning_record=ZoningRecord(
+                redevelopment_plan="Journal Square 2060 Redevelopment Plan",
+                subdistrict="Zone 3 - Commercial Center",
+            ),
+        ),
+    }
+    expected_primary = {
+        "r1": "jersey_city_ldo",
+        "jackson_hill": "jackson_hill_rdp",
+        "journal_square": "journal_square_2060_rdp",
+    }
+    availability = {}
+    for name, resolution in resolutions.items():
+        by_id = {item.document_id: item for item in resolution.applicable_documents}
+        document_id = expected_primary[name]
+        availability[document_id] = bool(by_id[document_id].text_retrieval_available)
+        if not availability[document_id]:
+            raise OfflineBootstrapError(f"Resolver marked indexed document unavailable: {document_id}")
+    zoning_map = next(
+        item for item in resolutions["r1"].applicable_documents
+        if item.document_id == "jersey_city_zoning_map"
+    )
+    availability["jersey_city_zoning_map"] = bool(zoning_map.text_retrieval_available)
+    if availability["jersey_city_zoning_map"]:
+        raise OfflineBootstrapError("Zoning map must not enter text retrieval")
+
+    return {
+        **manifest,
+        "runtime_root": str(root),
+        "index_path": str(index_path),
+        "active_index_path": str(index_path),
+        "fallback_index_path": str(DEFAULT_INDEX_PATH),
+        "index_sha_prefix": index_sha[:12],
+        "document_retrieval_available": availability,
+        "materialized_demo_files": materialized_demo_files,
+        "runtime_hydrated": runtime.hydrated,
+        "manifest_valid": runtime.manifest_valid,
+    }
 
 
 def main() -> int:
