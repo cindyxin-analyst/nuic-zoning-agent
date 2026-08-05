@@ -1,4 +1,10 @@
+from pathlib import Path
+
 from streamlit.testing.v1 import AppTest
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+STREAMLIT_APP = PROJECT_ROOT / "streamlit_app.py"
 
 
 FORBIDDEN = {
@@ -8,7 +14,9 @@ FORBIDDEN = {
 
 
 def test_property_page_initial_dom_has_top_level_sections_and_no_internal_data():
-    app = AppTest.from_file("streamlit_app.py", default_timeout=30).run()
+    assert STREAMLIT_APP.is_file()
+    assert STREAMLIT_APP.parent == PROJECT_ROOT
+    app = AppTest.from_file(str(STREAMLIT_APP), default_timeout=30).run()
     assert not app.exception
     visible = "\n".join(
         [item.value for item in app.title]
