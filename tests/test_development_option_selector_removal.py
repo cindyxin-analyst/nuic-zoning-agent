@@ -83,7 +83,7 @@ def test_canonical_resolution_falls_back_safely():
 
 def test_conversation_and_planning_assumption_capabilities_remain():
     for required in (
-        "Which option gives the best value?", "PROPERTY_CONVERSATION_STATE_KEY",
+        "How can I build more units here?", "PROPERTY_CONVERSATION_STATE_KEY",
         "Planning Assumptions", "planning_assumption_last_diff", "scenario_versions",
     ):
         assert required in APP_SOURCE

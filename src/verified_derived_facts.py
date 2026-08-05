@@ -1,107 +1,119 @@
-"""Canonical projection of parcel facts, regulatory standards, and derived outputs."""
+"""Nine canonical property facts projected from the current analysis snapshot."""
 
 from __future__ import annotations
 
 from typing import Any
 
 from src.schemas.current_property import CurrentPropertyState
+from src.schemas.development_scenario import DevelopmentScenarioInputs
 
 
-STANDARD_LABELS = {
-    "maximum_stories": "Maximum stories",
-    "maximum_height": "Maximum height",
-    "maximum_lot_coverage": "Maximum coverage",
-    "front_setback": "Front setback",
-    "rear_setback": "Rear setback",
-    "side_setbacks": "Side setbacks",
-    "minimum_lot_area": "Minimum lot area",
-    "minimum_lot_width": "Minimum lot width",
-    "minimum_lot_depth": "Minimum lot depth",
-    "parking": "Parking rule",
-    "density": "Density",
-    "floor_area_ratio": "FAR",
-    "open_space": "Open space",
-    "building_type": "Building form",
-}
+FACT_LABELS = (
+    "Parcel area", "Zoning", "Buildable footprint", "Lot width",
+    "Maximum stories", "Current GFA", "Lot depth", "Maximum height",
+    "Current approval path",
+)
 
 
-def build_verified_derived_facts(state: CurrentPropertyState) -> dict[str, Any]:
+def build_verified_derived_property_facts(
+    state: CurrentPropertyState,
+) -> list[dict[str, Any]]:
+    """Return the only user-visible facts projection; never parse UI strings."""
     analysis = state.development_analysis or {}
     summary = analysis.get("property_summary") or {}
     analysis_address = str(summary.get("normalized_address") or state.normalized_address)
     if _address_key(analysis_address) != _address_key(state.normalized_address):
         raise ValueError("PROPERTY_ANALYSIS_ADDRESS_MISMATCH")
 
+    inputs = (
+        DevelopmentScenarioInputs.model_validate(analysis["scenario_inputs"])
+        if analysis.get("scenario_inputs") else None
+    )
     parcel = state.parcel_context
-    parcel_facts = [
-        _fact("Parcel area", parcel.get("lot_area_sqft") or parcel.get("area_sqft"), "verified_numeric", "sq ft"),
-        _fact("Actual lot width", parcel.get("lot_width_ft"), "verified_numeric", "ft", missing="Not verified"),
-        _fact("Actual lot depth", parcel.get("lot_depth_ft"), "verified_numeric", "ft", missing="Not verified"),
-        _fact("Block", parcel.get("block"), "verified_text"),
-        _fact("Lot", parcel.get("lot"), "verified_text"),
-        _fact("Base zoning", " ".join(filter(None, (state.base_zoning.get("zone"), state.base_zoning.get("name")))), "verified_text"),
-    ]
-
-    standards = []
-    for finding in analysis.get("development_standards") or []:
-        category = finding.get("category")
-        if category not in STANDARD_LABELS:
-            continue
-        display = finding.get("display_status") or finding.get("status") or "unresolved"
-        value = finding.get("value")
-        if display == "verified_conditional" and value is None:
-            value = "Rule verified; parcel-specific tier unresolved"
-        elif display in {"not_regulated", "not_separately_regulated"}:
-            value = finding.get("finding") or "Not separately regulated"
-        else:
-            value = value if value is not None else finding.get("finding")
-        standards.append(_fact(
-            STANDARD_LABELS[category], value,
-            "verified_conditional" if display == "verified_conditional" else
-            "not_separately_regulated" if display in {"not_regulated", "not_separately_regulated"} else
-            "verified_numeric" if isinstance(value, (int, float)) else "verified_text",
-            finding.get("unit"),
-        ))
-
     options = analysis.get("development_options") or {}
-    option = options.get("maximum_by_right") or options.get("conservative") or {}
     option_address = options.get("normalized_address")
     if option_address and _address_key(option_address) != _address_key(state.normalized_address):
         raise ValueError("PROPERTY_OPTIONS_ADDRESS_MISMATCH")
-    representative = option.get("representative_result") or {}
-    calculations = representative.get("calculations") or {}
-    approval = analysis.get("approval_path") or {}
-    derived = [
-        _derived("Buildable footprint", calculations.get("buildable_footprint"), "sq ft", option.get("footprint_range_sqft")),
-        _derived("Gross floor area", calculations.get("gross_floor_area"), "sq ft", option.get("gross_floor_area_range_sqft")),
-        _derived("Net residential area", calculations.get("net_residential_area"), "sq ft", option.get("net_residential_area_range_sqft")),
-        _derived("Estimated units", calculations.get("estimated_units"), "units", option.get("unit_range")),
-        _derived("Required parking", calculations.get("required_parking"), "spaces", option.get("parking_range")),
-        _fact("Current approval path", approval.get("project_path_type"), "derived", missing="Requires project details"),
+    selected_id = options.get("selected_option_id") or "maximum_by_right"
+    selected = options.get(selected_id) or options.get("maximum_by_right") or options.get("conservative") or {}
+    result = selected.get("representative_result") or {}
+    calculations = result.get("calculations") or {}
+
+    area = inputs.parcel.lot_area_sqft if inputs else None
+    width = inputs.parcel.lot_width_ft if inputs else None
+    depth = inputs.parcel.lot_depth_ft if inputs else None
+    current_gfa = inputs.parcel.current_building_gfa_sqft if inputs else None
+    stories = inputs.rules.max_stories if inputs else None
+    height = inputs.rules.max_height_ft if inputs else None
+    zone_parts = [
+        state.base_zoning.get("zone"), state.base_zoning.get("name"),
+        state.redevelopment_plan.get("plan"), state.redevelopment_plan.get("subdistrict"),
     ]
+    zoning = " · ".join(dict.fromkeys(str(v) for v in zone_parts if v))
+    approval = analysis.get("approval_path") or analysis.get("approval_paths") or {}
+    canonical = analysis.get("canonical_standards") or {}
+    standards = {
+        item.get("category"): item
+        for item in analysis.get("development_standards") or []
+    }
+    story_fallback = canonical.get("max_stories") or (standards.get("maximum_stories") or {}).get("value")
+    height_fallback = canonical.get("max_height_ft") or (standards.get("maximum_height") or {}).get("value")
+    approval_value = (
+        result.get("approval_path_type")
+        or approval.get("project_path_type")
+        or approval.get("path_type")
+    )
+    footprint = calculations.get("buildable_footprint") or {}
+    footprint_value = footprint.get("value")
+    if footprint_value is None and selected.get("footprint_range_sqft"):
+        footprint_value = _range(selected["footprint_range_sqft"])
+
+    facts = [
+        _input_fact("Parcel area", area, "sq ft", fallback=parcel.get("lot_area_sqft") or parcel.get("area_sqft")),
+        _fact("Zoning", zoning or None, "verified_text"),
+        _fact("Buildable footprint", footprint_value, "derived" if footprint_value is not None else "missing_input", "sq ft", "Not calculable"),
+        _input_fact("Lot width", width, "ft", fallback=parcel.get("lot_width_ft"), missing="Not available from current parcel data"),
+        _input_fact("Maximum stories", stories, "stories", fallback=story_fallback, conditional=True),
+        _input_fact("Current GFA", current_gfa, "sq ft", fallback=parcel.get("current_building_gfa_sqft") or parcel.get("current_gfa_sqft"), missing="Not available from current official sources"),
+        _input_fact("Lot depth", depth, "ft", fallback=parcel.get("lot_depth_ft"), missing="Not available from current parcel data"),
+        _input_fact("Maximum height", height, "ft", fallback=height_fallback, conditional=True),
+        _fact("Current approval path", approval_value, "derived", missing="Requires project details"),
+    ]
+    assert tuple(item["label"] for item in facts) == FACT_LABELS
+    return facts
+
+
+def build_verified_derived_facts(state: CurrentPropertyState) -> dict[str, Any]:
+    """Backward-compatible wrapper for non-UI callers."""
     return {
         "normalized_address": state.normalized_address,
         "analysis_id": state.property_fingerprint,
         "context_version": state.property_fingerprint,
-        "verified_parcel_facts": parcel_facts,
-        "regulatory_standards": standards,
-        "derived_outputs": derived,
+        "property_facts": build_verified_derived_property_facts(state),
     }
 
 
-def _derived(label: str, calculation: Any, units: str, fallback_range=None) -> dict[str, Any]:
-    calculation = calculation or {}
-    value = calculation.get("value")
-    if value is None and fallback_range:
-        value = "–".join(str(item) for item in fallback_range)
-    status = calculation.get("status") or "missing_input"
-    return _fact(label, value, "derived" if value is not None else status, units, missing="Not calculable")
+def _input_fact(label, item, units, *, fallback=None, conditional=False, missing="Not verified"):
+    value = item.value if item and item.value is not None else fallback
+    status = item.status.value if item else "missing_input"
+    if value is not None:
+        status = "verified_numeric" if status == "verified" else status
+    elif conditional and item and item.note:
+        value = f"Conditional · {item.note}"
+        status = "conditional"
+    return _fact(label, value, status, units, missing)
 
 
-def _fact(label, value, status, units=None, *, missing="Not provided"):
-    if value in (None, "") and status in {"verified_numeric", "verified_text"}:
-        status = "missing_input"
-    return {"label": label, "value": value, "display": missing if value in (None, "") else str(value), "status": status, "units": units}
+def _fact(label, value, status, units=None, missing="Not provided"):
+    return {
+        "label": label, "value": value,
+        "display": missing if value in (None, "") else str(value),
+        "status": status, "units": units,
+    }
+
+
+def _range(values) -> str:
+    return "–".join(str(value) for value in values)
 
 
 def _address_key(value: str) -> str:

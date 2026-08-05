@@ -370,7 +370,10 @@ def handle_property_followup_submission(message, session_state, repository=None,
             session_state[ERROR_KEY] = "Analyze a property first."
             return None
         lowered = clean_message.casefold()
-        if any(token in lowered for token in ("best value", "more units", "include affordable", "what can i build")):
+        if any(token in lowered for token in (
+            "best value", "more units", "include affordable", "affordable housing overlay",
+            "planning board", "parking would be required", "what can i build",
+        )):
             current_property = ensure_feasibility_ready(session_state)
         elif any(token in lowered for token in ("stories", "height", "permitted", "parking", "variance", "rule")):
             current_property = ensure_rules_ready(session_state, question=clean_message)
@@ -422,9 +425,13 @@ def handle_property_followup_submission(message, session_state, repository=None,
         store_canonical_state(session_state, updated)
         return updated, response
     except Exception:
+        error_reference = uuid4().hex[:12]
+        logging.getLogger(__name__).exception(
+            "Property follow-up failed [reference=%s]", error_reference
+        )
         session_state[ERROR_KEY] = (
-            "The follow-up could not be completed. "
-            "Your existing property analysis has been preserved."
+            "An internal error interrupted this answer. "
+            f"Reference: {error_reference}."
         )
         raise
     finally:

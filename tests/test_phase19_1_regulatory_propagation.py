@@ -159,11 +159,11 @@ def test_actual_lot_depth_remains_requires_review_when_missing():
 
 
 def test_not_regulated_far_is_not_reported_as_not_found():
-    assert _build().scenario_inputs.rules.far.status is ScenarioInputStatus.NOT_APPLICABLE
+    assert _build().scenario_inputs.rules.far.status is ScenarioInputStatus.NOT_SEPARATELY_REGULATED
 
 
 def test_not_regulated_density_is_not_reported_as_not_found():
-    assert _build().scenario_inputs.rules.density_limit.status is ScenarioInputStatus.NOT_APPLICABLE
+    assert _build().scenario_inputs.rules.density_limit.status is ScenarioInputStatus.NOT_SEPARATELY_REGULATED
 
 
 def test_no_far_cap_does_not_block_story_based_gfa():

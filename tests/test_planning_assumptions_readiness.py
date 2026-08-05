@@ -104,7 +104,9 @@ def test_raw_json_hidden_in_production():
 
 
 def test_null_rendered_as_not_provided():
-    assert '"Not provided" if value is None' in _ui()
+    source = _ui()
+    assert 'current_property.verified_property_facts' in source
+    assert '"Not provided" if value is None' not in source
 
 
 def test_verified_facts_read_only():

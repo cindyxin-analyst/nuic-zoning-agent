@@ -1606,7 +1606,11 @@ def build_development_analysis(
             "building_type",
         )
         if getattr(regulatory_catalog, name).status
-        in {ScenarioInputStatus.VERIFIED, ScenarioInputStatus.NOT_APPLICABLE}
+        in {
+            ScenarioInputStatus.VERIFIED,
+            ScenarioInputStatus.NOT_APPLICABLE,
+            ScenarioInputStatus.NOT_SEPARATELY_REGULATED,
+        }
     ]
     expected = {
         {

@@ -105,6 +105,7 @@ def build_development_risks(
     if coverage.status not in {
         ScenarioInputStatus.VERIFIED,
         ScenarioInputStatus.NOT_APPLICABLE,
+        ScenarioInputStatus.NOT_SEPARATELY_REGULATED,
     }:
         risks.append(
             _risk(

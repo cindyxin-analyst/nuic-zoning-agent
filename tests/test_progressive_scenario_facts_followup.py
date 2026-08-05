@@ -5,7 +5,7 @@ import pytest
 from src.conversation.intent import classify_follow_up_intent
 from src.conversation.service import _follow_up_topic
 from src.current_property_state import build_current_property_state, conversation_projection
-from src.verified_derived_facts import build_verified_derived_facts
+from src.verified_derived_facts import FACT_LABELS, build_verified_derived_property_facts
 from tests.test_inline_property_conversation_hotfix import analysis as conversation_analysis
 
 
@@ -35,23 +35,21 @@ def _state():
     })
 
 
-def test_verified_derived_projection_separates_actual_rules_and_outputs():
-    projection = build_verified_derived_facts(_state())
-    parcel = {item["label"]: item for item in projection["verified_parcel_facts"]}
-    rules = {item["label"]: item for item in projection["regulatory_standards"]}
-    derived = {item["label"]: item for item in projection["derived_outputs"]}
-    assert parcel["Actual lot width"]["display"] == "Not verified"
-    assert rules["Minimum lot width"]["display"] == "25"
-    assert rules["Front setback"]["display"] == "Rule verified; parcel-specific tier unresolved"
-    assert rules["Maximum stories"]["display"] == "3"
-    assert derived["Estimated units"]["display"] == "12–14"
+def test_verified_derived_projection_contains_exactly_nine_canonical_facts():
+    facts = build_verified_derived_property_facts(_state())
+    by_label = {item["label"]: item for item in facts}
+    assert tuple(by_label) == FACT_LABELS
+    assert by_label["Lot width"]["display"] == "Not available from current parcel data"
+    assert by_label["Maximum stories"]["display"] == "3"
+    assert by_label["Buildable footprint"]["display"] != "Not provided"
+    assert by_label["Current GFA"]["display"] == "Not available from current official sources"
 
 
 def test_projection_fails_closed_for_another_analysis_address():
     state = _state()
     state.development_analysis["property_summary"]["normalized_address"] = "Other Address"
     with pytest.raises(ValueError, match="PROPERTY_ANALYSIS_ADDRESS_MISMATCH"):
-        build_verified_derived_facts(state)
+        build_verified_derived_property_facts(state)
 
 
 def test_only_five_followup_suggestions_and_exact_routes():
@@ -94,8 +92,9 @@ def test_scenario_input_change_invalidates_old_options_and_recalculates():
     from tests.test_phase19_1_regulatory_propagation import _build
 
     analysis = _build().model_dump(mode="json")
-    state = build_current_property_state("1 Test Street, Jersey City, NJ", {
-        "location": {"matched_address": "1 Test Street, Jersey City, NJ"},
+    address = analysis["property_summary"]["normalized_address"]
+    state = build_current_property_state(address, {
+        "location": {"matched_address": address},
         "parcel": {"lot_area_sqft": 5000},
         "base_zoning": {"zone": "R-1"},
         "development_analysis": analysis,
@@ -106,3 +105,57 @@ def test_scenario_input_change_invalidates_old_options_and_recalculates():
     second = conversation_projection(state)["development_options"]
     assert first["scenario_input_hash"] != second["scenario_input_hash"]
     assert first != second
+
+
+def test_official_parcel_dimension_source_enters_canonical_calculation_input():
+    from src.schemas.property import ParcelDimensionResult, ParcelDimensionSource, PropertyRecord
+    from src.services.development_scenario_service import build_development_scenario_inputs
+    from tests.test_development_scenario_service import assumptions
+
+    record = PropertyRecord(
+        normalized_address="Fixture property",
+        lot_area_sqft=5000,
+        lot_width_ft=50,
+        lot_depth_ft=100,
+        parcel_geometry={"type": "Polygon", "coordinates": []},
+        parcel_dimensions=ParcelDimensionResult(
+            lot_width_ft=50,
+            lot_depth_ft=100,
+            source=ParcelDimensionSource.OFFICIAL_RECORDED,
+            confidence="high",
+        ),
+        source_name="official fixture",
+    )
+    inputs = build_development_scenario_inputs(
+        property_record=record,
+        verified_fields=["lot_area_sqft"],
+        verified_assertions=[],
+        applicable_document_ids=[],
+        assumptions=assumptions(),
+    )
+    assert inputs.parcel.lot_width_ft.status.value == "verified"
+    assert inputs.parcel.lot_depth_ft.status.value == "verified"
+    assert inputs.parcel.parcel_geometry == record.parcel_geometry
+    diagnostics = {item["normalized_field_name"]: item for item in inputs.field_diagnostics}
+    assert diagnostics["parcel_area_sqft"]["source_field_name"] == "lot_area_sqft"
+    assert diagnostics["lot_width_ft"]["verification_status"] == "verified"
+    assert "current_building_gfa_sqft" in inputs.missing_inputs
+
+
+def test_property_record_aliases_normalize_once_before_calculation():
+    from src.schemas.property import PropertyRecord
+
+    record = PropertyRecord.model_validate({
+        "normalized_address": "Fixture property",
+        "parcel_area_sqft": 4000,
+        "actual_lot_width": 40,
+        "parcel_depth": 100,
+        "geometry": {"type": "Polygon", "coordinates": []},
+        "gross_floor_area_sqft": 2200,
+        "source_name": "official fixture",
+    })
+    assert record.lot_area_sqft == 4000
+    assert record.lot_width_ft == 40
+    assert record.lot_depth_ft == 100
+    assert record.current_building_gfa_sqft == 2200
+    assert record.parcel_geometry["type"] == "Polygon"

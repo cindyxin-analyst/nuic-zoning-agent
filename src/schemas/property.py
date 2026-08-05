@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from enum import Enum
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 from src.schemas.regulatory_routing import BaseZoningResult, SpatialRestrictionResult
 
 
@@ -15,12 +15,29 @@ class PropertyRecord(BaseModel):
     block: str | None = None
     lot: str | None = None
 
-    lot_area_sqft: float | None = None
-    lot_width_ft: float | None = None
-    lot_depth_ft: float | None = None
+    lot_area_sqft: float | None = Field(
+        default=None,
+        validation_alias=AliasChoices("lot_area_sqft", "parcel_area_sqft", "parcel_area"),
+    )
+    lot_width_ft: float | None = Field(
+        default=None,
+        validation_alias=AliasChoices("lot_width_ft", "actual_lot_width", "parcel_width"),
+    )
+    lot_depth_ft: float | None = Field(
+        default=None,
+        validation_alias=AliasChoices("lot_depth_ft", "actual_lot_depth", "parcel_depth"),
+    )
 
-    parcel_geometry: dict | None = None
+    parcel_geometry: dict | None = Field(
+        default=None, validation_alias=AliasChoices("parcel_geometry", "geometry")
+    )
     parcel_dimensions: "ParcelDimensionResult | None" = None
+    current_building_gfa_sqft: float | None = Field(
+        default=None,
+        validation_alias=AliasChoices(
+            "current_building_gfa_sqft", "current_gfa", "gross_floor_area_sqft"
+        ),
+    )
 
     source_name: str
     source_timestamp: str | None = None

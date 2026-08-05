@@ -486,4 +486,8 @@ def create_storage_backend(config: StorageConfig | None = None) -> StorageBacken
     selected = config or StorageConfig.from_sources()
     if selected.mode == "local":
         return LocalStorageBackend(selected.local_data_dir)
+    if os.environ.get("NUIC_ENVIRONMENT", "").casefold() == "test":
+        raise StorageConfigurationError(
+            "Supabase backend creation is disabled in the test environment."
+        )
     return SupabaseStorageBackend(selected)

@@ -1036,28 +1036,23 @@ def render_development_analysis(analysis: dict[str, Any]) -> None:
         for warning in readiness.warnings:
             st.warning(warning)
 
-        from src.verified_derived_facts import build_verified_derived_facts
-
         st.markdown("#### Verified / Derived Property Facts")
         current_property = load_current_property_state(st.session_state)
-        try:
-            projection = (
-                build_verified_derived_facts(current_property)
-                if current_property else None
+        from src.current_property_state import PROPERTY_REFRESH_NOTICE_KEY
+        refresh_notice = st.session_state.pop(PROPERTY_REFRESH_NOTICE_KEY, None)
+        if refresh_notice == "refreshed":
+            st.info("Property analysis was refreshed using the current calculation model.")
+        elif refresh_notice == "reanalyze":
+            st.warning(
+                "This saved analysis was created by an older calculation model. "
+                "Re-run Analyze Property to refresh it."
             )
-        except ValueError:
-            st.error("Internal property state synchronization error")
-            projection = None
-        for heading, key in (
-            ("Verified Parcel Facts", "verified_parcel_facts"),
-            ("Applicable Regulatory Standards", "regulatory_standards"),
-            ("Derived Planning Outputs", "derived_outputs"),
-        ):
-            if not projection:
-                break
-            st.markdown(f"##### {heading}")
+        property_facts = (
+            current_property.verified_property_facts if current_property else None
+        )
+        if property_facts:
             fact_columns = st.columns(3)
-            for index, fact in enumerate(projection[key]):
+            for index, fact in enumerate(property_facts):
                 units = f" {fact['units']}" if fact.get("units") and fact.get("value") is not None else ""
                 fact_columns[index % 3].metric(fact["label"], fact["display"] + units)
                 fact_columns[index % 3].caption(fact["status"].replace("_", " ").title())

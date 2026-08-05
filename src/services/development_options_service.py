@@ -138,6 +138,7 @@ def _unresolved(inputs: DevelopmentScenarioInputs) -> list[str]:
         if item.status not in {
             ScenarioInputStatus.VERIFIED,
             ScenarioInputStatus.NOT_APPLICABLE,
+            ScenarioInputStatus.NOT_SEPARATELY_REGULATED,
         }:
             unresolved.append(label)
     for label, item in (
@@ -148,6 +149,7 @@ def _unresolved(inputs: DevelopmentScenarioInputs) -> list[str]:
         if item.status not in {
             ScenarioInputStatus.VERIFIED,
             ScenarioInputStatus.NOT_APPLICABLE,
+            ScenarioInputStatus.NOT_SEPARATELY_REGULATED,
         }:
             unresolved.append(label)
     return unresolved
@@ -220,6 +222,7 @@ def _verified_inputs(inputs: DevelopmentScenarioInputs) -> list[str]:
         if item.status in {
             ScenarioInputStatus.VERIFIED,
             ScenarioInputStatus.NOT_APPLICABLE,
+            ScenarioInputStatus.NOT_SEPARATELY_REGULATED,
         }:
             values.append(label)
     return values

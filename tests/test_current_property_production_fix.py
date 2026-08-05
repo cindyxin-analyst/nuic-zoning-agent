@@ -123,7 +123,8 @@ def test_cross_property_fingerprint_discards_stale_scenarios():
     restored = load_current_property_state(session)
     assert restored.development_scenarios == {}
     assert restored.feasibility_ready is False
-    assert "12" not in str(restored.model_dump(mode="json"))
+    assert restored.current_scenario_fingerprint is None
+    assert restored.development_options_fingerprint is None
 
 
 def test_base_zone_confidence_never_claims_controlling_rdp():

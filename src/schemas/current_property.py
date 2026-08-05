@@ -86,6 +86,10 @@ class CurrentPropertyState(BaseModel):
     """Canonical session snapshot shared by Analyze, Ask, and Inquire."""
 
     normalized_address: str
+    state_schema_version: int = 1
+    calculation_input_version: int = 1
+    development_options_version: int = 1
+    verified_facts_version: int = 1
     property_record: dict[str, Any] = Field(default_factory=dict)
     parcel_context: dict[str, Any] = Field(default_factory=dict)
     property_context: dict[str, Any] = Field(default_factory=dict)
@@ -109,6 +113,11 @@ class CurrentPropertyState(BaseModel):
     development_analysis_fingerprint: str | None = None
     development_options_fingerprint: str | None = None
     current_scenario_fingerprint: str | None = None
+    scenario_input_hash: str | None = None
+    calculation_input_hash: str | None = None
+    development_options_input_hash: str | None = None
+    verified_facts_input_hash: str | None = None
+    verified_property_facts: list[dict[str, Any]] = Field(default_factory=list)
     planning_assumptions_fingerprint: str | None = None
     calculations_fingerprint: str | None = None
     conversation_context_fingerprint: str | None = None

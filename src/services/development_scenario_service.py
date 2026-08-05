@@ -212,14 +212,14 @@ def build_verified_regulatory_input_catalog(
                 current = getattr(rules, canonical)
                 if current.status is not ScenarioInputStatus.VERIFIED:
                     updates[canonical] = ScenarioNumericInput(
-                        status=ScenarioInputStatus.NOT_APPLICABLE,
+                        status=ScenarioInputStatus.NOT_SEPARATELY_REGULATED,
                         origin=ScenarioInputOrigin.REGULATORY_RULE,
                         source_refs=refs,
                         note="Not regulated by the verified governing provision.",
                     )
             elif canonical == "density_limit":
                 updates["density_limit"] = DensityLimitInput(
-                    basis="unknown", status=ScenarioInputStatus.NOT_APPLICABLE,
+                    basis="unknown", status=ScenarioInputStatus.NOT_SEPARATELY_REGULATED,
                     source_refs=refs,
                 )
             continue
@@ -298,11 +298,22 @@ def build_development_scenario_inputs(
         verified_assertions, "open_space_requirement", allowed,
         {"percent_of_lot","percent_of_gross_floor_area","sqft_per_unit","absolute_sqft"},
     )
-    return DevelopmentScenarioInputs(
-        parcel=DevelopmentScenarioParcelInputs(
-            lot_area_sqft=_parcel(property_record.lot_area_sqft, "sqft", verified="lot_area_sqft" in verified_fields, note="Verified parcel lot area", metadata={"source_name": property_record.source_name, "source_timestamp": property_record.source_timestamp}),
-            lot_width_ft=_parcel(property_record.lot_width_ft, "ft", verified="lot_width_ft" in verified_fields, note="Verified parcel width", metadata={"source_name": property_record.source_name, "source_timestamp": property_record.source_timestamp}),
-            lot_depth_ft=_parcel(property_record.lot_depth_ft, "ft", verified="lot_depth_ft" in verified_fields, note="Verified parcel depth", metadata={"source_name": property_record.source_name, "source_timestamp": property_record.source_timestamp}),
+    dimension_source = (
+        property_record.parcel_dimensions.source.value
+        if property_record.parcel_dimensions else None
+    )
+    dimension_verified = dimension_source not in {None, "unresolved"}
+    parcel_inputs = DevelopmentScenarioParcelInputs(
+            lot_area_sqft=_parcel(property_record.lot_area_sqft, "sqft", verified="lot_area_sqft" in verified_fields, note="Verified parcel lot area", metadata={"source_name": property_record.source_name, "source_timestamp": property_record.source_timestamp, "source_field": "lot_area_sqft"}),
+            lot_width_ft=_parcel(property_record.lot_width_ft, "ft", verified="lot_width_ft" in verified_fields or dimension_verified, note="Verified parcel width", metadata={"source_name": dimension_source or property_record.source_name, "source_timestamp": property_record.source_timestamp, "source_field": "lot_width_ft"}),
+            lot_depth_ft=_parcel(property_record.lot_depth_ft, "ft", verified="lot_depth_ft" in verified_fields or dimension_verified, note="Verified parcel depth", metadata={"source_name": dimension_source or property_record.source_name, "source_timestamp": property_record.source_timestamp, "source_field": "lot_depth_ft"}),
+            parcel_geometry=property_record.parcel_geometry,
+            current_building_gfa_sqft=_parcel(
+                property_record.current_building_gfa_sqft, "sqft",
+                verified=property_record.current_building_gfa_sqft is not None,
+                note=("Verified current building GFA" if property_record.current_building_gfa_sqft is not None else "Not available from current official sources"),
+                metadata={"source_name": property_record.source_name, "source_timestamp": property_record.source_timestamp, "source_field": "current_building_gfa_sqft"},
+            ),
             parcel_shape_status="unknown",
             frontage_count=(
                 len(property_record.parcel_dimensions.frontage_lengths_ft)
@@ -310,27 +321,17 @@ def build_development_scenario_inputs(
                 and property_record.parcel_dimensions.frontage_lengths_ft
                 else None
             ),
-            corner_lot_status=(
-                property_record.parcel_dimensions.is_corner_lot
-                if property_record.parcel_dimensions
-                else None
-            ),
-            through_lot_status=(
-                property_record.parcel_dimensions.is_through_lot
-                if property_record.parcel_dimensions
-                else None
-            ),
-        ),
-        rules=regulatory_catalog or DevelopmentScenarioRuleInputs(
+            corner_lot_status=(property_record.parcel_dimensions.is_corner_lot if property_record.parcel_dimensions else None),
+            through_lot_status=(property_record.parcel_dimensions.is_through_lot if property_record.parcel_dimensions else None),
+        )
+    rules = regulatory_catalog or DevelopmentScenarioRuleInputs(
             minimum_lot_area_sqft=_assertion_input(verified_assertions, "minimum_lot_area_sqft", "sqft", allowed),
             minimum_lot_width_ft=_assertion_input(verified_assertions, "minimum_lot_width_ft", "ft", allowed),
             minimum_lot_depth_ft=_assertion_input(verified_assertions, "minimum_lot_depth_ft", "ft", allowed),
             max_lot_coverage_pct=_assertion_input(verified_assertions, "max_lot_coverage_pct", "%", allowed),
             max_stories=_assertion_input(verified_assertions, "max_stories", "stories", allowed),
             max_height_ft=_assertion_input(verified_assertions, "max_height_ft", "ft", allowed),
-            max_building_depth_ft=_assertion_input(
-                verified_assertions, "max_building_depth_ft", "ft", allowed
-            ),
+            max_building_depth_ft=_assertion_input(verified_assertions, "max_building_depth_ft", "ft", allowed),
             far=_assertion_input(verified_assertions, "far", None, allowed),
             setbacks=SetbackInputs(
                 front_ft=_assertion_input(verified_assertions, "min_front_setback_ft", "ft", allowed),
@@ -341,6 +342,33 @@ def build_development_scenario_inputs(
             density_limit=DensityLimitInput(rate=density_rate, basis=density_basis, status=density_status, source_refs=density_refs),
             parking_ratio=ParkingRatioInput(rate=parking_rate, basis=parking_basis, status=parking_status, source_refs=parking_refs),
             open_space_requirement=OpenSpaceRequirementInput(rate=open_rate, basis=open_basis, status=open_status, source_refs=open_refs),
-        ),
+        )
+    diagnostic_items = {
+        "parcel_area_sqft": ("lot_area_sqft", parcel_inputs.lot_area_sqft),
+        "lot_width_ft": ("lot_width_ft", parcel_inputs.lot_width_ft),
+        "lot_depth_ft": ("lot_depth_ft", parcel_inputs.lot_depth_ft),
+        "current_building_gfa_sqft": ("current_building_gfa_sqft", parcel_inputs.current_building_gfa_sqft),
+        "max_stories": ("maximum_stories", rules.max_stories),
+        "max_height_ft": ("maximum_height_ft", rules.max_height_ft),
+        "max_lot_coverage": ("maximum_lot_coverage", rules.max_lot_coverage_pct),
+    }
+    diagnostics = [{
+        "source_field_name": source,
+        "normalized_field_name": normalized,
+        "value": item.value,
+        "verification_status": item.status.value,
+    } for normalized, (source, item) in diagnostic_items.items()]
+    non_blocking_absence = {
+        ScenarioInputStatus.NOT_APPLICABLE,
+        ScenarioInputStatus.NOT_SEPARATELY_REGULATED,
+    }
+    missing = [name for name, (_, item) in diagnostic_items.items() if item.value is None and item.status not in non_blocking_absence]
+    lineage = {name: item.source_refs for name, (_, item) in diagnostic_items.items() if item.source_refs}
+    return DevelopmentScenarioInputs(
+        parcel=parcel_inputs,
+        rules=rules,
         assumptions=assumptions,
+        field_diagnostics=diagnostics,
+        missing_inputs=missing,
+        source_lineage=lineage,
     )

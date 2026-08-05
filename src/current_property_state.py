@@ -15,6 +15,11 @@ class PropertyStateSynchronizationError(RuntimeError):
 
 
 CURRENT_PROPERTY_STATE_KEY = "current_property_state"
+PROPERTY_REFRESH_NOTICE_KEY = "property_analysis_refresh_notice"
+CURRENT_PROPERTY_STATE_SCHEMA_VERSION = 2
+CALCULATION_INPUT_VERSION = 2
+DEVELOPMENT_OPTIONS_VERSION = 2
+VERIFIED_FACTS_VERSION = 2
 
 
 def build_current_property_state(address: str, result: dict[str, Any]) -> CurrentPropertyState:
@@ -60,7 +65,7 @@ def build_current_property_state(address: str, result: dict[str, Any]) -> Curren
     normalized_address = location.get("matched_address") or address
     parcel = deepcopy(result.get("parcel") or result.get("parcel_context") or {})
     fingerprint = property_fingerprint(normalized_address, location, parcel, result)
-    return CurrentPropertyState(
+    state = CurrentPropertyState(
         normalized_address=normalized_address,
         property_record=location,
         parcel_context=parcel,
@@ -91,6 +96,7 @@ def build_current_property_state(address: str, result: dict[str, Any]) -> Curren
         calculations_fingerprint=fingerprint if analysis and analysis.get("calculations") else None,
         conversation_context_fingerprint=fingerprint,
     )
+    return refresh_property_derived_outputs(state) if (analysis or {}).get("scenario_inputs") else state
 
 
 def store_current_property_state(session: MutableMapping[str, Any], state: CurrentPropertyState) -> None:
@@ -104,6 +110,14 @@ def store_current_property_state(session: MutableMapping[str, Any], state: Curre
 def load_current_property_state(session: MutableMapping[str, Any]) -> CurrentPropertyState | None:
     payload = session.get(CURRENT_PROPERTY_STATE_KEY)
     state = CurrentPropertyState.model_validate(payload) if payload else None
+    if state and _requires_model_refresh(state):
+        refreshed = refresh_property_derived_outputs(state)
+        if refreshed.development_analysis is None or not refreshed.verified_property_facts:
+            session[PROPERTY_REFRESH_NOTICE_KEY] = "reanalyze"
+        else:
+            session[PROPERTY_REFRESH_NOTICE_KEY] = "refreshed"
+        state = refreshed
+        store_current_property_state(session, state)
     if state and state.property_fingerprint:
         invalid_analysis = bool(
             state.development_analysis
@@ -166,12 +180,14 @@ def attach_development_analysis(session: MutableMapping[str, Any], analysis: dic
         "planning_assumptions_fingerprint": state.property_fingerprint if analysis.get("planning_assumptions") else None,
         "calculations_fingerprint": state.property_fingerprint if analysis.get("calculations") else None,
     })
+    updated = refresh_property_derived_outputs(updated)
     store_current_property_state(session, updated)
     return updated
 
 
 def conversation_projection(state: CurrentPropertyState) -> dict[str, Any]:
-    analysis = _refresh_development_options(deepcopy(state.development_analysis or {}))
+    state = refresh_property_derived_outputs(state)
+    analysis = deepcopy(state.development_analysis or {})
     projection = {
         "property_fingerprint": state.property_fingerprint,
         "normalized_address": state.normalized_address,
@@ -195,8 +211,148 @@ def conversation_projection(state: CurrentPropertyState) -> dict[str, Any]:
             analysis.get("financial_results") or analysis.get("financial_feasibility") or {}
         ),
         "sources": deepcopy(analysis.get("sources") or []),
+        "verified_property_facts": deepcopy(state.verified_property_facts),
+        "calculation_input_hash": state.calculation_input_hash,
+        "development_options_input_hash": state.development_options_input_hash,
+        "verified_facts_input_hash": state.verified_facts_input_hash,
     }
     return projection
+
+
+def refresh_property_derived_outputs(
+    state: CurrentPropertyState, runtime_context: Any = None,
+) -> CurrentPropertyState:
+    """Upgrade all derived property outputs from one canonical input snapshot."""
+    del runtime_context  # Reserved for an explicit calculator runtime, never remote I/O.
+    analysis = deepcopy(state.development_analysis or {})
+    scenario_inputs = analysis.get("scenario_inputs")
+    if not scenario_inputs:
+        return state.model_copy(update={
+            "development_analysis": None,
+            "development_scenarios": {},
+            "verified_property_facts": [],
+            "feasibility_ready": False,
+            "missing_feasibility_inputs": ["Re-run Analyze Property with the current calculation model"],
+            "development_analysis_fingerprint": None,
+            "development_options_fingerprint": None,
+            "current_scenario_fingerprint": None,
+            "scenario_input_hash": None,
+            "calculation_input_hash": None,
+            "development_options_input_hash": None,
+            "verified_facts_input_hash": None,
+            "state_schema_version": CURRENT_PROPERTY_STATE_SCHEMA_VERSION,
+            "calculation_input_version": CALCULATION_INPUT_VERSION,
+            "development_options_version": DEVELOPMENT_OPTIONS_VERSION,
+            "verified_facts_version": VERIFIED_FACTS_VERSION,
+        })
+    analysis_address = str(
+        (analysis.get("property_summary") or {}).get("normalized_address")
+        or state.normalized_address
+    )
+    if " ".join(analysis_address.casefold().replace(",", " ").split()) != " ".join(
+        state.normalized_address.casefold().replace(",", " ").split()
+    ):
+        return state.model_copy(update={
+            "development_analysis": None,
+            "development_scenarios": {},
+            "verified_property_facts": [],
+            "feasibility_ready": False,
+            "missing_feasibility_inputs": ["Re-run Analyze Property for the current address"],
+            "development_analysis_fingerprint": None,
+            "development_options_fingerprint": None,
+            "current_scenario_fingerprint": None,
+            "calculation_input_hash": None,
+            "development_options_input_hash": None,
+            "verified_facts_input_hash": None,
+            "state_schema_version": CURRENT_PROPERTY_STATE_SCHEMA_VERSION,
+            "calculation_input_version": CALCULATION_INPUT_VERSION,
+            "development_options_version": DEVELOPMENT_OPTIONS_VERSION,
+            "verified_facts_version": VERIFIED_FACTS_VERSION,
+        })
+
+    selected_scenario = ((analysis.get("development_options") or {}).get("selected_option_id") or "maximum_by_right")
+    calculation_hash = _calculation_input_hash(state, analysis)
+    analysis = _refresh_development_options(analysis)
+    options = analysis.get("development_options") or {}
+    options_hash = _stable_hash({
+        "calculation_input_hash": calculation_hash,
+        "selected_scenario": options.get("selected_option_id") or selected_scenario,
+        "development_options_version": DEVELOPMENT_OPTIONS_VERSION,
+    })
+    provisional = state.model_copy(update={
+        "development_analysis": analysis,
+        "development_scenarios": deepcopy(options),
+        "state_schema_version": CURRENT_PROPERTY_STATE_SCHEMA_VERSION,
+        "calculation_input_version": CALCULATION_INPUT_VERSION,
+        "development_options_version": DEVELOPMENT_OPTIONS_VERSION,
+        "verified_facts_version": VERIFIED_FACTS_VERSION,
+        "calculation_input_hash": calculation_hash,
+        "development_options_input_hash": options_hash,
+        "scenario_input_hash": options.get("scenario_input_hash"),
+        "development_analysis_fingerprint": state.property_fingerprint,
+        "development_options_fingerprint": state.property_fingerprint,
+        "current_scenario_fingerprint": state.property_fingerprint,
+        "feasibility_ready": True,
+        "missing_feasibility_inputs": [],
+    })
+    from src.verified_derived_facts import build_verified_derived_property_facts
+    facts = build_verified_derived_property_facts(provisional)
+    facts_hash = _stable_hash({
+        "calculation_input_hash": calculation_hash,
+        "development_options_input_hash": options_hash,
+        "facts": facts,
+        "verified_facts_version": VERIFIED_FACTS_VERSION,
+    })
+    return provisional.model_copy(update={
+        "verified_property_facts": facts,
+        "verified_facts_input_hash": facts_hash,
+        "conversation_context_fingerprint": _stable_hash({
+            "property_fingerprint": state.property_fingerprint,
+            "calculation_input_hash": calculation_hash,
+            "development_options_input_hash": options_hash,
+            "verified_facts_input_hash": facts_hash,
+        }),
+    })
+
+
+def _requires_model_refresh(state: CurrentPropertyState) -> bool:
+    version_or_output_stale = any((
+        state.state_schema_version != CURRENT_PROPERTY_STATE_SCHEMA_VERSION,
+        state.calculation_input_version != CALCULATION_INPUT_VERSION,
+        state.development_options_version != DEVELOPMENT_OPTIONS_VERSION,
+        state.verified_facts_version != VERIFIED_FACTS_VERSION,
+        not state.calculation_input_hash,
+        not state.development_options_input_hash,
+        not state.verified_facts_input_hash,
+    ))
+    if version_or_output_stale:
+        return True
+    analysis = state.development_analysis or {}
+    return bool(
+        analysis.get("scenario_inputs")
+        and _calculation_input_hash(state, analysis) != state.calculation_input_hash
+    )
+
+
+def _calculation_input_hash(state: CurrentPropertyState, analysis: dict[str, Any]) -> str:
+    scenario_inputs = analysis.get("scenario_inputs") or {}
+    selected_scenario = ((analysis.get("development_options") or {}).get("selected_option_id") or "maximum_by_right")
+    return _stable_hash({
+        "normalized_address": state.normalized_address,
+        "parcel_facts": scenario_inputs.get("parcel"),
+        "applicable_documents": sorted(
+            str(item.get("document_id") or item.get("id") or "")
+            for item in state.applicable_documents
+        ),
+        "validated_regulatory_assertions": scenario_inputs.get("rules"),
+        "planning_assumptions": scenario_inputs.get("assumptions"),
+        "selected_scenario": selected_scenario,
+        "calculator_version": CALCULATION_INPUT_VERSION,
+    })
+
+
+def _stable_hash(payload: Any) -> str:
+    return sha256(json.dumps(payload, sort_keys=True, default=str).encode("utf-8")).hexdigest()
 
 
 def _refresh_development_options(analysis: dict[str, Any]) -> dict[str, Any]:

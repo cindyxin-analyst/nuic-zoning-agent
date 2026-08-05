@@ -16,6 +16,10 @@ from src.schemas.development_scenario import (
 )
 
 D = Decimal
+NON_BLOCKING_RULE_ABSENCE = {
+    ScenarioInputStatus.NOT_APPLICABLE,
+    ScenarioInputStatus.NOT_SEPARATELY_REGULATED,
+}
 
 
 def _usable(value: ScenarioNumericInput | None) -> bool:
@@ -93,7 +97,7 @@ def calculate_development_scenario(inputs: DevelopmentScenarioInputs) -> Develop
     missing: list[str] = []
 
     def eligibility(actual, minimum) -> str:
-        if minimum.status is ScenarioInputStatus.NOT_APPLICABLE:
+        if minimum.status in NON_BLOCKING_RULE_ABSENCE:
             return "not_applicable"
         if not _usable(minimum) or not _usable(actual):
             return "requires_review"
@@ -147,7 +151,7 @@ def calculate_development_scenario(inputs: DevelopmentScenarioInputs) -> Develop
             origins={"lot_area_sqft": p.lot_area_sqft.origin, "max_lot_coverage_pct": r.max_lot_coverage_pct.origin},
             refs=r.max_lot_coverage_pct.source_refs,
         )
-    elif r.max_lot_coverage_pct.status is ScenarioInputStatus.NOT_APPLICABLE:
+    elif r.max_lot_coverage_pct.status in NON_BLOCKING_RULE_ABSENCE:
         results["coverage_footprint"] = _result(
             "Coverage-Based Footprint",
             status=ScenarioCalculationStatus.NOT_APPLICABLE,
@@ -345,7 +349,7 @@ def calculate_development_scenario(inputs: DevelopmentScenarioInputs) -> Develop
     if _usable(p.lot_area_sqft) and _usable(r.far):
         raw = p.lot_area_sqft.value * r.far.value
         results["far_gfa_cap"] = _result("FAR-Based Maximum Gross Floor Area", raw.quantize(D("1"), rounding=ROUND_HALF_UP), raw=raw, formula="lot_area_sqft * FAR", inputs=("lot_area_sqft","far"), origins={"lot_area_sqft": p.lot_area_sqft.origin, "far": r.far.origin}, refs=r.far.source_refs)
-    elif r.far.status is ScenarioInputStatus.NOT_APPLICABLE:
+    elif r.far.status in NON_BLOCKING_RULE_ABSENCE:
         results["far_gfa_cap"] = _result(
             "FAR-Based Maximum Gross Floor Area",
             status=ScenarioCalculationStatus.NOT_APPLICABLE,
@@ -362,7 +366,7 @@ def calculate_development_scenario(inputs: DevelopmentScenarioInputs) -> Develop
     if gfa_candidates:
         key, selected = min(gfa_candidates, key=lambda item: item[1].raw_value)
         constraint = "FAR" if key == "far_gfa_cap" else "Footprint × stories"
-        no_far = r.far.status is ScenarioInputStatus.NOT_APPLICABLE
+        no_far = r.far.status in NON_BLOCKING_RULE_ABSENCE
         results["gross_floor_area"] = _result("Estimated Gross Floor Area", selected.value, raw=selected.raw_value, status=selected.status, formula="min(story GFA, FAR cap) when both available", inputs=("story_gfa", "far_gfa_cap"), constraint=constraint, refs=[ref for _, item in gfa_candidates for ref in item.source_refs], warnings=(() if len(gfa_candidates)==2 else ("No FAR cap was applied because FAR is not regulated by the verified governing provision.",) if no_far else ("FAR constraint was not evaluated.",)), basis=selected.basis, verification_needed=selected.verification_needed)
     else:
         results["gross_floor_area"] = _result("Estimated Gross Floor Area", status=ScenarioCalculationStatus.BLOCKED)
@@ -404,7 +408,7 @@ def calculate_development_scenario(inputs: DevelopmentScenarioInputs) -> Develop
         }[r.density_limit.basis]
         cap = int(density_cap.quantize(D("1"), rounding=ROUND_FLOOR))
         results["density_units"] = _result("Density-Based Unit Cap", cap, raw=density_cap, units="units", formula=f"density formula: {r.density_limit.basis}", inputs=("lot_area_sqft","density_limit"), rounding="floor", refs=r.density_limit.source_refs)
-    elif r.density_limit.status is ScenarioInputStatus.NOT_APPLICABLE:
+    elif r.density_limit.status in NON_BLOCKING_RULE_ABSENCE:
         results["density_units"] = _result(
             "Density-Based Unit Cap",
             status=ScenarioCalculationStatus.NOT_APPLICABLE,
@@ -417,7 +421,7 @@ def calculate_development_scenario(inputs: DevelopmentScenarioInputs) -> Develop
     unit_candidates = [(key, results[key]) for key in ("area_units","density_units") if results[key].status in usable_statuses]
     if unit_candidates:
         key, selected = min(unit_candidates, key=lambda item: item[1].value)
-        no_density = r.density_limit.status is ScenarioInputStatus.NOT_APPLICABLE
+        no_density = r.density_limit.status in NON_BLOCKING_RULE_ABSENCE
         results["estimated_units"] = _result("Estimated Unit Count", selected.value, raw=selected.raw_value, status=selected.status, units="units", formula="min(area-based units, density cap) when both available", inputs=("area_units","density_units"), constraint="Density" if key=="density_units" else "Net area and average unit size", rounding="floor", refs=[ref for _, item in unit_candidates for ref in item.source_refs], warnings=(() if len(unit_candidates)==2 else ("No density cap was applied because density is not regulated by the verified governing provision.",) if no_density else ("Density constraint was not evaluated.",)), basis=selected.basis, verification_needed=selected.verification_needed)
     else:
         results["estimated_units"] = _result("Estimated Unit Count", status=ScenarioCalculationStatus.BLOCKED, units="units")
@@ -497,7 +501,7 @@ def calculate_development_scenario(inputs: DevelopmentScenarioInputs) -> Develop
             "requires_review"
             if r.building_type.status is ScenarioInputStatus.VERIFIED
             else "not_applicable"
-            if r.building_type.status is ScenarioInputStatus.NOT_APPLICABLE
+            if r.building_type.status in NON_BLOCKING_RULE_ABSENCE
             else "requires_review"
         ),
         actual_value=None,

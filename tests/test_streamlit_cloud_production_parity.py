@@ -135,7 +135,11 @@ def test_reruns_preserve_state_and_analysis_updates_readiness():
         "sources": [{"document_id": "ldo"}],
         "development_options": {"conservative": {"units": 1}},
     })
-    assert updated.lookup_ready and updated.rules_ready and updated.feasibility_ready
+    assert updated.lookup_ready and updated.rules_ready
+    assert not updated.feasibility_ready
+    assert updated.missing_feasibility_inputs == [
+        "Re-run Analyze Property with the current calculation model"
+    ]
 
 
 def test_base_zoning_only_analyze_rerun_then_inquire_uses_same_state():

@@ -78,5 +78,7 @@ data/demo_outputs/
 # Test and generated artifacts
 test-results/
 reports/generated/
+artifacts/acceptance/
+sources/managed_test/
 dist/
 build/

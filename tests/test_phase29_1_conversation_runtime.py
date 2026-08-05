@@ -133,7 +133,8 @@ def test_processing_flag_cleared_after_failure_and_state_preserved(monkeypatch):
     with pytest.raises(RuntimeError):
         handle_property_followup_submission("question", session)
     assert session[PROCESSING_KEY] is False
-    assert session[ERROR_KEY].startswith("The follow-up could not be completed")
+    assert session[ERROR_KEY].startswith("An internal error interrupted this answer")
+    assert "Reference:" in session[ERROR_KEY]
     assert load_canonical_state(session) == before
 
 

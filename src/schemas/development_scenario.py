@@ -19,6 +19,7 @@ class ScenarioInputStatus(str, Enum):
     USER_ASSUMPTION_NEEDED = "user_assumption_needed"
     REQUIRES_REVIEW = "requires_review"
     NOT_APPLICABLE = "not_applicable"
+    NOT_SEPARATELY_REGULATED = "not_separately_regulated"
     CONFLICT = "conflict"
 
 
@@ -177,6 +178,14 @@ class DevelopmentScenarioParcelInputs(BaseModel):
     lot_area_sqft: ScenarioNumericInput
     lot_width_ft: ScenarioNumericInput
     lot_depth_ft: ScenarioNumericInput
+    parcel_geometry: dict | None = None
+    current_building_gfa_sqft: ScenarioNumericInput = Field(
+        default_factory=lambda: ScenarioNumericInput(
+            status=ScenarioInputStatus.NOT_FOUND_IN_APPLICABLE_SOURCES,
+            origin=ScenarioInputOrigin.PARCEL_FACT,
+            note="Not available from current official sources",
+        )
+    )
     parcel_shape_status: Literal["rectangular", "irregular", "unknown"] = "unknown"
     frontage_count: int | None = None
     corner_lot_status: bool | None = None
@@ -233,6 +242,9 @@ class DevelopmentScenarioInputs(BaseModel):
     parcel: DevelopmentScenarioParcelInputs
     rules: DevelopmentScenarioRuleInputs
     assumptions: DevelopmentScenarioAssumptions
+    field_diagnostics: list[dict[str, object]] = Field(default_factory=list)
+    missing_inputs: list[str] = Field(default_factory=list)
+    source_lineage: dict[str, list[ScenarioEvidenceReference]] = Field(default_factory=dict)
 
 
 class EligibilityCheckResult(BaseModel):

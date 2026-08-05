@@ -90,8 +90,8 @@ def test_latest_answer_immediately_follows_input_and_history_below():
 def test_suggested_question_buttons_present():
     for question in (
         "How can I build more units here?", "Can I use the Affordable Housing Overlay?",
-        "Would I have to go to the Planning Board?", "Would a variance be required?",
-        "How much parking would be required?", "Which option gives the best value?",
+        "Would I have to go to the Planning Board?", "What if I include affordable units?",
+        "How much parking would be required?",
     ):
         assert question in source()
 
