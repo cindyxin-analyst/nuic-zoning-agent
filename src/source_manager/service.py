@@ -128,12 +128,19 @@ class SourceManagerService:
 
     def create_draft_source(self, source: ManagedRegulatorySource, *, filename: str | None = None, data: bytes | None = None, content_type: str | None = None, role=SourceManagerRole.VIEWER) -> dict[str, Any]:
         staged_directory: Path | None = None
+        persisted_object_path: str | None = None
+        persisted_object_created = False
         try:
             if data is not None:
                 if not filename:
                     raise SourceManagerError("The uploaded filename is missing.", code="FILE_TYPE_NOT_ALLOWED")
+                candidate_name = re.sub(r"[^A-Za-z0-9._-]+", "_", Path(filename).name)
+                candidate_object_path = source_object_path(source.document_id, "original", candidate_name)
+                object_existed_before = self.repository.storage_backend.exists(candidate_object_path)
                 relative, digest = self.save_uploaded_file(source.document_id, filename, data, content_type=content_type)
                 object_path = source_object_path(source.document_id, "original", Path(relative).name)
+                persisted_object_path = object_path
+                persisted_object_created = not object_existed_before
                 source = source.model_copy(update={"stored_file_path": relative, "storage_object_path": object_path,
                     "original_filename": Path(relative).name, "original_content_type": self._content_type_for_filename(filename),
                     "original_size_bytes": len(data), "file_hash": digest, "content_hash": digest, "current_content_hash": digest})
@@ -153,7 +160,28 @@ class SourceManagerService:
             if staged_directory and result.get("document_id") != source.document_id and staged_directory.is_dir():
                 shutil.rmtree(staged_directory)
             return result
-        except Exception:
+        except Exception as exc:
+            reference = record_operation_error(
+                exc, operation="create_draft_source", stage="push_runtime_bundle",
+                source_id=source.document_id, actor=source.uploaded_by,
+                content_hash=source.content_hash or source.file_hash,
+                source_type="website_url" if source.source_url else "uploaded_file",
+                source_url=str(source.source_url) if source.source_url else None,
+            )
+            try:
+                setattr(exc, "error_reference", reference)
+            except Exception:
+                pass
+            if persisted_object_created and persisted_object_path:
+                try:
+                    tracked = self.repository.storage_backend.get_source(source.document_id)
+                except Exception:
+                    tracked = None
+                if tracked is None:
+                    try:
+                        self.repository.storage_backend.delete_object(persisted_object_path)
+                    except Exception:
+                        pass
             if staged_directory and staged_directory.is_dir():
                 shutil.rmtree(staged_directory)
             raise

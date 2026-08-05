@@ -285,7 +285,8 @@ def _add_source(service, identity):
                 document_id = (re.sub(r"[^a-z0-9]+", "_", title.casefold()).strip("_") or "source") + "_" + uuid4().hex[:8]
                 model = ManagedRegulatorySource(document_id=document_id, document_title=name.strip() or None, document_type=None,
                     uploaded_by=identity.user_id, uploader_session_id=identity.user_id)
-                result = _safe(lambda: service.create_draft_source(model, filename=uploaded.name, data=file_bytes, content_type=uploaded.type, role=identity.role))
+                result = _safe(lambda: service.create_draft_source(model, filename=uploaded.name, data=file_bytes, content_type=uploaded.type, role=identity.role),
+                               operation_type="create_draft_source", stage="push_runtime_bundle", source_id=document_id)
     else:
         url = st.text_input("Official website URL", key="sm_url_input")
         name = st.text_input("Document Name", help="Optional for Draft.", key="sm_url_document_name")
@@ -298,7 +299,8 @@ def _add_source(service, identity):
                 document_id = (re.sub(r"[^a-z0-9]+", "_", title.casefold()).strip("_") or "source") + "_" + uuid4().hex[:8]
                 model = ManagedRegulatorySource(document_id=document_id, document_title=name.strip() or None, document_type=None,
                     source_url=url, uploaded_by=identity.user_id, uploader_session_id=identity.user_id)
-                result = _safe(lambda: service.create_draft_source(model, role=identity.role))
+                result = _safe(lambda: service.create_draft_source(model, role=identity.role),
+                               operation_type="create_draft_source", stage="push_runtime_bundle", source_id=document_id)
     if result:
         st.session_state.sm_last_operation_result = result
         _render_upload_result(service, identity, result)

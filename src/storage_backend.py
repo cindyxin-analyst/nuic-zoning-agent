@@ -26,6 +26,7 @@ import requests
 
 
 RUNTIME_MANIFEST = "runtime/manifest.json"
+RUNTIME_MANIFEST_SCHEMA_VERSION = 2
 RUNTIME_PATHS = (
     "data/zoning_registry.json",
     "storage/source_manager",
@@ -40,6 +41,45 @@ class StorageConfigurationError(RuntimeError):
 
 class StorageBackendError(RuntimeError):
     """Raised when durable storage could not complete an operation."""
+
+
+def normalize_runtime_manifest(manifest: dict[str, Any] | None) -> dict[str, Any]:
+    """Normalize legacy runtime manifests without conflating IDs and revisions."""
+    raw = dict(manifest or {})
+    version = raw.get("version")
+    revision_value = raw.get("revision", raw.get("generation"))
+    runtime_version = raw.get("runtime_version")
+
+    if revision_value is None:
+        if isinstance(version, int) and not isinstance(version, bool):
+            revision_value = version
+        elif isinstance(version, str) and version.isdecimal():
+            revision_value = int(version)
+        elif isinstance(version, str) and version.startswith("runtime-"):
+            revision_value = 0
+            runtime_version = runtime_version or version
+        elif version in {None, ""}:
+            revision_value = 0
+        else:
+            raise StorageBackendError("Runtime manifest has an unsupported legacy version value.")
+
+    if not isinstance(revision_value, int) or isinstance(revision_value, bool) or revision_value < 0:
+        raise StorageBackendError("Runtime manifest revision must be a non-negative integer.")
+    if runtime_version is not None and (
+        not isinstance(runtime_version, str)
+        or not re.fullmatch(r"[A-Za-z0-9._-]+", runtime_version)
+    ):
+        raise StorageBackendError("Runtime manifest runtime_version is invalid.")
+    schema = raw.get("manifest_schema_version", 1)
+    if not isinstance(schema, int) or isinstance(schema, bool) or schema < 1:
+        raise StorageBackendError("Runtime manifest schema version is invalid.")
+    return {
+        "manifest_schema_version": RUNTIME_MANIFEST_SCHEMA_VERSION,
+        "revision": revision_value,
+        "runtime_version": runtime_version,
+        "updated_at": raw.get("updated_at"),
+        "files": list(raw.get("files") or []),
+    }
 
 
 class StorageBackend(Protocol):
@@ -215,7 +255,8 @@ class LocalStorageBackend:
         return False
 
     def push_runtime_bundle(self, source: Path) -> dict[str, Any]:
-        return {"version": "local", "files": []}
+        return {"manifest_schema_version": RUNTIME_MANIFEST_SCHEMA_VERSION, "revision": 0,
+                "runtime_version": "local", "updated_at": _utc_now(), "files": []}
 
     def usage(self) -> dict[str, int]:
         relative_files = _runtime_files(self.root)
@@ -357,7 +398,7 @@ class SupabaseStorageBackend:
     def pull_runtime_bundle(self, destination: Path) -> bool:
         if not self.exists(RUNTIME_MANIFEST):
             return False
-        manifest = json.loads(self.read_bytes(RUNTIME_MANIFEST))
+        manifest = normalize_runtime_manifest(json.loads(self.read_bytes(RUNTIME_MANIFEST)))
         files = manifest.get("files") or []
         if not files:
             raise StorageBackendError("The remote runtime manifest is empty.")
@@ -400,9 +441,12 @@ class SupabaseStorageBackend:
 
     def push_runtime_bundle(self, source: Path) -> dict[str, Any]:
         existing: dict[str, Any] = {}
+        existing_payload: bytes | None = None
         if self.exists(RUNTIME_MANIFEST):
-            existing = json.loads(self.read_bytes(RUNTIME_MANIFEST))
-        prior = {item["path"]: item for item in existing.get("files", [])}
+            existing_payload = self.read_bytes(RUNTIME_MANIFEST)
+            existing = json.loads(existing_payload)
+        normalized = normalize_runtime_manifest(existing)
+        prior = {item["path"]: item for item in normalized["files"]}
         files: list[dict[str, Any]] = []
         for relative in _runtime_files(source):
             data = (source / relative).read_bytes()
@@ -413,9 +457,33 @@ class SupabaseStorageBackend:
                 self.write_bytes(f"runtime/files/{relative}", data, item["content_type"], overwrite=True)
         if not files:
             raise StorageBackendError("Refusing to publish an empty runtime bundle.")
-        manifest = {"version": int(existing.get("version", 0)) + 1, "updated_at": _utc_now(), "files": files}
-        self.write_bytes(RUNTIME_MANIFEST, json.dumps(manifest, separators=(",", ":")).encode(), "application/json", overwrite=True)
-        self._request("POST", f"{self.config.supabase_url}/rest/v1/runtime_manifests?on_conflict=manifest_key", json={"manifest_key": "production", "version": manifest["version"], "manifest_json": manifest, "updated_at": manifest["updated_at"]}, headers={"Prefer": "resolution=merge-duplicates,return=minimal", "Content-Type": "application/json"})
+        manifest = {"manifest_schema_version": RUNTIME_MANIFEST_SCHEMA_VERSION,
+                    "revision": normalized["revision"] + 1,
+                    "runtime_version": normalized["runtime_version"],
+                    "updated_at": _utc_now(), "files": files}
+        payload = json.dumps(manifest, separators=(",", ":")).encode()
+        # Validate a temporary object before replacing the active pointer.  A
+        # failure before the final upsert leaves the previous manifest intact.
+        pending_path = f"runtime/manifest.pending-{uuid4().hex}.json"
+        try:
+            self.write_bytes(pending_path, payload, "application/json", overwrite=False)
+            verified = normalize_runtime_manifest(json.loads(self.read_bytes(pending_path)))
+            if verified != manifest:
+                raise StorageBackendError("Staged runtime manifest verification failed.")
+            self.write_bytes(RUNTIME_MANIFEST, payload, "application/json", overwrite=True)
+        finally:
+            with suppress(Exception):
+                self.delete_object(pending_path)
+        try:
+            self._request("POST", f"{self.config.supabase_url}/rest/v1/runtime_manifests?on_conflict=manifest_key", json={"manifest_key": "production", "version": manifest["revision"], "manifest_json": manifest, "updated_at": manifest["updated_at"]}, headers={"Prefer": "resolution=merge-duplicates,return=minimal", "Content-Type": "application/json"})
+        except Exception:
+            # The object manifest is the hydration pointer. Restore it if the
+            # metadata publication cannot commit.
+            if existing_payload is None:
+                self.delete_object(RUNTIME_MANIFEST)
+            else:
+                self.write_bytes(RUNTIME_MANIFEST, existing_payload, "application/json", overwrite=True)
+            raise
         return manifest
 
     def usage(self) -> dict[str, int]:

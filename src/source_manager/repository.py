@@ -104,7 +104,9 @@ class SourceManagerRepository:
             "active_manifest_found": self.cloud_initialized if self.storage_backend.mode == "supabase" else True,
             "production_index_hydrated": bool(index_path and index_path.is_file() and index_path.stat().st_size > 0),
             "active_index_version": production.get("version"),
-            "runtime_version": (self.runtime_manifest or {}).get("version"),
+            "runtime_version": (((self.runtime_manifest or {}).get("runtime_version")
+                                 or f"revision-{self.runtime_manifest.get('revision', 0)}")
+                                if self.runtime_manifest else None),
             "registry_path": str(self.path),
             "source_manager_root": str(self.path.parent.parent / "storage/source_manager"),
             "staging_root": str(self.path.parent.parent / "storage/source_manager/staging"),

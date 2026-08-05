@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 from typing import Any
 
-from src.storage_backend import RUNTIME_MANIFEST, StorageBackend, StorageBackendError, StorageConfig, create_storage_backend
+from src.storage_backend import RUNTIME_MANIFEST, StorageBackend, StorageBackendError, StorageConfig, create_storage_backend, normalize_runtime_manifest
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -30,9 +30,10 @@ def _active_manifest(backend: StorageBackend) -> dict[str, Any]:
         manifest = json.loads(backend.read_bytes(RUNTIME_MANIFEST))
     except (OSError, ValueError, TypeError) as exc:
         raise RuntimeBootstrapError("Cloud Source Store active manifest is invalid.", filename=RUNTIME_MANIFEST) from exc
-    version = str(manifest.get("version") or "")
-    if not version or not re.fullmatch(r"[A-Za-z0-9._-]+", version):
-        raise RuntimeBootstrapError("Cloud Source Store active runtime version is invalid.")
+    try:
+        manifest = normalize_runtime_manifest(manifest)
+    except StorageBackendError as exc:
+        raise RuntimeBootstrapError("Cloud Source Store active runtime manifest schema is invalid.") from exc
     paths = {str(item.get("path") or "") for item in manifest.get("files") or []}
     if "data/zoning_registry.json" not in paths:
         raise RuntimeBootstrapError("Cloud Source Store runtime is incomplete.", filename="data/zoning_registry.json")
@@ -58,7 +59,8 @@ def _prepare_writable_runtime_directories(root: Path) -> None:
 def prepare_cloud_runtime(backend: StorageBackend, config: StorageConfig) -> tuple[Path, dict[str, Any]]:
     """Hydrate a versioned cache completely before Source Manager construction."""
     manifest = _active_manifest(backend)
-    root = config.cache_dir.resolve() / str(manifest["version"])
+    cache_version = manifest.get("runtime_version") or f"revision-{manifest['revision']}"
+    root = config.cache_dir.resolve() / str(cache_version)
     root.parent.mkdir(parents=True, exist_ok=True)
     for item in manifest.get("files") or []:
         logical = str(item.get("path") or "")

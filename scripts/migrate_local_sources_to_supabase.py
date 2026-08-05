@@ -301,7 +301,8 @@ def build_plan(
             "object_path": f"runtime/versions/{version}/{logical_path}",
             "sha256": _digest(local_path), "size": local_path.stat().st_size,
         })
-    manifest = {"version": version, "updated_at": datetime.now(timezone.utc).isoformat(), "files": runtime_files}
+    manifest = {"manifest_schema_version": 2, "revision": 1, "runtime_version": version,
+                "updated_at": datetime.now(timezone.utc).isoformat(), "files": runtime_files}
     return MigrationPlan(sources, duplicates, files, version, staging, manifest, recovered_registry)
 
 
@@ -368,7 +369,7 @@ def verify_remote(backend: SupabaseStorageBackend) -> dict[str, Any]:
             except MigrationError:
                 query_ok = False
     active_sources = [row for row in sources if row.get("is_active") or str(row.get("status", "")).casefold() == "active"]
-    return {"persisted_source_count": len(sources), "unique_active_source_count": len({_source_hash(row.get("metadata_json") or row) for row in active_sources}), "artifact_count": artifacts, "processing_run_count": runs, "manifest_count": len(manifests), "active_runtime_version": active.get("version"), "manifest_referenced_object_count": len(active.get("files", [])), "missing_object_count": len(missing), "production_index_object_exists": bool(index_item and not any(str(item).endswith("zoning_chunks.sqlite3") for item in missing)), "production_index_sha256_matches": bool(index_item and not hash_failures), "production_index_hydration_test": hydration_ok, "query_smoke_test": query_ok}
+    return {"persisted_source_count": len(sources), "unique_active_source_count": len({_source_hash(row.get("metadata_json") or row) for row in active_sources}), "artifact_count": artifacts, "processing_run_count": runs, "manifest_count": len(manifests), "active_runtime_version": active.get("runtime_version") or active.get("version"), "manifest_referenced_object_count": len(active.get("files", [])), "missing_object_count": len(missing), "production_index_object_exists": bool(index_item and not any(str(item).endswith("zoning_chunks.sqlite3") for item in missing)), "production_index_sha256_matches": bool(index_item and not hash_failures), "production_index_hydration_test": hydration_ok, "query_smoke_test": query_ok}
 
 
 def _print_report(report: dict[str, Any]) -> None:
