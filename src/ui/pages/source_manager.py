@@ -250,6 +250,13 @@ def _render_upload_result(service, identity, result):
         _, reference = human_friendly_error(exc)
         st.error("Automatic processing could not be completed. The uploaded source and Draft have been preserved. " f"Error reference: {reference}")
     else:
+        if processed.get("activation_status") in {"Failed", "Needs Review"}:
+            failure = processed.get("processing_result") or {}
+            if failure.get("error_code") == "IMAGE_OR_SCANNED_PDF":
+                st.warning("The PDF appears to be image-based and requires OCR or manual review.")
+            st.error("Automatic processing could not be completed. The uploaded source and Draft have been preserved. "
+                     f"Error reference: {failure.get('error_reference', 'unavailable')}")
+            return
         st.write(f"Detected content: {processed.get('detected_remote_content_type') or ('PDF' if str(processed.get('local_path', '')).casefold().endswith('.pdf') else 'Uploaded document')}")
         st.write(f"Automatic processing: {processed.get('ingestion_status')}")
         st.write(f"Automated test status: {processed.get('automated_test_status')}")
@@ -304,7 +311,7 @@ def _review(service, identity):
     selected = st.selectbox("Source", [item["document_id"] for item in sources], format_func=lambda key: next(item["document_title"] for item in sources if item["document_id"] == key), key="review_source")
     source = next(item for item in sources if item["document_id"] == selected)
     st.json({key: source.get(key) for key in ("document_title", "authority", "effective_date", "page_count", "ocr_required", "relationship_type", "processing_result")})
-    if source["display_status"] in {"Draft", "Failed"} and st.button("Start Processing"):
+    if source["display_status"] in {"Draft", "Needs Review", "Failed"} and st.button("Retry Processing" if source["display_status"] != "Draft" else "Start Processing"):
         if _safe(lambda: service.process(selected, user=identity.user_id, role=identity.role)): st.rerun()
     for candidate in source.get("candidate_rules", []):
         with st.expander(f"{candidate.get('rule_type')} — page {candidate.get('page') or 'unavailable'}"):

@@ -27,12 +27,15 @@ from src.schemas.source_manager import (
     SourceStatus,
 )
 from src.source_ingestion import detect_pdf_text_layer_quality
-from src.source_manager.errors import SourceManagerError
+from src.source_manager.errors import SourceManagerError, log_source_manager_stage, record_operation_error
 from src.source_manager.eligibility import production_eligible
 from src.source_manager.permissions import require_source_manager
 from src.source_manager.repository import SourceManagerRepository
 from src.settings import get_settings
-from src.storage_backend import StorageConfig
+from src.storage_backend import StorageConfig, source_object_path
+
+
+MAP_DOCUMENT_TYPES = {"zoning_map", "official_zoning_map", "map", "official_map"}
 
 
 ALLOWED_TRANSITIONS = {
@@ -130,7 +133,10 @@ class SourceManagerService:
                 if not filename:
                     raise SourceManagerError("The uploaded filename is missing.", code="FILE_TYPE_NOT_ALLOWED")
                 relative, digest = self.save_uploaded_file(source.document_id, filename, data, content_type=content_type)
-                source = source.model_copy(update={"stored_file_path": relative, "file_hash": digest, "content_hash": digest, "current_content_hash": digest})
+                object_path = source_object_path(source.document_id, "original", Path(relative).name)
+                source = source.model_copy(update={"stored_file_path": relative, "storage_object_path": object_path,
+                    "original_filename": Path(relative).name, "original_content_type": self._content_type_for_filename(filename),
+                    "original_size_bytes": len(data), "file_hash": digest, "content_hash": digest, "current_content_hash": digest})
                 if not source.document_title:
                     source = source.model_copy(update={"document_title": self._draft_title(filename, data)})
                 staged_directory = self.repository.path.parent.parent / Path(relative).parent
@@ -166,6 +172,23 @@ class SourceManagerService:
             raise SourceManagerError("Public source upload is disabled.", code="PUBLIC_UPLOAD_DISABLED")
         if source.activation_status is not SourceStatus.DRAFT:
             raise SourceManagerError("New sources must begin as Draft.")
+        # API/administrative callers may provide a project-relative staged file.
+        # Persist it before the Draft record is created, just like the public UI path.
+        if source.stored_file_path and not getattr(source, "storage_object_path", None):
+            staged_path = (self.repository.path.parent.parent / source.stored_file_path).resolve()
+            project_root = self.repository.path.parent.parent.resolve()
+            if staged_path.is_file() and (staged_path == project_root or project_root in staged_path.parents):
+                staged_bytes = staged_path.read_bytes()
+                object_path = source_object_path(source.document_id, "original", staged_path.name)
+                content_type = self._content_type_for_filename(staged_path.name)
+                self.repository.storage_backend.write_bytes(object_path, staged_bytes, content_type, overwrite=True)
+                persisted = self.repository.storage_backend.read_bytes(object_path)
+                digest = sha256(staged_bytes).hexdigest()
+                if not persisted or sha256(persisted).hexdigest() != digest:
+                    raise SourceManagerError("The uploaded file could not be verified in persistent storage.", code="PERSISTENT_STORAGE_VERIFY_FAILED")
+                source = source.model_copy(update={"storage_object_path": object_path, "original_filename": staged_path.name,
+                    "original_content_type": content_type, "original_size_bytes": len(staged_bytes), "persisted_file_hash": digest,
+                    "content_hash": source.content_hash, "current_content_hash": source.current_content_hash})
         registry = self.repository.load()
         session_id = source.uploader_session_id or source.uploaded_by
         pending = [item for item in registry["documents"].values() if item.get("uploader_session_id") == session_id and _status(item) in {SourceStatus.DRAFT, SourceStatus.PROCESSING, SourceStatus.FAILED}]
@@ -195,6 +218,12 @@ class SourceManagerService:
                                 "message": "This exact source is already active. No duplicate source was created and the active source was not modified."})
                 return current
         record = source.model_dump(mode="json")
+        if source.stored_file_path and not record.get("storage_object_path"):
+            persisted_name = Path(source.stored_file_path).name
+            candidate_object = source_object_path(source.document_id, "original", persisted_name)
+            if self.repository.storage_backend.exists(candidate_object):
+                record.update({"storage_object_path": candidate_object, "original_filename": persisted_name,
+                               "original_content_type": self._content_type_for_filename(persisted_name)})
         missing = self._missing_metadata(record)
         record.update({
             # A Draft records the upload, not a filename-based regulatory conclusion.
@@ -212,6 +241,12 @@ class SourceManagerService:
             "upload_id": source.upload_id or uuid4().hex,
             "uploader_session_id": source.uploader_session_id or source.uploaded_by,
             "current_content_hash": source.content_hash or source.file_hash,
+            "storage_object_path": getattr(source, "storage_object_path", None) or record.get("storage_object_path"),
+            "original_filename": getattr(source, "original_filename", None) or record.get("original_filename"),
+            "original_content_type": getattr(source, "original_content_type", None) or record.get("original_content_type"),
+            "original_size_bytes": getattr(source, "original_size_bytes", None) or record.get("original_size_bytes"),
+            "persisted_file_hash": getattr(source, "persisted_file_hash", None) or record.get("persisted_file_hash") or source.file_hash,
+            "text_retrieval_available": None,
             "metadata_origin": source.metadata_origin if source.metadata_origin != "Not Available" else "Filename Derived",
         })
         registry["documents"][source.document_id] = record
@@ -246,6 +281,8 @@ class SourceManagerService:
     @staticmethod
     def classify_document_content(title: str | None, text: str) -> tuple[str, float, str]:
         evidence = f"{title or ''}\n{text}".casefold()
+        if re.search(r"\bzoning\s+map\b", evidence) or re.search(r"\bofficial\s+zoning\s+map\b", evidence):
+            return "zoning_map", 0.95, "Title and Content"
         amendment_markers = sum(bool(re.search(pattern, evidence)) for pattern in (
             r"\bamend(?:s|ed|ing|ment)\b", r"\bordinance\s+(?:no\.?\s*)?\d+", r"\bsupplementing\b", r"\bsections?\s+.+\bis hereby amended\b"
         ))
@@ -326,7 +363,41 @@ class SourceManagerService:
         manifest = {"source_id": document_id, "filename": safe_name, "content_type": mime_by_extension[extension], "content_hash": digest, "size_bytes": len(data), "uploaded_at": _now().isoformat()}
         manifest_path = target.parent / "manifest.json"
         manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        object_path = source_object_path(document_id, "original", safe_name)
+        try:
+            self.repository.storage_backend.write_bytes(object_path, data, mime_by_extension[extension], overwrite=True)
+            persisted = self.repository.storage_backend.read_bytes(object_path)
+            if (not self.repository.storage_backend.exists(object_path) or not persisted
+                    or len(persisted) != len(data) or sha256(persisted).hexdigest() != digest):
+                raise SourceManagerError("The uploaded file could not be verified in persistent storage.", code="PERSISTENT_STORAGE_VERIFY_FAILED")
+        except Exception:
+            # Preserve the backend exception type for operational diagnosis; the
+            # public UI still converts it to a safe error reference.
+            raise
         return relative.as_posix(), digest
+
+    @staticmethod
+    def _content_type_for_filename(filename: str) -> str:
+        return {".pdf": "application/pdf", ".html": "text/html", ".htm": "text/html", ".txt": "text/plain",
+                ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}.get(Path(filename).suffix.casefold(), "application/octet-stream")
+
+    def _persisted_source_bytes(self, document_id: str, record: dict[str, Any]) -> tuple[bytes, str]:
+        object_path = record.get("storage_object_path")
+        if not object_path:
+            filename = record.get("original_filename")
+            if filename:
+                object_path = source_object_path(document_id, "original", filename)
+        if not object_path:
+            raise SourceManagerError("The Draft has no persisted original file.", code="PERSISTED_ORIGINAL_MISSING")
+        try:
+            data = self.repository.storage_backend.read_bytes(object_path)
+        except Exception as exc:
+            raise SourceManagerError("The persisted original file could not be read.", code="PERSISTENT_STORAGE_READ_FAILED") from exc
+        digest = sha256(data).hexdigest() if data else ""
+        expected = record.get("persisted_file_hash") or record.get("file_hash") or record.get("current_content_hash")
+        if not data or (expected and digest != expected):
+            raise SourceManagerError("The persisted original file failed integrity verification.", code="PERSISTENT_STORAGE_VERIFY_FAILED")
+        return data, str(object_path)
 
     def create_url_draft_fingerprint(self, url: str) -> str:
         validate_remote_url(url)
@@ -666,26 +737,80 @@ class SourceManagerService:
         return f"sha256:{digest}" if digest else f"source:{source_id}"
 
     def process(self, document_id: str, *, user: str, role=SourceManagerRole.SOURCE_MANAGER):
-        self._require_owner_or_manager(self._record(self.repository.load(), document_id), user, role)
-        self.transition(document_id, SourceStatus.PROCESSING, user=user, role=role)
-        registry = self.repository.load()
-        record = self._record(registry, document_id)
+        processing_stage = "load_draft"
+        operation = "process_source"
+        source_type = "unknown"
+        source_url = None
+        processing_failed = False
+        record: dict[str, Any] | None = None
+        registry: dict[str, Any] | None = None
+
+        def stage_started(stage: str) -> None:
+            nonlocal processing_stage
+            processing_stage = stage
+            log_source_manager_stage(operation=operation, processing_stage=stage, status="started",
+                                     draft_id=document_id, source_type=source_type, source_url=source_url)
+
+        def stage_succeeded(stage: str) -> None:
+            log_source_manager_stage(operation=operation, processing_stage=stage, status="succeeded",
+                                     draft_id=document_id, source_type=source_type, source_url=source_url)
+
         try:
+            stage_started("load_draft")
+            registry = self.repository.load()
+            record = self._record(registry, document_id)
+            source_url = str(record.get("document_url") or "") or None
+            source_type = "website_url" if source_url else "uploaded_file"
+            operation = "process_url_source" if source_url else "process_uploaded_source"
+            self._require_owner_or_manager(record, user, role)
+            stage_succeeded("load_draft")
+
+            stage_started("validate_url")
+            if source_url:
+                validate_remote_url(source_url)
+            stage_succeeded("validate_url")
+
+            self.transition(document_id, SourceStatus.PROCESSING, user=user, role=role)
+            registry = self.repository.load()
+            record = self._record(registry, document_id)
             if record.get("document_url") and not record.get("local_path"):
+                stage_started("remote_fetch")
                 remote = self.fetch_public_source_url(document_id)
+                stage_succeeded("remote_fetch")
+                stage_started("resolve_remote_content_type")
                 extension = {"PDF": "pdf", "HTML": "html", "Plain Text": "txt", "DOCX": "docx"}[remote["content_type"]]
                 mime = {"PDF": "application/pdf", "HTML": "text/html", "Plain Text": "text/plain", "DOCX": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}[remote["content_type"]]
+                stage_succeeded("resolve_remote_content_type")
+                stage_started("persist_original")
                 relative, digest = self.save_uploaded_file(document_id, f"remote_source.{extension}", remote["data"], content_type=mime)
+                remote_name = Path(relative).name
                 record.update({"local_path": relative, "stored_file_path": relative, "file_hash": digest,
                                "content_hash": digest, "current_content_hash": digest,
+                               "storage_object_path": source_object_path(document_id, "original", remote_name),
+                               "original_filename": remote_name, "original_content_type": mime,
+                               "original_size_bytes": len(remote["data"]), "persisted_file_hash": digest,
                                "detected_remote_content_type": remote["content_type"], "final_source_url": remote["final_url"],
                                "canonical_url": remote["final_url"], "website_fetched_at": _now().isoformat()})
-            if record.get("local_path"):
+                stage_succeeded("persist_original")
+            if record.get("storage_object_path") or record.get("original_filename"):
+                stage_started("persist_original")
                 project_root = self.repository.path.parent.parent.resolve()
-                path = project_root / record["local_path"]
-                data = path.read_bytes()
+                data, object_path = self._persisted_source_bytes(document_id, record)
+                stage_succeeded("persist_original")
+                filename = record.get("original_filename") or Path(object_path).name
+                path = project_root / "storage" / "source_manager" / "artifacts" / document_id / "original" / filename
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
+                record.update({"storage_object_path": object_path, "original_filename": filename})
+                existing_value = record.get("local_path") or record.get("stored_file_path")
+                existing_path = project_root / existing_value if existing_value else None
+                if not existing_path or not existing_path.is_file():
+                    relative_cache = path.relative_to(project_root).as_posix()
+                    record.update({"local_path": relative_cache, "stored_file_path": relative_cache})
                 if path.suffix.casefold() != ".pdf":
+                    stage_started("extract_content")
                     return self._process_non_pdf(registry, record, path, data, document_id=document_id, user=user, role=role)
+                stage_started("extract_content")
                 quality = detect_pdf_text_layer_quality(data)
                 artifact_dir = project_root / "storage" / "source_manager" / "artifacts" / document_id
                 artifact_dir.mkdir(parents=True, exist_ok=True)
@@ -699,6 +824,32 @@ class SourceManagerService:
                 page_count = int(extracted.get("page_count") or 0)
                 if page_count < 1:
                     raise SourceManagerError("The uploaded file contains no readable pages.")
+                stage_succeeded("extract_content")
+                stage_started("classify_document")
+                extracted_text = "\n".join(str(item.get("text") or " ".join(str(part.get("text") or "") for part in item.get("items", []))) for item in extracted.get("pages", []))
+                inferred_type, confidence, origin = self.classify_document_content(record.get("document_title"), extracted_text)
+                stage_succeeded("classify_document")
+                if inferred_type in MAP_DOCUMENT_TYPES:
+                    record.update({"page_count": page_count, "ocr_required": False, "file_hash": sha256(data).hexdigest(),
+                                   "parser_version": "source-map-ingestion-v1", "extraction_status": CheckStatus.PASSED.value,
+                                   "candidate_rules": [], "document_type": inferred_type, "classification_status": "Processed",
+                                   "text_retrieval_available": False, "indexed_chunk_count": 0,
+                                   "metadata_candidates": {"document_type": {"value": inferred_type, "origin": origin, "confidence": confidence,
+                                       "source_page_or_section": "PDF metadata", "verification_status": "Automatically Inferred"}},
+                                   "processing_result": {"extracted_path": extracted_path.relative_to(project_root).as_posix(), "chunks_path": None,
+                                       "pages_processed": page_count, "ocr_status": "not_requested_for_map", "candidate_rules_found": 0,
+                                       "indexed_chunk_count": 0, "warnings": []}})
+                    record["activation_status"] = SourceStatus.READY_FOR_TESTING.value
+                    record["status"] = "ready_for_testing"
+                    record["ingestion_status"] = record["processing_status"] = "processed_ready_for_testing"
+                    self._audit(registry, document_id, user, role, "processing_completed", SourceStatus.PROCESSING, SourceStatus.READY_FOR_TESTING, "success")
+                    record["updated_at"] = _now().isoformat()
+                    stage_started("validate_source")
+                    stage_succeeded("validate_source")
+                    stage_started("update_draft_status")
+                    self.repository.save(registry)
+                    stage_succeeded("update_draft_status")
+                    return deepcopy(record)
                 ocr_warnings: list[str] = []
                 if quality is PdfTextLayerQuality.IMAGE_ONLY:
                     from src.ocr_provider import OcrSettings, provider_from_settings, run_ocr_pipeline
@@ -716,12 +867,14 @@ class SourceManagerService:
                                 "font_size": 10, "is_bold": False, "extraction_method": "ocr",
                             })
                     if ocr_warnings:
-                        raise SourceManagerError("This PDF appears to be scanned, but OCR could not complete.")
+                        raise SourceManagerError("The PDF appears to be image-based and requires OCR or manual review.", code="IMAGE_OR_SCANNED_PDF")
                     extracted_path.write_text(json.dumps(extracted, ensure_ascii=False, indent=2), encoding="utf-8")
+                stage_started("build_chunks")
                 chunks_path = artifact_dir / "chunks" / f"{document_id}.jsonl"
                 chunks = chunk_extracted_document(extracted_path, output_path=chunks_path)
                 if not chunks:
                     raise SourceManagerError("The uploaded file contains no reviewable regulatory text.")
+                stage_succeeded("build_chunks")
                 candidates = self._extract_candidates(document_id, record, chunks)
                 full_text = "\n".join(str(item.get("text") or "") for item in chunks)
                 inferred_type, confidence, origin = self.classify_document_content(record.get("document_title"), full_text)
@@ -729,6 +882,7 @@ class SourceManagerService:
                                "file_hash": sha256(data).hexdigest(), "content_hash": sha256("\n".join(item.get("text", "") for item in chunks).encode()).hexdigest(),
                                "parser_version": "source-ingestion-v1", "extraction_status": CheckStatus.PASSED.value,
                                "candidate_rules": candidates,
+                               "text_retrieval_available": True, "indexed_chunk_count": len(chunks),
                                "document_type": inferred_type, "classification_status": "Processed",
                                "metadata_candidates": {"document_type": {"value": inferred_type, "origin": origin, "confidence": confidence,
                                    "source_page_or_section": "PDF page 1", "verification_status": "Automatically Inferred" if inferred_type != "unclassified" else "Not Available"}},
@@ -736,20 +890,37 @@ class SourceManagerService:
             else:
                 raise SourceManagerError("The source has no uploaded file or website URL.")
             previous = SourceStatus.PROCESSING
+            stage_started("validate_source")
+            stage_succeeded("validate_source")
+            stage_started("update_draft_status")
             record["activation_status"] = SourceStatus.READY_FOR_TESTING.value
             record["status"] = "ready_for_testing"
             record["ingestion_status"] = "processed_ready_for_testing"
             record["processing_status"] = "processed_ready_for_testing"
             self._audit(registry, document_id, user, role, "processing_completed", previous, SourceStatus.READY_FOR_TESTING, "success")
         except Exception as exc:
-            record["activation_status"] = SourceStatus.FAILED.value
-            record["status"] = "failed"
-            record["processing_status"] = "failed"
+            processing_failed = True
+            reference = record_operation_error(exc, operation=operation, stage=processing_stage, source_id=document_id,
+                                               actor=user, content_hash=(record or {}).get("current_content_hash"),
+                                               source_type=source_type, source_url=source_url)
+            if record is None or registry is None:
+                raise
+            needs_review = getattr(exc, "code", None) == "IMAGE_OR_SCANNED_PDF"
+            target_status = SourceStatus.NEEDS_REVIEW if needs_review else SourceStatus.FAILED
+            record["activation_status"] = target_status.value
+            record["status"] = "needs_review" if needs_review else "failed"
+            record["processing_status"] = record["status"]
             record["extraction_status"] = CheckStatus.FAILED.value
-            record["processing_result"] = {"error": str(exc), "error_reference": uuid4().hex[:12]}
-            self._audit(registry, document_id, user, role, "processing_failed", SourceStatus.PROCESSING, SourceStatus.FAILED, "failed", reason=str(exc))
+            history = list(record.get("processing_error_history") or [])
+            history.append({"error_reference": reference, "error_code": getattr(exc, "code", "PROCESSING_FAILED"), "timestamp": _now().isoformat()})
+            record["processing_error_history"] = history
+            record["processing_result"] = {"error": getattr(exc, "public_message", "Processing failed."), "error_reference": reference,
+                                           "error_code": getattr(exc, "code", "PROCESSING_FAILED"), "retryable": True}
+            self._audit(registry, document_id, user, role, "processing_failed", SourceStatus.PROCESSING, target_status, "failed", reason=getattr(exc, "public_message", "Processing failed."))
         record["updated_at"] = _now().isoformat()
         self.repository.save(registry)
+        if processing_stage == "update_draft_status" and not processing_failed:
+            stage_succeeded("update_draft_status")
         return deepcopy(record)
 
     def _process_non_pdf(self, registry: dict[str, Any], record: dict[str, Any], path: Path, data: bytes, *, document_id: str, user: str, role) -> dict[str, Any]:
@@ -850,7 +1021,8 @@ class SourceManagerService:
     def run_automatic_pipeline(self, document_id: str, *, user: str, role=SourceManagerRole.SOURCE_MANAGER) -> dict[str, Any]:
         settings = get_settings()
         result = self.process(document_id, user=user, role=role) if settings.source_manager_auto_process else self._record(self.repository.load(), document_id)
-        if result.get("activation_status") != SourceStatus.READY_FOR_TESTING.value or not settings.source_manager_auto_test:
+        if (result.get("activation_status") != SourceStatus.READY_FOR_TESTING.value
+                or result.get("text_retrieval_available") is False or not settings.source_manager_auto_test):
             return result
         tested = self.test_candidate_source(document_id, user=user, role=role)
         if tested["activation_eligible"] and settings.source_manager_auto_activate_on_pass:
