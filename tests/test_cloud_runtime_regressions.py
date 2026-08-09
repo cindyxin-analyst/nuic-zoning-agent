@@ -60,6 +60,69 @@ def test_cloud_failure_uses_canonical_fallback_without_second_fatal_resolution(m
     assert context.runtime_source == "bundled_fallback"
 
 
+def test_bootstrap_initialize_failure_is_non_reentrant_and_uses_canonical_fallback(monkeypatch):
+    from src import runtime_environment
+    from src.storage_backend import StorageConfig
+
+    class FailingBackend:
+        mode = "supabase"
+        initialize_calls = 0
+
+        def initialize(self):
+            self.initialize_calls += 1
+            raise RecursionError("simulated response-header recursion")
+
+    backend = FailingBackend()
+    config = StorageConfig(mode="supabase", supabase_url="https://example.supabase.co",
+                           supabase_secret_key="secret", bucket="private")
+    runtime_environment.clear_runtime_project_root_cache()
+    monkeypatch.setattr(runtime_environment.StorageConfig, "from_sources", lambda: config)
+    monkeypatch.setattr(runtime_environment, "create_storage_backend", lambda _config: backend)
+    status = runtime_environment.bootstrap_runtime_nonfatal()
+
+    assert backend.initialize_calls == 1
+    assert status.cloud_runtime_healthy is False
+    assert status.analysis_fallback_ready is True
+    assert status.runtime_root is not None
+    runtime_environment.clear_runtime_project_root_cache()
+
+
+def test_failure_logging_does_not_resolve_runtime_or_initialize_storage(monkeypatch, tmp_path):
+    from src.source_manager import errors
+
+    calls = []
+    monkeypatch.setattr(errors, "operation_error_path", lambda: tmp_path / "operation-errors.jsonl")
+    monkeypatch.setattr(
+        "src.runtime_environment.runtime_project_root",
+        lambda: calls.append("runtime") or (_ for _ in ()).throw(AssertionError("must not bootstrap")),
+    )
+    errors.record_operation_error(RuntimeError("bootstrap failure"), operation="bootstrap_runtime_nonfatal")
+    assert calls == []
+
+
+def test_same_missing_runtime_is_not_repaired_again_during_cooldown(tmp_path, monkeypatch):
+    from src import runtime_environment
+
+    backend = MemorySupabase()
+    root = tmp_path / "published"
+    _publish_valid_runtime(backend, root)
+    manifest = json.loads(backend.objects["runtime/manifest.json"])
+    missing = next(item for item in manifest["files"] if item["path"].endswith("zoning_chunks.sqlite3"))
+    backend.objects.pop(missing["object_path"])
+    attempts = []
+    monkeypatch.setenv("NUIC_RUNTIME_REPAIR_COOLDOWN_SECONDS", "300")
+    monkeypatch.setattr(runtime_environment, "_repair_missing_production_index", lambda *_a: attempts.append(1) or (_ for _ in ()).throw(RuntimeError("repair failed")))
+    config = backend.config
+    config = type(config)(mode=config.mode, supabase_url=config.supabase_url, supabase_secret_key=config.supabase_secret_key,
+                          bucket=config.bucket, cache_dir=tmp_path / "cache")
+    runtime_environment._REPAIR_FAILURES.clear()
+    with pytest.raises(RuntimeBootstrapError):
+        runtime_environment.prepare_cloud_runtime(backend, config)
+    with pytest.raises(RuntimeBootstrapError, match="cooldown"):
+        runtime_environment.prepare_cloud_runtime(backend, config)
+    assert attempts == [1]
+
+
 def test_trusted_private_viewer_receives_full_operator_role(monkeypatch):
     monkeypatch.setenv("NUIC_ENVIRONMENT", "production")
     monkeypatch.setenv("NUIC_AUTH_MODE", "disabled")

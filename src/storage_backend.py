@@ -18,6 +18,9 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import tempfile
+import threading
+import time
+import logging
 from typing import Any, Protocol
 from urllib.parse import quote
 from uuid import NAMESPACE_URL, uuid4, uuid5
@@ -45,6 +48,19 @@ class StorageBackendError(RuntimeError):
 
 class OperationLockBusy(StorageBackendError):
     """A live distributed operation owns the requested lock."""
+
+
+class StorageBackendConsistencyError(StorageBackendError):
+    """Supabase returned a transiently inconsistent durable-lock view."""
+
+
+class StorageBackendTemporarilyUnavailable(StorageBackendError):
+    """A transient transport failure should be retried only after cooldown."""
+
+
+_SUPABASE_INITIALIZATION: dict[tuple[str, str], tuple[str, float]] = {}
+_SUPABASE_INITIALIZATION_LOCK = threading.Lock()
+LOGGER = logging.getLogger("nuic.storage")
 
 
 def normalize_runtime_manifest(manifest: dict[str, Any] | None) -> dict[str, Any]:
@@ -307,7 +323,26 @@ class SupabaseStorageBackend:
         return f"{self.config.supabase_url}/storage/v1/object/{quote(self.config.bucket, safe='')}/{encoded}"
 
     def initialize(self) -> None:
-        self._request("GET", f"{self.config.supabase_url}/storage/v1/bucket/{quote(self.config.bucket, safe='')}")
+        key = (self.config.supabase_url, self.config.bucket)
+        cooldown = max(1, int(os.getenv("NUIC_SUPABASE_INITIALIZE_COOLDOWN_SECONDS", "45")))
+        with _SUPABASE_INITIALIZATION_LOCK:
+            state = _SUPABASE_INITIALIZATION.get(key)
+            if state and state[0] == "READY":
+                return
+            if state and state[0] == "TEMPORARILY_UNAVAILABLE" and time.monotonic() - state[1] < cooldown:
+                raise StorageBackendTemporarilyUnavailable("Supabase initialization is temporarily unavailable.")
+        try:
+            self._request("GET", f"{self.config.supabase_url}/storage/v1/bucket/{quote(self.config.bucket, safe='')}")
+        except StorageBackendError as exc:
+            cause = exc.__cause__
+            if isinstance(cause, (requests.exceptions.ConnectTimeout, requests.exceptions.ReadTimeout,
+                                  requests.exceptions.ConnectionError, RecursionError)):
+                with _SUPABASE_INITIALIZATION_LOCK:
+                    _SUPABASE_INITIALIZATION[key] = ("TEMPORARILY_UNAVAILABLE", time.monotonic())
+                raise StorageBackendTemporarilyUnavailable("Supabase initialization is temporarily unavailable.") from exc
+            raise
+        with _SUPABASE_INITIALIZATION_LOCK:
+            _SUPABASE_INITIALIZATION[key] = ("READY", time.monotonic())
 
     def list_sources(self) -> list[dict[str, Any]]:
         response = self._request("GET", f"{self.config.supabase_url}/rest/v1/sources?select=*&order=updated_at.asc")
@@ -532,16 +567,25 @@ class SupabaseStorageBackend:
                    "expires_at": (now + timedelta(minutes=10)).isoformat()}
         response = request("POST", endpoint, json=payload, headers={"Content-Type": "application/json"})
         if getattr(response, "status_code", 200) == 409:
-            existing = request("GET", f"{endpoint}?lock_key=eq.{quote(lock_key, safe='')}&select=lock_key,owner_id,expires_at&limit=1")
+            lookup_url = f"{endpoint}?lock_key=eq.{quote(lock_key, safe='')}&select=lock_key,owner_id,expires_at&limit=2"
+            existing = request("GET", lookup_url)
             if getattr(existing, "status_code", 200) >= 300:
                 raise StorageBackendError("Supabase operation-lock lookup failed.")
             rows = existing.json() or []
             if not rows:
-                raise StorageBackendError("Supabase operation-lock conflict had no lock record.")
+                time.sleep(0.2)
+                existing = request("GET", lookup_url)
+                if getattr(existing, "status_code", 200) >= 300:
+                    raise StorageBackendConsistencyError("Supabase operation-lock lookup failed after conflict.")
+                rows = existing.json() or []
+                if not rows:
+                    raise StorageBackendConsistencyError("Supabase operation-lock conflict had no lock record after bounded re-read.")
+            if len(rows) != 1:
+                raise StorageBackendConsistencyError("Supabase operation-lock lookup returned an ambiguous lock state.")
             expires_at = datetime.fromisoformat(str(rows[0]["expires_at"]).replace("Z", "+00:00"))
             if expires_at > now:
                 raise OperationLockBusy("A durable storage operation is already in progress.")
-            removed = request("DELETE", f"{endpoint}?lock_key=eq.{quote(lock_key, safe='')}&expires_at=lte.{quote(now.isoformat(), safe='')}")
+            removed = request("DELETE", f"{endpoint}?lock_key=eq.{quote(lock_key, safe='')}&owner_id=eq.{quote(str(rows[0]['owner_id']), safe='')}&expires_at=lte.{quote(now.isoformat(), safe='')}")
             if getattr(removed, "status_code", 200) >= 300:
                 raise StorageBackendError("Supabase expired operation-lock recovery failed.")
             response = request("POST", endpoint, json=payload, headers={"Content-Type": "application/json"})
@@ -600,10 +644,19 @@ def _validate_candidate_runtime(root: Path) -> None:
             row_count = int(connection.execute("SELECT COUNT(*) FROM zoning_chunks").fetchone()[0])
             if row_count < 1:
                 raise StorageBackendError("Candidate runtime production index is empty.")
-            required = set(production.get("document_ids") or [])
+            required = set(str(item) for item in (production.get("document_ids") or []))
+            present = {str(row[0]) for row in connection.execute("SELECT DISTINCT document_id FROM zoning_chunks")}
+            counts = {str(row[0]): int(row[1]) for row in connection.execute(
+                "SELECT document_id, COUNT(*) FROM zoning_chunks GROUP BY document_id"
+            )}
+            missing = sorted(required - present)
+            LOGGER.info(
+                "candidate_runtime_validation candidate_path=%s quick_check=%s candidate_row_count=%d "
+                "required_document_ids=%s present_document_ids=%s missing_document_ids=%s document_id_counts=%s",
+                index_path, quick_check[0], row_count, sorted(required), sorted(present), missing, counts,
+            )
             if required:
-                present = {str(row[0]) for row in connection.execute("SELECT DISTINCT document_id FROM zoning_chunks")}
-                if not required.issubset(present):
+                if missing:
                     raise StorageBackendError("Candidate runtime production index is missing required documents.")
     except StorageBackendError:
         raise

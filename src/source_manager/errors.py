@@ -17,15 +17,14 @@ LOGGER.setLevel(logging.INFO)
 
 
 def operation_error_path() -> Path:
-    try:
-        from src.storage_backend import StorageConfig
-        config = StorageConfig.from_sources()
-        if config.mode == "supabase":
-            from src.runtime_environment import runtime_project_root
-            return runtime_project_root() / "storage/source_manager/operation_errors.jsonl"
-    except Exception:
-        return Path(tempfile.gettempdir()) / "nuic-agent" / "diagnostics" / "operation_errors.jsonl"
-    return ERROR_LOG_PATH
+    """Return a diagnostics sink without resolving storage or a runtime.
+
+    This path is used while recording bootstrap failures.  Consulting the
+    runtime here used to re-enter ``bootstrap_runtime_nonfatal`` through
+    ``runtime_project_root`` and could turn a transient cloud error into a
+    RecursionError.
+    """
+    return Path(tempfile.gettempdir()) / "nuic-agent" / "diagnostics" / "operation_errors.jsonl"
 
 
 def _redact(value: str) -> str:
