@@ -25,6 +25,20 @@ STATUS_ACTIONS = {
     "Failed": "Retry Processing",
 }
 
+PUBLIC_SUBMISSION_STATUS_LABELS = {
+    "uploaded": "Uploaded",
+    "draft": "Uploaded",
+    "processing": "Processing",
+    "processed": "Processing Complete",
+    "processed_ready_for_testing": "Processing Complete",
+    "ready for testing": "Processing Complete",
+    "needs_review": "Needs Review",
+    "needs review": "Needs Review",
+    "awaiting_runtime_publication": "Awaiting Activation",
+    "active": "Active",
+    "failed": "Processing Issue",
+}
+
 
 def _safe(operation, *, operation_type="source_manager_operation", stage="unknown", source_id=None, runtime_version=None, content_hash=None):
     try:
@@ -130,12 +144,6 @@ def render_source_manager_page() -> None:
                     and Path(diagnostics["active_index_path"]).is_file()
                 ),
             })
-    if not runtime_status.production_publication_ready:
-        suffix = f" Error reference: {runtime_status.safe_error_reference}." if runtime_status.safe_error_reference else ""
-        st.warning(
-            "The production source runtime is temporarily being restored. "
-            "New submissions can be saved and processed, but activation may be delayed." + suffix
-        )
     if not runtime_status.source_submission_ready:
         suffix = f" Error reference: {runtime_status.safe_error_reference}." if runtime_status.safe_error_reference else ""
         st.warning("Source submission is temporarily unavailable. Property Analysis remains available." + suffix)
@@ -275,30 +283,24 @@ def _render_upload_result(service, identity, result):
         st.write(f"Used by Agent: {'Yes' if result.get('available_to_agent') else 'No'}")
         return
     st.success("Source uploaded successfully.")
-    st.info("Automatic processing started...")
     try:
-        processed = service.run_public_submission_pipeline(result["document_id"])
+        service.run_public_submission_pipeline(result["document_id"])
     except Exception as exc:
-        _, reference = human_friendly_error(exc)
-        st.error("Automatic processing could not be completed. The uploaded source has been preserved. " f"Error reference: {reference}")
-    else:
-        if processed.get("processing_status") == "awaiting_runtime_publication":
-            st.info("Processing completed. Activation is temporarily delayed.")
-            st.write("Status: Awaiting Runtime Publication")
-            return
-        if processed.get("activation_status") in {"Failed", "Needs Review"}:
-            failure = processed.get("processing_result") or {}
-            if failure.get("error_code") == "IMAGE_OR_SCANNED_PDF":
-                st.warning("The PDF appears to be image-based and requires OCR or manual review.")
-            st.error("Automatic processing could not be completed. The uploaded source has been preserved. "
-                     f"Error reference: {failure.get('error_reference', 'unavailable')}")
-            return
-        st.write(f"Detected content: {processed.get('detected_remote_content_type') or ('PDF' if str(processed.get('local_path', '')).casefold().endswith('.pdf') else 'Uploaded document')}")
-        st.write(f"Automatic processing: {processed.get('ingestion_status')}")
-        st.write(f"Automated test status: {processed.get('automated_test_status')}")
-        st.write(f"Status: {processed.get('activation_status')}")
-        st.write(f"Activation mode: {processed.get('activation_mode')}")
-        st.write(f"Used by Agent: {'Yes' if processed.get('available_to_agent') else 'Pending Runtime Refresh'}")
+        # Persistence has succeeded.  Keep the processing failure in the
+        # diagnostic stream and submission record without replacing this
+        # public upload confirmation.
+        human_friendly_error(
+            exc, operation="automatic_source_processing", stage="run_public_submission_pipeline",
+            source_id=result["document_id"],
+        )
+
+
+def _public_submission_status_label(status: dict) -> str:
+    for value in (status.get("processing_status"), status.get("activation_status")):
+        normalized = str(value or "").casefold()
+        if normalized in PUBLIC_SUBMISSION_STATUS_LABELS:
+            return PUBLIC_SUBMISSION_STATUS_LABELS[normalized]
+    return "Processing"
 
 
 def _add_source(service, identity, *, submission_ready: bool = True):
@@ -358,7 +360,9 @@ def _submission_status(service, *, retry_enabled: bool = True):
                    operation_type="view_submission_status", stage="token_authorization", source_id=selected)
     if not status:
         return
-    st.json(status)
+    if status.get("document_title"):
+        st.write(status["document_title"])
+    st.write(f"Status: {_public_submission_status_label(status)}")
     if retry_enabled and status["activation_status"] in {"Draft", "Needs Review", "Failed"}:
         if st.button("Retry Processing", key="public_retry_processing"):
             retried = _safe(lambda: service.retry_public_submission(selected, tokens[selected]),

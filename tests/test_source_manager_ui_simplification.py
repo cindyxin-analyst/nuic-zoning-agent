@@ -6,9 +6,39 @@ from pathlib import Path
 def test_upload_success_copy_is_short_and_does_not_expose_draft_internals():
     page = Path("src/ui/pages/source_manager.py").read_text(encoding="utf-8")
     assert 'st.success("Source uploaded successfully.")' in page
-    assert "Draft source created successfully." not in page
-    assert "The source is saved but is not available to the Agent." not in page
-    assert "Processing completed. Activation is temporarily delayed." in page
+    for removed in (
+        "The production source runtime is temporarily being restored.",
+        "New submissions can be saved and processed, but activation may be delayed.",
+        "Automatic processing started...",
+        "Automatic processing could not be completed.",
+        "The uploaded source has been preserved.",
+        "Processing completed. Activation is temporarily delayed.",
+        "Draft source created successfully.",
+        "The source is saved but is not available to the Agent.",
+    ):
+        assert removed not in page
+
+
+def test_upload_processing_failure_keeps_public_success_copy(monkeypatch):
+    from src.ui.pages import source_manager as page
+
+    shown = []
+    monkeypatch.setattr(page.st, "success", shown.append)
+    monkeypatch.setattr(page, "human_friendly_error", lambda *_a, **_k: ("safe", "reference123"))
+
+    class FailingService:
+        def run_public_submission_pipeline(self, _document_id):
+            raise RuntimeError("processing failed")
+
+    page._render_upload_result(FailingService(), None, {"document_id": "draft-1"})
+    assert shown == ["Source uploaded successfully."]
+
+
+def test_submission_status_uses_public_friendly_labels():
+    from src.ui.pages import source_manager as page
+
+    assert page._public_submission_status_label({"processing_status": "awaiting_runtime_publication"}) == "Awaiting Activation"
+    assert page._public_submission_status_label({"processing_status": "failed"}) == "Processing Issue"
 
 import ast
 from pathlib import Path

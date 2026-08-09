@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 
 import pytest
+import pymupdf
 
 from src.document_resolver import DEFAULT_REGISTRY_PATH
 from src.schemas.source_manager import ManagedRegulatorySource, SourceManagerRole
@@ -52,6 +53,58 @@ def test_remote_fetch_exception_logs_reference_traceback_stage_and_preserves_dra
     assert service.repository.load()["documents"][result["document_id"]]
     assert service.repository.load()["source_manager"]["production_index"] == before
     assert not any("use_container_width" in record.getMessage() for record in caplog.records if record.name == "nuic.source_manager")
+
+
+def test_public_automatic_processing_failure_has_a_persisted_reference(service, monkeypatch, caplog):
+    draft = _url_draft(service)
+    monkeypatch.setattr(
+        service, "fetch_public_source_url",
+        lambda *_a, **_k: (_ for _ in ()).throw(RuntimeError("TLS failed")),
+    )
+    with caplog.at_level(logging.ERROR, logger="nuic.source_manager"):
+        result = service.run_public_submission_pipeline(draft["document_id"])
+
+    reference = result["processing_result"]["error_reference"]
+    assert result["processing_status"] == "failed"
+    assert reference and reference != "unavailable"
+    assert "operation=automatic_source_processing" in caplog.text
+    assert "processing_stage=remote_fetch" in caplog.text
+    assert f"draft_id={draft['document_id']}" in caplog.text
+
+
+def test_automatic_source_test_failure_is_logged_and_persisted(service, monkeypatch, caplog):
+    pdf = pymupdf.open()
+    pdf.new_page().insert_text((72, 72), "Official zoning ordinance. Maximum height is forty feet.")
+    draft = service.create_draft_source(
+        ManagedRegulatorySource(
+            document_id="automatic_test_failure", document_title="Official Zoning Ordinance",
+            uploaded_by="browser-session", uploader_session_id="browser-session",
+        ),
+        filename="ordinance.pdf", data=pdf.tobytes(), content_type="application/pdf",
+        role=SourceManagerRole.PUBLIC_CONTRIBUTOR,
+    )
+    pdf.close()
+    processed = service.process(
+        draft["document_id"], user="system-processor", role=SourceManagerRole.SYSTEM_PROCESSOR,
+    )
+    assert processed["activation_status"] == "Ready for Testing"
+    monkeypatch.setattr(
+        service, "build_test_index",
+        lambda *_a, **_k: (_ for _ in ()).throw(RuntimeError("test index write failed")),
+    )
+
+    with caplog.at_level(logging.ERROR, logger="nuic.source_manager"):
+        result = service.test_candidate_source(
+            draft["document_id"], user="system-processor", role=SourceManagerRole.SYSTEM_PROCESSOR,
+        )
+
+    reference = result["error_reference"]
+    persisted = service.repository.load()["documents"][draft["document_id"]]
+    assert reference and reference != "unavailable"
+    assert persisted["processing_status"] == "failed"
+    assert persisted["processing_result"]["error_reference"] == reference
+    assert "operation=automatic_source_processing" in caplog.text
+    assert "processing_stage=run_source_tests" in caplog.text
 
 
 def test_structured_logger_uses_redacted_exception_with_exc_info(caplog):

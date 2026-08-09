@@ -784,7 +784,10 @@ class SourceManagerService:
 
     def process(self, document_id: str, *, user: str, role=SourceManagerRole.SOURCE_MANAGER):
         processing_stage = "load_draft"
-        operation = "process_source"
+        operation = (
+            "automatic_source_processing"
+            if role is SourceManagerRole.SYSTEM_PROCESSOR else "process_source"
+        )
         source_type = "unknown"
         source_url = None
         processing_failed = False
@@ -807,7 +810,8 @@ class SourceManagerService:
             record = self._record(registry, document_id)
             source_url = str(record.get("document_url") or "") or None
             source_type = "website_url" if source_url else "uploaded_file"
-            operation = "process_url_source" if source_url else "process_uploaded_source"
+            if role is not SourceManagerRole.SYSTEM_PROCESSOR:
+                operation = "process_url_source" if source_url else "process_uploaded_source"
             self._require_owner_or_manager(record, user, role)
             stage_succeeded("load_draft")
 
@@ -1055,11 +1059,33 @@ class SourceManagerService:
                 result["tests_run"].append("test_index_write")
                 result["tests_failed"].append("test_index_write")
                 result["warnings"].append(type(exc).__name__)
+                if role is SourceManagerRole.SYSTEM_PROCESSOR:
+                    result["error_reference"] = record_operation_error(
+                        exc, operation="automatic_source_processing", stage="run_source_tests",
+                        source_id=document_id, actor=user,
+                        content_hash=record.get("current_content_hash"),
+                        source_type="website_url" if record.get("document_url") else "uploaded_file",
+                        source_url=record.get("document_url"),
+                    )
         assert self.repository.load()["source_manager"]["production_index"] == production_before
         registry = self.repository.load(); record = self._record(registry, document_id)
         record.update({"automated_test_status": CheckStatus.PASSED.value if result["activation_eligible"] else CheckStatus.FAILED.value,
                        "automated_test_result": result, "test_status": CheckStatus.PASSED.value if result["activation_eligible"] else CheckStatus.FAILED.value,
                        "golden_case_status": CheckStatus.PASSED.value if result["activation_eligible"] else CheckStatus.FAILED.value})
+        if result.get("error_reference"):
+            record.update({
+                "activation_status": SourceStatus.FAILED.value,
+                "status": "failed",
+                "processing_status": "failed",
+                "available_to_agent": False,
+                "processing_result": {
+                    **(record.get("processing_result") or {}),
+                    "error": "Automated source testing failed.",
+                    "error_reference": result["error_reference"],
+                    "error_code": "AUTOMATED_TEST_FAILED",
+                    "retryable": True,
+                },
+            })
         self._audit(registry, document_id, user, role, "automated_tests_completed", _status(record), _status(record), "success" if result["activation_eligible"] else "failed")
         self.repository.save(registry)
         return deepcopy(result)
