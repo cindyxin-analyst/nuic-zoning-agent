@@ -9,6 +9,9 @@ import os
 from pathlib import Path
 import re
 import shutil
+import tempfile
+import time
+from hashlib import sha256
 from uuid import uuid4
 from typing import Any
 
@@ -17,6 +20,7 @@ from src.storage_backend import RUNTIME_MANIFEST, StorageBackend, StorageBackend
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_FALLBACK_DOCUMENT_IDS = {"jersey_city_ldo", "jackson_hill_rdp", "journal_square_2060_rdp"}
+_DEGRADED_BOOTSTRAP: tuple[float, "RuntimeBootstrapStatus"] | None = None
 
 
 @dataclass(frozen=True)
@@ -68,9 +72,43 @@ def _validated_bundled_index(root: Path = PROJECT_ROOT) -> Path | None:
     return index
 
 
-@lru_cache(maxsize=1)
+def ensure_bundled_canonical_runtime() -> tuple[Path, Path] | None:
+    """Build a validated, read-only fallback from committed canonical chunks.
+
+    The SQLite product is intentionally ephemeral: clean deployments receive
+    source JSONL from Git, never a test-generated or workspace-local index.
+    """
+    chunks = PROJECT_ROOT / "storage" / "chunks"
+    registry_source = PROJECT_ROOT / "data" / "zoning_registry.json"
+    chunk_paths = [chunks / f"{document_id}.jsonl" for document_id in sorted(REQUIRED_FALLBACK_DOCUMENT_IDS)]
+    if not registry_source.is_file() or any(not path.is_file() for path in chunk_paths):
+        return None
+    digest = sha256()
+    for path in chunk_paths:
+        digest.update(path.name.encode("utf-8")); digest.update(path.read_bytes())
+    root = Path(tempfile.gettempdir()) / "nuic-bundled-runtime" / digest.hexdigest()[:20]
+    index = root / "storage" / "indexes" / "zoning_chunks.sqlite3"
+    if _validated_bundled_index(root) is None:
+        root.mkdir(parents=True, exist_ok=True)
+        (root / "data").mkdir(parents=True, exist_ok=True)
+        registry = json.loads(registry_source.read_text(encoding="utf-8"))
+        production = registry.setdefault("source_manager", {}).setdefault("production_index", {})
+        production.update({"version": "bundled-canonical", "path": "storage/indexes/zoning_chunks.sqlite3",
+                           "document_ids": sorted(REQUIRED_FALLBACK_DOCUMENT_IDS)})
+        (root / "data" / "zoning_registry.json").write_text(
+            json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        from src.zoning_retrieval import rebuild_index
+        rebuild_index(chunks, index)
+    return (root, index) if _validated_bundled_index(root) else None
+
+
 def bootstrap_runtime_nonfatal() -> RuntimeBootstrapStatus:
+    global _DEGRADED_BOOTSTRAP
     config = StorageConfig.from_sources()
+    cooldown = max(0, int(os.getenv("NUIC_RUNTIME_REPAIR_COOLDOWN_SECONDS", "300")))
+    if _DEGRADED_BOOTSTRAP and time.monotonic() - _DEGRADED_BOOTSTRAP[0] < cooldown:
+        return _DEGRADED_BOOTSTRAP[1]
     if config.mode == "local":
         root = config.local_data_dir.resolve()
         fallback = _validated_bundled_index(root)
@@ -85,7 +123,8 @@ def bootstrap_runtime_nonfatal() -> RuntimeBootstrapStatus:
         root, manifest = prepare_cloud_runtime(backend, config)
         registry = json.loads((root / "data/zoning_registry.json").read_text(encoding="utf-8"))
         relative = registry.get("source_manager", {}).get("production_index", {}).get("path")
-        fallback = _validated_bundled_index()
+        fallback_runtime = ensure_bundled_canonical_runtime()
+        fallback = fallback_runtime[1] if fallback_runtime else None
         return RuntimeBootstrapStatus(
             True, True, True, True, True, True, True,
             fallback is not None, str(fallback) if fallback else None,
@@ -99,17 +138,20 @@ def bootstrap_runtime_nonfatal() -> RuntimeBootstrapStatus:
                                            runtime_version=getattr(exc, "runtime_version", None),
                                            source_type="cloud_runtime", storage_bucket=config.bucket,
                                            object_path=getattr(exc, "object_path", None))
-        fallback = _validated_bundled_index()
+        fallback_runtime = ensure_bundled_canonical_runtime()
+        fallback = fallback_runtime[1] if fallback_runtime else None
         # A broken production index is not evidence that the source registry
         # or object store is unavailable.  Keep those capabilities independent
         # so drafts can be persisted and processed while publication waits.
-        return RuntimeBootstrapStatus(
+        status = RuntimeBootstrapStatus(
             False, fallback is not None, True, True, True, True, False,
             fallback is not None, str(fallback) if fallback else None,
             getattr(exc, "runtime_version", None), None,
             True, False, reference, "Cloud source updates are temporarily unavailable.",
-            PROJECT_ROOT if fallback else None,
+            fallback_runtime[0] if fallback_runtime else None,
         )
+        _DEGRADED_BOOTSTRAP = (time.monotonic(), status)
+        return status
 
 
 class RuntimeBootstrapError(StorageBackendError):
@@ -186,6 +228,11 @@ def _repair_missing_production_index(
             registry_path = repair_root / "data/zoning_registry.json"
             registry = json.loads(registry_path.read_text(encoding="utf-8"))
             chunks_root.mkdir(parents=True, exist_ok=True)
+            for document_id in REQUIRED_FALLBACK_DOCUMENT_IDS:
+                canonical = PROJECT_ROOT / "storage" / "chunks" / f"{document_id}.jsonl"
+                if not canonical.is_file():
+                    raise RuntimeBootstrapError("Canonical repair baseline is unavailable.", filename=canonical.name)
+                shutil.copy2(canonical, chunks_root / canonical.name)
             chunk_files = [
                 path for path in repair_root.rglob("*.jsonl")
                 if path.name != "operation_errors.jsonl" and (path.name == "chunks.jsonl" or "chunks" in path.parts)
@@ -255,5 +302,6 @@ def runtime_project_root() -> Path:
 
 
 def clear_runtime_project_root_cache() -> None:
+    global _DEGRADED_BOOTSTRAP
     runtime_project_root.cache_clear()
-    bootstrap_runtime_nonfatal.cache_clear()
+    _DEGRADED_BOOTSTRAP = None

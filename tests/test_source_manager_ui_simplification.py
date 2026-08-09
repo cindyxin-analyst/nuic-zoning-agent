@@ -1,5 +1,15 @@
 from __future__ import annotations
 
+from pathlib import Path
+
+
+def test_upload_success_copy_is_short_and_does_not_expose_draft_internals():
+    page = Path("src/ui/pages/source_manager.py").read_text(encoding="utf-8")
+    assert 'st.success("Source uploaded successfully.")' in page
+    assert "Draft source created successfully." not in page
+    assert "The source is saved but is not available to the Agent." not in page
+    assert "Processing completed. Activation is temporarily delayed." in page
+
 import ast
 from pathlib import Path
 

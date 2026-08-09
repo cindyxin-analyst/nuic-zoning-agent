@@ -43,6 +43,10 @@ class StorageBackendError(RuntimeError):
     """Raised when durable storage could not complete an operation."""
 
 
+class OperationLockBusy(StorageBackendError):
+    """A live distributed operation owns the requested lock."""
+
+
 def normalize_runtime_manifest(manifest: dict[str, Any] | None) -> dict[str, Any]:
     """Normalize legacy runtime manifests without conflating IDs and revisions."""
     raw = dict(manifest or {})
@@ -514,17 +518,48 @@ class SupabaseStorageBackend:
         lock_key = safe_object_path(key).replace("/", "-")
         owner = str(uuid4())
         now = datetime.now(timezone.utc)
-        # Expired owners cannot block a later deploy forever.
-        try:
-            self._request("DELETE", f"{self.config.supabase_url}/rest/v1/operation_locks?lock_key=eq.{quote(lock_key, safe='')}&expires_at=lt.{quote(now.isoformat(), safe='')}")
-            self._request("POST", f"{self.config.supabase_url}/rest/v1/operation_locks", json={"lock_key": lock_key, "owner_id": owner, "acquired_at": now.isoformat(), "expires_at": (now + timedelta(minutes=10)).isoformat()}, headers={"Content-Type": "application/json"})
-        except StorageBackendError as exc:
-            raise StorageBackendError("A durable storage operation is already in progress.") from exc
+        endpoint = f"{self.config.supabase_url}/rest/v1/operation_locks"
+
+        def request(method: str, url: str, **kwargs):
+            headers = dict(self._headers)
+            headers.update(kwargs.pop("headers", {}))
+            try:
+                return self.session.request(method, url, headers=headers, timeout=30, **kwargs)
+            except Exception as exc:
+                raise StorageBackendError(f"Supabase {method} operation failed.") from exc
+
+        payload = {"lock_key": lock_key, "owner_id": owner, "acquired_at": now.isoformat(),
+                   "expires_at": (now + timedelta(minutes=10)).isoformat()}
+        response = request("POST", endpoint, json=payload, headers={"Content-Type": "application/json"})
+        if getattr(response, "status_code", 200) == 409:
+            existing = request("GET", f"{endpoint}?lock_key=eq.{quote(lock_key, safe='')}&select=lock_key,owner_id,expires_at&limit=1")
+            if getattr(existing, "status_code", 200) >= 300:
+                raise StorageBackendError("Supabase operation-lock lookup failed.")
+            rows = existing.json() or []
+            if not rows:
+                raise StorageBackendError("Supabase operation-lock conflict had no lock record.")
+            expires_at = datetime.fromisoformat(str(rows[0]["expires_at"]).replace("Z", "+00:00"))
+            if expires_at > now:
+                raise OperationLockBusy("A durable storage operation is already in progress.")
+            removed = request("DELETE", f"{endpoint}?lock_key=eq.{quote(lock_key, safe='')}&expires_at=lte.{quote(now.isoformat(), safe='')}")
+            if getattr(removed, "status_code", 200) >= 300:
+                raise StorageBackendError("Supabase expired operation-lock recovery failed.")
+            response = request("POST", endpoint, json=payload, headers={"Content-Type": "application/json"})
+            if getattr(response, "status_code", 200) == 409:
+                raise OperationLockBusy("A durable storage operation is already in progress.")
+        if getattr(response, "status_code", 200) >= 300:
+            try:
+                response.raise_for_status()
+            except Exception as exc:
+                raise StorageBackendError("Supabase operation-lock acquisition failed.") from exc
+            raise StorageBackendError("Supabase operation-lock acquisition failed.")
         try:
             yield
         finally:
             try:
-                self._request("DELETE", f"{self.config.supabase_url}/rest/v1/operation_locks?lock_key=eq.{quote(lock_key, safe='')}&owner_id=eq.{quote(owner, safe='')}")
+                released = request("DELETE", f"{endpoint}?lock_key=eq.{quote(lock_key, safe='')}&owner_id=eq.{quote(owner, safe='')}")
+                if getattr(released, "status_code", 200) >= 300:
+                    raise StorageBackendError("Supabase operation-lock release failed.")
             except StorageBackendError:
                 pass
 

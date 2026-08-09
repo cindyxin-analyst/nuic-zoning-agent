@@ -274,20 +274,23 @@ def _render_upload_result(service, identity, result):
         st.write(f"Status: {result.get('activation_status')}")
         st.write(f"Used by Agent: {'Yes' if result.get('available_to_agent') else 'No'}")
         return
-    st.success("Draft source created successfully. The source is saved but is not available to the Agent.")
-    st.write(f"Draft ID: {result['document_id']}")
+    st.success("Source uploaded successfully.")
     st.info("Automatic processing started...")
     try:
         processed = service.run_public_submission_pipeline(result["document_id"])
     except Exception as exc:
         _, reference = human_friendly_error(exc)
-        st.error("Automatic processing could not be completed. The uploaded source and Draft have been preserved. " f"Error reference: {reference}")
+        st.error("Automatic processing could not be completed. The uploaded source has been preserved. " f"Error reference: {reference}")
     else:
+        if processed.get("processing_status") == "awaiting_runtime_publication":
+            st.info("Processing completed. Activation is temporarily delayed.")
+            st.write("Status: Awaiting Runtime Publication")
+            return
         if processed.get("activation_status") in {"Failed", "Needs Review"}:
             failure = processed.get("processing_result") or {}
             if failure.get("error_code") == "IMAGE_OR_SCANNED_PDF":
                 st.warning("The PDF appears to be image-based and requires OCR or manual review.")
-            st.error("Automatic processing could not be completed. The uploaded source and Draft have been preserved. "
+            st.error("Automatic processing could not be completed. The uploaded source has been preserved. "
                      f"Error reference: {failure.get('error_reference', 'unavailable')}")
             return
         st.write(f"Detected content: {processed.get('detected_remote_content_type') or ('PDF' if str(processed.get('local_path', '')).casefold().endswith('.pdf') else 'Uploaded document')}")
@@ -322,7 +325,7 @@ def _add_source(service, identity, *, submission_ready: bool = True):
                 model = ManagedRegulatorySource(document_id=document_id, document_title=name.strip() or None, document_type=None,
                     uploaded_by=identity.user_id, uploader_session_id=identity.user_id)
                 result = _safe(lambda: service.create_draft_source(model, filename=uploaded.name, data=file_bytes, content_type=uploaded.type, role=identity.role),
-                               operation_type="create_draft_source", stage="push_runtime_bundle", source_id=document_id)
+                               operation_type="create_draft_source", stage="persist_draft", source_id=document_id)
     else:
         url = st.text_input("Official website URL", key="sm_url_input")
         name = st.text_input("Document Name", help="Optional for Draft.", key="sm_url_document_name")
@@ -336,7 +339,7 @@ def _add_source(service, identity, *, submission_ready: bool = True):
                 model = ManagedRegulatorySource(document_id=document_id, document_title=name.strip() or None, document_type=None,
                     source_url=url, uploaded_by=identity.user_id, uploader_session_id=identity.user_id)
                 result = _safe(lambda: service.create_draft_source(model, role=identity.role),
-                               operation_type="create_draft_source", stage="push_runtime_bundle", source_id=document_id)
+                               operation_type="create_draft_source", stage="persist_draft", source_id=document_id)
     if result:
         if result.get("submission_token"):
             st.session_state.setdefault("source_submission_tokens", {})[result["document_id"]] = result["submission_token"]

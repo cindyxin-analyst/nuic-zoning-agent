@@ -42,6 +42,24 @@ def test_trusted_private_viewer_defaults_fail_closed(monkeypatch):
     assert resolve_current_user().role is SourceManagerRole.VIEWER
 
 
+def test_cloud_failure_uses_canonical_fallback_without_second_fatal_resolution(monkeypatch):
+    from src import runtime_context
+    from src.runtime_environment import RuntimeBootstrapStatus, ensure_bundled_canonical_runtime
+
+    root, index = ensure_bundled_canonical_runtime()
+    status = RuntimeBootstrapStatus(
+        False, True, True, True, True, True, False, True, str(index),
+        "runtime-fdd434acb4d5", None, True, False, "safe-reference", "restoring", root,
+    )
+    monkeypatch.setattr("src.runtime_environment.bootstrap_runtime_nonfatal", lambda: status)
+    monkeypatch.setattr("src.runtime_environment.runtime_project_root", lambda: (_ for _ in ()).throw(RuntimeBootstrapError("must not run")))
+    context = runtime_context.get_runtime_context()
+    assert context.property_analysis_ready is True
+    assert context.cloud_runtime_ready is False
+    assert context.analysis_fallback_ready is True
+    assert context.runtime_source == "bundled_fallback"
+
+
 def test_trusted_private_viewer_receives_full_operator_role(monkeypatch):
     monkeypatch.setenv("NUIC_ENVIRONMENT", "production")
     monkeypatch.setenv("NUIC_AUTH_MODE", "disabled")

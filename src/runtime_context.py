@@ -6,7 +6,6 @@ from dataclasses import dataclass
 import json
 from pathlib import Path
 
-from src.runtime_environment import runtime_project_root
 from src.storage_backend import StorageConfig
 
 
@@ -23,12 +22,24 @@ class RuntimeContext:
     source_submission_ready: bool = False
     safe_error_reference: str | None = None
     property_analysis_ready: bool = False
+    effective_runtime_root: str | None = None
+    runtime_source: str = "unavailable"
 
 
 def get_runtime_context() -> RuntimeContext:
     from src.runtime_environment import bootstrap_runtime_nonfatal
     status = bootstrap_runtime_nonfatal()
-    root = runtime_project_root()
+    root = status.runtime_root
+    if root is None:
+        return RuntimeContext(
+            storage_mode=StorageConfig.from_sources().mode,
+            runtime_version=None, registry_path="", active_index_path=None,
+            hydrated=False, manifest_valid=False,
+            cloud_runtime_ready=False, analysis_fallback_ready=False,
+            source_submission_ready=status.source_submission_ready,
+            safe_error_reference=status.safe_error_reference,
+            property_analysis_ready=False,
+        )
     registry_path = root / "data" / "zoning_registry.json"
     registry = json.loads(registry_path.read_text(encoding="utf-8"))
     production = registry.get("source_manager", {}).get("production_index", {})
@@ -52,4 +63,6 @@ def get_runtime_context() -> RuntimeContext:
         source_submission_ready=status.source_submission_ready,
         safe_error_reference=status.safe_error_reference,
         property_analysis_ready=status.property_analysis_ready,
+        effective_runtime_root=str(root),
+        runtime_source="cloud" if status.cloud_runtime_ready else "bundled_fallback",
     )

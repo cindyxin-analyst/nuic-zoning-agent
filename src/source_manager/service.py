@@ -1138,7 +1138,23 @@ class SourceManagerService:
                 })
                 self.repository.save(registry)
                 return deepcopy(record)
-            return self.activate_validated_source(document_id, user=processor)
+            try:
+                return self.activate_validated_source(document_id, user=processor)
+            except Exception as exc:
+                reference = record_operation_error(
+                    exc, operation="automatic_source_publication", stage="publish_runtime",
+                    source_id=document_id, actor=processor,
+                )
+                registry = self.repository.load()
+                record = self._record(registry, document_id)
+                record.update({
+                    "processing_status": "awaiting_runtime_publication",
+                    "runtime_availability_status": "Awaiting Runtime Publication",
+                    "available_to_agent": False,
+                    "publication_error_reference": reference,
+                })
+                self.repository.save(registry)
+                return deepcopy(record)
         return deepcopy(self._record(self.repository.load(), document_id))
 
     def retry_public_submission(self, document_id: str, token: str) -> dict[str, Any]:
