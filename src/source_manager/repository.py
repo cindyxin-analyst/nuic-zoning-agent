@@ -12,6 +12,7 @@ from typing import Any
 
 from src.document_resolver import DEFAULT_REGISTRY_PATH, load_registry, validate_registry
 from src.storage_backend import (
+    LocalStorageBackend,
     StorageBackend,
     StorageBackendError,
     StorageConfig,
@@ -28,21 +29,46 @@ class SourceManagerRepository:
         storage_backend: StorageBackend | None = None,
     ):
         requested_path = Path(registry_path)
-        self.storage_backend = storage_backend or create_storage_backend()
+        if storage_backend is not None:
+            self.storage_backend = storage_backend
+        else:
+            # A caller-provided registry (not the production default) denotes
+            # an isolated local runtime.  Keep its objects beside that runtime
+            # rather than leaking test/staging writes into the repository root.
+            config = StorageConfig.from_sources()
+            self.storage_backend = (
+                LocalStorageBackend(requested_path.parent.parent)
+                if config.mode == "local" and requested_path.resolve() != DEFAULT_REGISTRY_PATH.resolve()
+                else create_storage_backend(config)
+            )
         self.storage_backend.initialize()
         self.degraded_mode = False
         self.cloud_initialized = True
         self.bundled_seed_only = False
         self.persisted_source_count = 0
         if self.storage_backend.mode == "supabase" and requested_path.resolve() == DEFAULT_REGISTRY_PATH.resolve():
-            from src.runtime_environment import prepare_cloud_runtime
+            from src.runtime_environment import PROJECT_ROOT, _prepare_writable_runtime_directories, prepare_cloud_runtime
             config = getattr(self.storage_backend, "config", None) or StorageConfig.from_sources()
             if os.environ.get("NUIC_CACHE_DIR"):
                 from dataclasses import replace
                 config = replace(config, cache_dir=Path(os.environ["NUIC_CACHE_DIR"]))
-            runtime_root, manifest = prepare_cloud_runtime(self.storage_backend, config)
-            self.path = runtime_root / "data" / "zoning_registry.json"
-            self.runtime_manifest = manifest
+            try:
+                runtime_root, manifest = prepare_cloud_runtime(self.storage_backend, config)
+                self.path = runtime_root / "data" / "zoning_registry.json"
+                self.runtime_manifest = manifest
+            except Exception:
+                # Registry and object storage remain independent of a damaged
+                # active retrieval bundle.  This isolated cache must never
+                # write an active runtime pointer.
+                runtime_root = config.cache_dir.resolve() / "source-manager-degraded"
+                self.path = runtime_root / "data" / "zoning_registry.json"
+                if not self.path.is_file():
+                    self.path.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(PROJECT_ROOT / "data" / "zoning_registry.json", self.path)
+                _prepare_writable_runtime_directories(runtime_root)
+                self.runtime_manifest = None
+                self.cloud_initialized = False
+                self.degraded_mode = True
             self._merge_persisted_sources()
         else:
             self.path = requested_path
@@ -124,29 +150,31 @@ class SourceManagerRepository:
         return data
 
     def save(self, registry: dict[str, Any]) -> None:
+        """Persist drafts/metadata/artifacts without publishing a runtime."""
         validate_registry(registry)
         self._write_registry(registry)
         if self.storage_backend.mode == "supabase":
-            with self.storage_backend.operation_lock("runtime/publish"):
-                for document_id, raw in registry.get("documents", {}).items():
-                    if raw.get("uploader_session_id") or raw.get("upload_id"):
-                        source = deepcopy(raw)
-                        source.setdefault("document_id", document_id)
-                        with self.storage_backend.operation_lock(f"sources/{document_id}"):
-                            artifacts = self._persist_source_objects(document_id, source, registry)
-                            durable_source = deepcopy(source)
-                            durable_source.pop("local_path", None)
-                            durable_source.pop("stored_file_path", None)
-                            original = next(
-                                (item for item in artifacts if item.get("artifact_type") == "original"),
-                                None,
-                            )
-                            if original:
-                                durable_source["storage_object_path"] = original["object_path"]
-                            self.storage_backend.save_source(durable_source)
-                            for artifact in artifacts:
-                                self.storage_backend.save_artifact(artifact)
-                self.storage_backend.push_runtime_bundle(self.path.parent.parent)
+            for document_id, raw in registry.get("documents", {}).items():
+                if raw.get("uploader_session_id") or raw.get("upload_id"):
+                    source = deepcopy(raw)
+                    source.setdefault("document_id", document_id)
+                    with self.storage_backend.operation_lock(f"sources/{document_id}"):
+                        artifacts = self._persist_source_objects(document_id, source, registry)
+                        durable_source = deepcopy(source)
+                        durable_source.pop("local_path", None)
+                        durable_source.pop("stored_file_path", None)
+                        original = next((item for item in artifacts if item.get("artifact_type") == "original"), None)
+                        if original:
+                            durable_source["storage_object_path"] = original["object_path"]
+                        self.storage_backend.save_source(durable_source)
+                        for artifact in artifacts:
+                            self.storage_backend.save_artifact(artifact)
+
+    def publish_runtime(self, registry: dict[str, Any]) -> None:
+        """Publish only a validated candidate; pointer mutation is explicit."""
+        self.save(registry)
+        with self.storage_backend.operation_lock("runtime/publish"):
+            self.storage_backend.push_runtime_bundle(self.path.parent.parent)
 
     def save_metadata_only(self, registry: dict[str, Any], source_id: str) -> None:
         """Persist one managed row without changing the active runtime manifest."""

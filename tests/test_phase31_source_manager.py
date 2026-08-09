@@ -373,8 +373,10 @@ def test_human_friendly_error_mapping_hides_exception_type():
 def test_navigation_and_required_sections_are_separate():
     app = Path("streamlit_app.py").read_text(encoding="utf-8")
     page = Path("src/ui/pages/source_manager.py").read_text(encoding="utf-8")
-    assert 'title="Property Analysis"' in app and 'title="Source Manager"' in app
-    assert 'default=True' in app and 'url_path="source-manager"' in app
+    assert 'title="Property Analysis"' in app
+    assert 'title="Source Manager"' in app
+    assert "render_source_manager_page" in app
+    assert 'default=True' in app
     assert "Validation Examples" not in app and "Choose an input" not in app
     for label in (
         "Source Library", "Add New Source", "Review Queue", "Verification & Testing",

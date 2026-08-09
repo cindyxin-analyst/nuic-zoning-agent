@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
@@ -15,6 +16,100 @@ from src.storage_backend import RUNTIME_MANIFEST, StorageBackend, StorageBackend
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+REQUIRED_FALLBACK_DOCUMENT_IDS = {"jersey_city_ldo", "jackson_hill_rdp", "journal_square_2060_rdp"}
+
+
+@dataclass(frozen=True)
+class RuntimeBootstrapStatus:
+    cloud_runtime_healthy: bool
+    property_analysis_ready: bool
+    source_registry_ready: bool
+    source_object_storage_ready: bool
+    source_submission_ready: bool
+    source_processing_ready: bool
+    production_publication_ready: bool
+    fallback_index_available: bool
+    fallback_index_path: str | None
+    active_runtime_version: str | None
+    active_index_path: str | None
+    repair_attempted: bool
+    repair_succeeded: bool
+    safe_error_reference: str | None
+    safe_user_message: str | None
+    runtime_root: Path | None
+
+    # Compatibility aliases keep callers focused on capabilities rather than
+    # storage implementation details.
+    @property
+    def cloud_runtime_ready(self) -> bool:
+        return self.cloud_runtime_healthy
+
+    @property
+    def analysis_fallback_ready(self) -> bool:
+        return self.fallback_index_available
+
+
+def _validated_bundled_index(root: Path = PROJECT_ROOT) -> Path | None:
+    index = root / "storage/indexes/zoning_chunks.sqlite3"
+    if not index.is_file() or index.stat().st_size == 0:
+        return None
+    import sqlite3
+    try:
+        with sqlite3.connect(index) as connection:
+            if connection.execute("PRAGMA quick_check").fetchone() != ("ok",):
+                return None
+            if int(connection.execute("SELECT COUNT(*) FROM zoning_chunks").fetchone()[0]) < 1:
+                return None
+            present = {str(row[0]) for row in connection.execute("SELECT DISTINCT document_id FROM zoning_chunks")}
+            if not REQUIRED_FALLBACK_DOCUMENT_IDS.issubset(present):
+                return None
+    except Exception:
+        return None
+    return index
+
+
+@lru_cache(maxsize=1)
+def bootstrap_runtime_nonfatal() -> RuntimeBootstrapStatus:
+    config = StorageConfig.from_sources()
+    if config.mode == "local":
+        root = config.local_data_dir.resolve()
+        fallback = _validated_bundled_index(root)
+        return RuntimeBootstrapStatus(
+            False, fallback is not None, True, True, True, True, True,
+            fallback is not None, str(fallback) if fallback else None, "bundled", None,
+            False, False, None, None, root,
+        )
+    try:
+        backend = create_storage_backend(config)
+        backend.initialize()
+        root, manifest = prepare_cloud_runtime(backend, config)
+        registry = json.loads((root / "data/zoning_registry.json").read_text(encoding="utf-8"))
+        relative = registry.get("source_manager", {}).get("production_index", {}).get("path")
+        fallback = _validated_bundled_index()
+        return RuntimeBootstrapStatus(
+            True, True, True, True, True, True, True,
+            fallback is not None, str(fallback) if fallback else None,
+            manifest.get("runtime_version"), str(root / relative) if relative else None,
+            False, False, None, None, root,
+        )
+    except Exception as exc:
+        from src.source_manager.errors import record_operation_error
+        reference = record_operation_error(exc, operation="bootstrap_runtime_nonfatal",
+                                           stage="automatic_runtime_repair",
+                                           runtime_version=getattr(exc, "runtime_version", None),
+                                           source_type="cloud_runtime", storage_bucket=config.bucket,
+                                           object_path=getattr(exc, "object_path", None))
+        fallback = _validated_bundled_index()
+        # A broken production index is not evidence that the source registry
+        # or object store is unavailable.  Keep those capabilities independent
+        # so drafts can be persisted and processed while publication waits.
+        return RuntimeBootstrapStatus(
+            False, fallback is not None, True, True, True, True, False,
+            fallback is not None, str(fallback) if fallback else None,
+            getattr(exc, "runtime_version", None), None,
+            True, False, reference, "Cloud source updates are temporarily unavailable.",
+            PROJECT_ROOT if fallback else None,
+        )
 
 
 class RuntimeBootstrapError(StorageBackendError):
@@ -153,14 +248,12 @@ def prepare_cloud_runtime(backend: StorageBackend, config: StorageConfig) -> tup
 
 @lru_cache(maxsize=1)
 def runtime_project_root() -> Path:
-    config = StorageConfig.from_sources()
-    if config.mode == "local":
-        root = config.local_data_dir
-        return (PROJECT_ROOT / root).resolve() if not root.is_absolute() else root.resolve()
-    backend = create_storage_backend(config)
-    backend.initialize()
-    return prepare_cloud_runtime(backend, config)[0]
+    status = bootstrap_runtime_nonfatal()
+    if status.runtime_root is None:
+        raise RuntimeBootstrapError("No validated regulatory runtime is available.")
+    return status.runtime_root
 
 
 def clear_runtime_project_root_cache() -> None:
     runtime_project_root.cache_clear()
+    bootstrap_runtime_nonfatal.cache_clear()

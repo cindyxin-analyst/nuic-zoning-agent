@@ -2324,6 +2324,11 @@ def main() -> None:
         f"Active runtime version: {deployment['active_runtime_version']}"
     )
     st.info(INFO_TEXT)
+    runtime = _get_app_runtime_context()
+    if not runtime.property_analysis_ready:
+        reference = f" Error reference: {runtime.safe_error_reference}." if runtime.safe_error_reference else ""
+        st.error("Property analysis is temporarily unavailable. Please try again later." + reference)
+        return
 
     st.subheader("Analyze a Property")
     address = st.text_input("Property Address", value="")
@@ -2388,16 +2393,10 @@ def run_navigation() -> None:
     os.environ.setdefault("NUIC_APP_SURFACE", "public_full_app")
     from src.ui.pages.source_manager import render_source_manager_page
     st.set_page_config(page_title=APP_TITLE, layout="wide")
-    try:
-        runtime = _get_app_runtime_context()
-        if not runtime.hydrated:
-            st.error("Runtime bootstrap error: the active regulatory index is not hydrated.")
-    except Exception as exc:
-        st.error(f"Runtime bootstrap error: {exc}")
     navigation = st.navigation(
         [
             st.Page(main, title="Property Analysis", url_path="property-analysis", default=True),
-            st.Page(render_source_manager_page, title="Source Library & Add Source", url_path="sources"),
+            st.Page(render_source_manager_page, title="Source Manager", url_path="sources"),
         ],
         position="sidebar",
     )

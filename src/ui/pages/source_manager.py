@@ -41,6 +41,8 @@ def _safe(operation, *, operation_type="source_manager_operation", stage="unknow
 
 def render_source_manager_page() -> None:
     _render_header()
+    from src.runtime_environment import bootstrap_runtime_nonfatal
+    runtime_status = bootstrap_runtime_nonfatal()
     try:
         user = st.user
     except Exception:
@@ -59,7 +61,7 @@ def render_source_manager_page() -> None:
         st.info("Trusted private-app operator mode")
         st.warning("An administrator must confirm that Streamlit app access remains private while trusted operator mode is enabled.")
     elif identity.role is SourceManagerRole.PUBLIC_CONTRIBUTOR:
-        st.info("Public source submissions are automatically quarantined, processed, tested, and activated only when all automated checks pass.")
+        pass
     else:
         st.caption("Public source upload is available. Uploads remain isolated to this browser session while processing.")
         if identity.role.value == "Viewer":
@@ -128,16 +130,25 @@ def render_source_manager_page() -> None:
                     and Path(diagnostics["active_index_path"]).is_file()
                 ),
             })
-    _render_source_manager_workspace(service, identity)
+    if not runtime_status.production_publication_ready:
+        suffix = f" Error reference: {runtime_status.safe_error_reference}." if runtime_status.safe_error_reference else ""
+        st.warning(
+            "The production source runtime is temporarily being restored. "
+            "New submissions can be saved and processed, but activation may be delayed." + suffix
+        )
+    if not runtime_status.source_submission_ready:
+        suffix = f" Error reference: {runtime_status.safe_error_reference}." if runtime_status.safe_error_reference else ""
+        st.warning("Source submission is temporarily unavailable. Property Analysis remains available." + suffix)
+    _render_source_manager_workspace(service, identity, submission_ready=runtime_status.source_submission_ready)
 
 
 def _render_header() -> None:
     st.title("Source Manager")
     st.caption("View public sources and submit an official document for automated review.")
-    st.info("New sources are safely staged, automatically processed and tested, and activated only after automated checks pass.")
+    st.info("Public source submissions are quarantined, processed, tested, and made available to the Agent only after all automated checks pass.")
 
 
-def _render_source_manager_workspace(service: SourceManagerService, identity: SourceManagerIdentity) -> None:
+def _render_source_manager_workspace(service: SourceManagerService, identity: SourceManagerIdentity, *, submission_ready: bool = True) -> None:
     public_only = identity.role in {SourceManagerRole.VIEWER, SourceManagerRole.PUBLIC_CONTRIBUTOR}
     labels = ["Source Library", "Add New Source", "Submission Status"] if identity.role is SourceManagerRole.PUBLIC_CONTRIBUTOR else ["Source Library"] if public_only else ["Source Library", "Add New Source", "Review Queue", "Verification & Testing", "Version History & Audit Log"]
     tabs = st.tabs(labels)
@@ -145,9 +156,16 @@ def _render_source_manager_workspace(service: SourceManagerService, identity: So
         _library(service, identity)
     if identity.role is not SourceManagerRole.VIEWER:
         with tabs[1]:
-            _add_source(service, identity)
+            if submission_ready:
+                _add_source(service, identity)
+            else:
+                _add_source(service, identity, submission_ready=False)
     if identity.role is SourceManagerRole.PUBLIC_CONTRIBUTOR:
-        with tabs[2]: _submission_status(service)
+        with tabs[2]:
+            if submission_ready:
+                _submission_status(service)
+            else:
+                _submission_status(service, retry_enabled=False)
     if not public_only:
         with tabs[2]: _review(service, identity)
         with tabs[3]: _verification(service, identity)
@@ -280,8 +298,11 @@ def _render_upload_result(service, identity, result):
         st.write(f"Used by Agent: {'Yes' if processed.get('available_to_agent') else 'Pending Runtime Refresh'}")
 
 
-def _add_source(service, identity):
+def _add_source(service, identity, *, submission_ready: bool = True):
     st.subheader("Add New Source")
+    if not submission_ready:
+        st.info("Source submission is temporarily unavailable while the regulatory runtime is being repaired.")
+        return
     mode = st.radio("Step 1 — Select Source Type", ["Upload PDF", "Add Website URL"], horizontal=True, key="source_manager_input_mode")
     previous = st.session_state.get("sm_previous_input_mode")
     reset_source_manager_mode_state(previous, mode)
@@ -323,7 +344,7 @@ def _add_source(service, identity):
         _render_upload_result(service, identity, result)
 
 
-def _submission_status(service):
+def _submission_status(service, *, retry_enabled: bool = True):
     st.subheader("Submission Status")
     tokens = st.session_state.get("source_submission_tokens", {})
     if not tokens:
@@ -335,7 +356,7 @@ def _submission_status(service):
     if not status:
         return
     st.json(status)
-    if status["activation_status"] in {"Draft", "Needs Review", "Failed"}:
+    if retry_enabled and status["activation_status"] in {"Draft", "Needs Review", "Failed"}:
         if st.button("Retry Processing", key="public_retry_processing"):
             retried = _safe(lambda: service.retry_public_submission(selected, tokens[selected]),
                             operation_type="retry_public_submission", stage="token_authorization", source_id=selected)

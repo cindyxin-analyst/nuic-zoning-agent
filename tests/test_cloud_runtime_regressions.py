@@ -46,10 +46,23 @@ def test_trusted_private_viewer_receives_full_operator_role(monkeypatch):
     monkeypatch.setenv("NUIC_ENVIRONMENT", "production")
     monkeypatch.setenv("NUIC_AUTH_MODE", "disabled")
     monkeypatch.setenv("NUIC_TRUST_PRIVATE_APP_VIEWERS", "true")
+    monkeypatch.setenv("NUIC_APP_SURFACE", "private_source_manager")
+    monkeypatch.setenv("NUIC_PRIVATE_APP_CONFIRMED", "true")
     identity = resolve_current_user()
     assert identity.role is SourceManagerRole.SYSTEM_ADMINISTRATOR
     assert identity.is_trusted_private_viewer
-    assert any("remains private" in item for item in auth_configuration_errors())
+    assert not any("Trusted" in item for item in auth_configuration_errors())
+
+
+def test_public_app_cannot_enable_trusted_operator_writes(monkeypatch):
+    monkeypatch.setenv("NUIC_ENVIRONMENT", "production")
+    monkeypatch.setenv("SOURCE_MANAGER_ENABLED", "true")
+    monkeypatch.setenv("NUIC_TRUST_PRIVATE_APP_VIEWERS", "true")
+    monkeypatch.setenv("NUIC_APP_SURFACE", "public_property")
+    monkeypatch.setenv("NUIC_PRIVATE_APP_CONFIRMED", "true")
+    identity = resolve_current_user()
+    assert identity.role is SourceManagerRole.VIEWER
+    assert any("forbidden on the public" in item for item in auth_configuration_errors())
 
 
 def test_cloud_public_and_trusted_operator_tab_sets(monkeypatch):
@@ -65,29 +78,30 @@ def test_cloud_public_and_trusted_operator_tab_sets(monkeypatch):
             return [Tab() for _ in labels]
 
     monkeypatch.setattr(source_manager_page, "st", St())
-    for name in ("_library", "_add_source", "_review", "_verification", "_history"):
+    for name in ("_library", "_add_source", "_submission_status", "_review", "_verification", "_history"):
         monkeypatch.setattr(source_manager_page, name, lambda *_args: None)
-    viewer = SourceManagerIdentity(None, "Public", SourceManagerRole.VIEWER, False, "disabled")
+    viewer = SourceManagerIdentity(None, "Public", SourceManagerRole.PUBLIC_CONTRIBUTOR, False, "disabled")
     operator = SourceManagerIdentity(
         "trusted", "Operator", SourceManagerRole.SYSTEM_ADMINISTRATOR, True,
         "trusted_private_app_viewer", is_trusted_private_viewer=True,
     )
     source_manager_page._render_source_manager_workspace(object(), viewer)
     source_manager_page._render_source_manager_workspace(object(), operator)
-    assert labels_seen[0] == ["Source Library", "Add New Source"]
+    assert labels_seen[0] == ["Source Library", "Add New Source", "Submission Status"]
     assert labels_seen[1] == [
         "Source Library", "Add New Source", "Review Queue",
         "Verification & Testing", "Version History & Audit Log",
     ]
 
 
-def test_missing_cloud_manifest_fails_closed_without_empty_runtime(tmp_path, monkeypatch):
+def test_missing_cloud_manifest_keeps_source_registry_available_without_publishing(tmp_path, monkeypatch):
     backend = MemorySupabase()
     cache = tmp_path / "runtime"
     monkeypatch.setenv("NUIC_CACHE_DIR", str(cache))
-    with pytest.raises(RuntimeBootstrapError, match="active runtime manifest"):
-        SourceManagerRepository(storage_backend=backend)
-    assert not cache.exists()
+    repository = SourceManagerRepository(storage_backend=backend)
+    assert repository.degraded_mode is True
+    assert repository.cloud_initialized is False
+    assert repository.path.is_file()
     assert "runtime/manifest.json" not in backend.objects
 
 

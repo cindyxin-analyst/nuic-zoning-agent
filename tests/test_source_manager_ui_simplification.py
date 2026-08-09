@@ -70,7 +70,8 @@ def test_source_library_empty_state_and_null_values_are_friendly():
 
 def test_library_render_is_read_only_until_explicit_management_action():
     source = function_source("_library")
-    prefix = source[:source.index('if identity.role.value == "Viewer"')]
+    prefix = source[:source.index("managed = [item for item in rows")]
+    assert "SourceManagerRole.PUBLIC_CONTRIBUTOR" in prefix
     for forbidden in ("search_activated_source", "run_source_automated_tests", "run_automatic_pipeline", "fetch_public_source_url", "OpenAI"):
         assert forbidden not in prefix
 

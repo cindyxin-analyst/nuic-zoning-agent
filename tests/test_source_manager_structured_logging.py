@@ -68,12 +68,32 @@ def test_structured_logger_uses_redacted_exception_with_exc_info(caplog):
     assert "secret-token" not in caplog.text and "password@" not in caplog.text and "api_key" not in caplog.text
 
 
-def test_ui_safe_error_contains_reference_but_not_traceback_or_secret(monkeypatch):
+def test_ui_safe_error_contains_reference_but_not_traceback_or_secret(monkeypatch, tmp_path):
     from src.ui.pages import source_manager as page
     shown = []
+    # This UI assertion is independent of the deployment-specific diagnostic
+    # sink; avoid asking Streamlit to resolve absent local secrets here.
+    monkeypatch.setattr("src.source_manager.errors.operation_error_path", lambda: tmp_path / "operation-errors.jsonl")
     monkeypatch.setattr(page.st, "error", shown.append)
     result = page._safe(lambda: (_ for _ in ()).throw(RuntimeError("password=private-value")),
                         operation_type="process_url_source", stage="remote_fetch", source_id="draft")
     assert result is None and len(shown) == 1
     assert "Error reference:" in shown[0]
     assert "private-value" not in shown[0] and "Traceback" not in shown[0] and "RuntimeError" not in shown[0]
+
+
+def test_cloud_hydration_log_has_safe_bucket_object_and_no_secret(caplog):
+    try:
+        raise RuntimeError("Authorization: Bearer cloud-secret")
+    except RuntimeError as exc:
+        with caplog.at_level(logging.ERROR, logger="nuic.source_manager"):
+            log_source_manager_exception(
+                error_reference="hydrate123", operation="hydrate_cloud_runtime",
+                processing_stage="validate_runtime_objects", source_type="cloud_runtime",
+                storage_bucket="nuic-agent-data",
+                object_path="runtime/files/storage/source_manager/production_indexes/runtime-x/zoning_chunks.sqlite3",
+                exception=exc,
+            )
+    assert "storage_bucket=nuic-agent-data" in caplog.text
+    assert "object_path=runtime/files/storage/source_manager/production_indexes/runtime-x/zoning_chunks.sqlite3" in caplog.text
+    assert "cloud-secret" not in caplog.text

@@ -1126,7 +1126,19 @@ class SourceManagerService:
             return deepcopy(record)
         tested = self.test_candidate_source(document_id, user=processor, role=SourceManagerRole.SYSTEM_PROCESSOR)
         if tested["activation_eligible"] and get_settings().source_manager_auto_activate_on_pass:
-            return self.activate(document_id, user=processor, confirmed=True, role=SourceManagerRole.SYSTEM_PROCESSOR, automated=True)
+            from src.runtime_environment import bootstrap_runtime_nonfatal
+            runtime = bootstrap_runtime_nonfatal()
+            if not runtime.production_publication_ready:
+                registry = self.repository.load()
+                record = self._record(registry, document_id)
+                record.update({
+                    "processing_status": "awaiting_runtime_publication",
+                    "runtime_availability_status": "Awaiting Runtime Publication",
+                    "available_to_agent": False,
+                })
+                self.repository.save(registry)
+                return deepcopy(record)
+            return self.activate_validated_source(document_id, user=processor)
         return deepcopy(self._record(self.repository.load(), document_id))
 
     def retry_public_submission(self, document_id: str, token: str) -> dict[str, Any]:
@@ -1151,6 +1163,13 @@ class SourceManagerService:
 
     def activate_tested_source(self, document_id: str, *, user: str, role=SourceManagerRole.SOURCE_MANAGER):
         return self.activate(document_id, user=user, confirmed=True, role=role, automated=True)
+
+    def activate_validated_source(self, document_id: str, *, user: str) -> dict[str, Any]:
+        """Internal system-processor publication boundary for a tested draft."""
+        return self.activate(
+            document_id, user=user, confirmed=True,
+            role=SourceManagerRole.SYSTEM_PROCESSOR, automated=True,
+        )
 
     def verify_activated_source_runtime(self, document_id: str) -> dict[str, Any]:
         registry = self.repository.load(); record = self._record(registry, document_id)
@@ -1368,6 +1387,18 @@ class SourceManagerService:
         if not automated:
             require_source_manager(role)
         if not confirmed: raise SourceManagerError("Confirm activation before publishing this source.")
+        from src.runtime_environment import bootstrap_runtime_nonfatal
+        runtime = bootstrap_runtime_nonfatal()
+        if not runtime.production_publication_ready:
+            registry = self.repository.load()
+            pending = self._record(registry, document_id)
+            pending.update({
+                "processing_status": "awaiting_runtime_publication",
+                "runtime_availability_status": "Awaiting Runtime Publication",
+                "available_to_agent": False,
+            })
+            self.repository.save(registry)
+            return deepcopy(pending)
         registry = self.repository.load(); candidate = deepcopy(registry); record = self._record(candidate, document_id)
         if _status(record) is not SourceStatus.READY_FOR_TESTING: raise SourceManagerError("Only a source Ready for Testing can be activated.")
         required = ("validation_status", "test_index_status", "test_status", "golden_case_status")
@@ -1425,7 +1456,7 @@ class SourceManagerService:
             if record.get("relationship_type") == RelationshipType.AMENDMENT.value:
                 record["amendment_relationship_status"] = "verified"
             self._audit(candidate, document_id, user, role, "activation_succeeded", SourceStatus.READY_FOR_TESTING, SourceStatus.ACTIVE, "success", index_version=version)
-            self.repository.save(candidate)
+            self.repository.publish_runtime(candidate)
             return deepcopy(record)
         except Exception as exc:
             # Candidate was never published; current production registry remains intact.

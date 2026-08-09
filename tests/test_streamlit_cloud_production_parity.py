@@ -83,7 +83,7 @@ def test_cloud_hydration_atomic_replace_keeps_temp_file_until_replace(tmp_path, 
     assert (root / "storage/source_manager/operation_errors.jsonl").parent.is_dir()
 
 
-def test_manifest_missing_referenced_index_fails_closed(tmp_path, monkeypatch):
+def test_manifest_missing_referenced_index_keeps_source_manager_registry_available(tmp_path, monkeypatch):
     backend = MemorySupabase()
     _publish_valid_runtime(backend, tmp_path / "published")
     manifest = json.loads(backend.objects["runtime/manifest.json"])
@@ -91,8 +91,8 @@ def test_manifest_missing_referenced_index_fails_closed(tmp_path, monkeypatch):
     backend.objects.pop(index_item.get("object_path") or f"runtime/files/{index_item['path']}")
     cache = tmp_path / "empty"
     monkeypatch.setenv("NUIC_CACHE_DIR", str(cache))
-    with pytest.raises(RuntimeBootstrapError):
-        SourceManagerRepository(storage_backend=backend)
+    repository = SourceManagerRepository(storage_backend=backend)
+    assert repository.degraded_mode is True
     assert not list(cache.rglob("*.sqlite3"))
 
 
@@ -173,23 +173,29 @@ def test_production_trusted_mode_and_default_public_capabilities(monkeypatch):
     monkeypatch.setenv("NUIC_ENVIRONMENT", "production")
     monkeypatch.setenv("SOURCE_MANAGER_ENABLED", "1")
     monkeypatch.setenv("NUIC_TRUST_PRIVATE_APP_VIEWERS", "true")
+    monkeypatch.setenv("NUIC_APP_SURFACE", "private_source_manager")
+    monkeypatch.setenv("NUIC_PRIVATE_APP_CONFIRMED", "true")
     trusted = resolve_current_user()
     assert trusted.role is SourceManagerRole.SYSTEM_ADMINISTRATOR
     assert "verification_and_testing" in capability_names(trusted)
     monkeypatch.setenv("NUIC_TRUST_PRIVATE_APP_VIEWERS", "false")
     viewer = resolve_current_user()
     assert viewer.role is SourceManagerRole.VIEWER
-    assert capability_names(viewer) == ("view_library", "add_source")
+    assert capability_names(viewer) == (
+        "analyze_property", "ask_follow_up", "view_supporting_sources", "view_public_source_library"
+    )
 
 
 def test_streamlit_secrets_boolean_enables_trusted_private_mode(monkeypatch):
     import streamlit as st
 
-    for key in ("NUIC_ENVIRONMENT", "SOURCE_MANAGER_ENABLED", "NUIC_TRUST_PRIVATE_APP_VIEWERS"):
+    for key in ("NUIC_ENVIRONMENT", "SOURCE_MANAGER_ENABLED", "NUIC_TRUST_PRIVATE_APP_VIEWERS", "NUIC_APP_SURFACE", "NUIC_PRIVATE_APP_CONFIRMED"):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setattr(st, "secrets", {
         "NUIC_ENVIRONMENT": "production",
         "SOURCE_MANAGER_ENABLED": 1,
         "NUIC_TRUST_PRIVATE_APP_VIEWERS": True,
+        "NUIC_APP_SURFACE": "private_source_manager",
+        "NUIC_PRIVATE_APP_CONFIRMED": True,
     })
     assert resolve_current_user().is_trusted_private_viewer is True

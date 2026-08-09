@@ -150,7 +150,7 @@ def ingest_regulatory_document(document_id: str, *, force: bool = False,
         "effective_date": str(source.valid_as_of) if source.valid_as_of else None,
         # Persist the registry representation, never the resolved runtime path.
         "source_type": "official", "local_path": str(source.local_path),
-    }, pdf_path=loaded.internal_path)
+    }, pdf_path=loaded.internal_path, output_path=artifact_dir / "_extracted.json")
     extracted = json.loads(extracted_path.read_text(encoding="utf-8"))
     extracted["local_path"] = str(source.local_path)
     extracted_path.write_text(

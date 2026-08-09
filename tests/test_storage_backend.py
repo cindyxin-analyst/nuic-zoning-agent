@@ -15,9 +15,56 @@ from src.storage_backend import (
     StorageConfig,
     StorageConfigurationError,
     SupabaseStorageBackend,
+    _atomic_write,
     safe_object_path,
     source_object_path,
 )
+
+
+def test_atomic_write_creates_nested_target_and_leaves_no_staging_file(tmp_path):
+    target = tmp_path / "nested" / "manifest.json"
+    _atomic_write(target, b'{"version": 1}')
+    assert json.loads(target.read_text(encoding="utf-8")) == {"version": 1}
+    assert list(target.parent.glob(f".{target.name}.*.tmp")) == []
+
+
+def test_atomic_write_replaces_existing_target_without_leaving_staging_file(tmp_path):
+    target = tmp_path / "runtime" / "manifest.json"
+    target.parent.mkdir(parents=True)
+    target.write_bytes(b"old")
+    _atomic_write(target, b"new")
+    assert target.read_bytes() == b"new"
+    assert list(target.parent.glob(f".{target.name}.*.tmp")) == []
+
+
+def test_atomic_write_replace_failure_preserves_target_and_cleans_staging(tmp_path, monkeypatch):
+    target = tmp_path / "manifest.json"
+    target.write_bytes(b"old")
+    monkeypatch.setattr("src.storage_backend.os.replace", lambda *_args: (_ for _ in ()).throw(PermissionError(13, "denied")))
+    with pytest.raises(PermissionError):
+        _atomic_write(target, b"new")
+    assert target.read_bytes() == b"old"
+    assert list(target.parent.glob(f".{target.name}.*.tmp")) == []
+
+
+def test_atomic_write_closes_handle_before_replace_and_uses_unique_staging_names(tmp_path, monkeypatch):
+    target = tmp_path / "manifest.json"
+    replacements = []
+    original_replace = __import__("os").replace
+
+    def check_closed(source, destination):
+        # Windows permits replacement only after the mkstemp descriptor is
+        # closed; exclusive open confirms that contract before replacement.
+        with open(source, "ab"):
+            pass
+        replacements.append(Path(source).name)
+        return original_replace(source, destination)
+
+    monkeypatch.setattr("src.storage_backend.os.replace", check_closed)
+    _atomic_write(target, b"one")
+    _atomic_write(target, b"two")
+    assert target.read_bytes() == b"two"
+    assert len(replacements) == 2 and len(set(replacements)) == 2
 from src.source_manager.repository import SourceManagerRepository
 from src.source_manager.service import SourceManagerService
 from src.schemas.source_manager import ManagedRegulatorySource
@@ -199,17 +246,16 @@ def test_source_manager_cloud_upload_duplicate_and_reboot_restore(tmp_path):
     assert created["created"]
     assert "cloud_upload" in backend.sources
     assert backend.objects["sources/cloud_upload/original/plan.pdf"] == data
-    assert RUNTIME_MANIFEST in backend.objects
+    assert RUNTIME_MANIFEST not in backend.objects
 
     duplicate = ManagedRegulatorySource(document_id="cloud_upload_duplicate", document_title="Duplicate", uploaded_by="owner", uploader_session_id="session")
     result = service.create_draft_source(duplicate, filename="plan.pdf", data=data, content_type="application/pdf")
     assert result["document_id"] == "cloud_upload"
     assert "cloud_upload_duplicate" not in backend.sources
 
-    restored = tmp_path / "reboot"
-    assert backend.pull_runtime_bundle(restored)
-    payload = json.loads((restored / "data" / "zoning_registry.json").read_text(encoding="utf-8"))
-    assert payload["documents"]["cloud_upload"]["activation_status"] == "Draft"
+    # Draft metadata is durable independently of production publication.
+    restored = SourceManagerRepository(registry_path, storage_backend=backend)
+    assert restored.load()["documents"]["cloud_upload"]["activation_status"] == "Draft"
 
 
 def test_cloud_upload_failure_does_not_report_saved_source(tmp_path):
